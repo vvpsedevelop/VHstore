@@ -8,6 +8,14 @@ The repository currently contains the earlier SDL2 application shell, controller
 
 The catalog is populated from developer-owned release pages for homebrew, freeware, public-domain projects and content with documented redistribution permission. NULL_store is the upstream codebase reference under GPL-3.0; its third-party game catalogue is not a blanket license for external game files. NULL_store itself describes its catalogue as listings from third-party torrent sites and states that it does not host the files; public availability and a disclaimer do not establish authorization to copy or redistribute a game. VHstore may import factual metadata for discovery, but enables a download only when the developer source and permission basis can be verified. Unverified entries remain disabled.
 
+## VHstore Desktop (PC companion)
+
+A Windows desktop companion is available in `desktop/`. It displays the shared catalog, discovers a PS4 on the same local network, pairs with a one-time code, and sends a selected catalog ID to the console. The intended flow is PC selection → Start on PS4 → console downloads directly from its own validated source; the PC does not relay the file.
+
+Builds are published by the separate **Build VHstore Desktop** GitHub Actions workflow as the `VHstore-Desktop-Windows` artifact. Source-run instructions are in [desktop/README.md](desktop/README.md).
+
+**Important:** the PC client is implemented, but the PS4 LAN discovery responder, pairing/API receiver, and background transfer worker are not implemented yet. The PC cannot currently enqueue a real console download. The protocol and security requirements are documented in [docs/pc-companion-protocol.md](docs/pc-companion-protocol.md). Do not treat a release-page URL as a direct downloadable package.
+
 ## Background downloads
 
 The target behavior is a separate resident worker that owns the download queue, continues after VHstore closes and reports completion through PS4 system notifications. The design uses resumable HTTP Range chunks and adaptive concurrency (initial target: 6 connections, configurable 1–16). Rest Mode is treated as suspension.
