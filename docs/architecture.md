@@ -10,7 +10,7 @@
 ## Catalog policy
 - Index homebrew, freeware, public-domain projects and binaries whose redistribution is explicitly authorized.
 - Prefer developer-owned release pages. Store metadata and checksums; do not mirror binaries by default.
-- Jobee'sLair and NULL_store are discovery/feature references only. Their full third-party commercial-game lists are not copied into VHstore.
+- NULL_store is the credited GPL-3.0 technical upstream; see UPSTREAM.md. Its third-party torrent providers, debrid resolvers and bundled commercial-game torrent catalogue are excluded from VHstore.
 - Each game entry needs a verifiable publisher/source, license or permission basis, platform/firmware notes, and a stable release URL.
 - Covers are included only when licensed for reuse or supplied by the developer; otherwise use a neutral generated category tile.
 
