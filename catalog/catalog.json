@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1.0",
+  "updatedAt": "2026-12-06",
+  "policy": {
+    "allowed": ["homebrew", "freeware", "public-domain", "authorized-redistribution"],
+    "requiredFields": ["id", "title", "description", "category", "sourceUrl", "license"],
+    "blocked": ["unauthorized-commercial-game-packages", "piracy-links", "license-bypass-files"]
+  },
+  "items": [
+    {
+      "id": "apollo-save-tool",
+      "title": "Apollo Save Tool",
+      "description": "Open-source save-game manager for PlayStation consoles. Check the project release notes for supported features and firmware.",
+      "category": "Utilities",
+      "platform": "PS4",
+      "publisher": "Bucanero",
+      "sourceUrl": "https://github.com/bucanero/apollo-ps4",
+      "license": "GPL-3.0",
+      "artworkUrl": "",
+      "downloadMode": "official-release-page",
+      "featured": true
+    },
+    {
+      "id": "itemzflow",
+      "title": "Itemzflow",
+      "description": "Homebrew application manager for jailbroken PlayStation consoles. Use the official project page for current releases and compatibility notes.",
+      "category": "Utilities",
+      "platform": "PS4",
+      "publisher": "LightningMods",
+      "sourceUrl": "https://github.com/LightningMods/Itemzflow",
+      "license": "See upstream repository",
+      "artworkUrl": "",
+      "downloadMode": "official-release-page",
+      "featured": true
+    }
+  ]
+}
