@@ -1,0 +1,48 @@
+name: Build VHstore PKG
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make curl tar clang lld libicu-dev imagemagick
+
+      - name: Install OpenOrbis toolchain
+        run: |
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o oo.tar.gz
+          mkdir -p "$HOME/oo"
+          tar -xzf oo.tar.gz -C "$HOME/oo"
+          ROOT="$(dirname "$(find "$HOME/oo" -name link.x | head -1)")"
+          echo "OO_PS4_TOOLCHAIN=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Generate package icon
+        run: |
+          mkdir -p sce_sys/about
+          convert -background none assets/logo.svg -resize 512x512 sce_sys/icon0.png
+          RIGHT="$(find "$OO_PS4_TOOLCHAIN" -name right.sprx | head -1)"
+          test -n "$RIGHT"
+          cp "$RIGHT" sce_sys/about/right.sprx
+
+      - name: Build PKG
+        run: |
+          make
+          test -s IV0000-VHST00001_00-VHSTORE000000001.pkg
+
+      - name: Upload PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: VHstore-PS4-PKG
+          path: |
+            *.pkg
+            eboot.bin
+          if-no-files-found: error
+          retention-days: 30
