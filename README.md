@@ -6,7 +6,7 @@ VHstore is a native PS4 homebrew store interface for GoldHEN, built with the Ope
 
 The repository contains an early SDL2 application shell, controller navigation, visual identity, a versioned catalog and a GitHub Actions PKG build attempt. The current UI is still a prototype and the build has not yet been verified on a real PS4.
 
-The catalog is being populated from developer-owned release pages for homebrew/freeware and authorized content. Jobee'sLair and NULL_store are used only as feature/discovery references; their third-party commercial-game links are not copied.
+The catalog is populated from developer-owned release pages for homebrew, freeware, public-domain projects and content with documented redistribution permission. Jobee'sLair and NULL_store are feature/discovery references, not blanket licenses for their third-party catalogs. NULL_store itself describes its catalogue as listings from third-party torrent sites and states that it does not host the files; public availability and a disclaimer do not establish authorization to copy or redistribute a game. VHstore may import factual metadata for discovery, but enables a download only when the developer source and permission basis can be verified. Unverified entries remain disabled.
 
 ## Background downloads
 
@@ -18,7 +18,7 @@ See `docs/background-downloads.md`.
 
 ## Catalog policy
 
-VHstore indexes homebrew, freeware, public-domain software and content whose authors have authorized redistribution. Each binary is linked from its developer's release page unless redistribution permission is explicitly documented. A disclaimer does not grant redistribution rights.
+VHstore indexes homebrew, freeware, public-domain software and content whose authors have authorized redistribution. Each binary is linked from its developer's release page unless redistribution permission is explicitly documented. A disclaimer does not grant redistribution rights. VHstore does not claim that every third-party link is lawful or authorized merely because it is publicly accessible.
 
 ## Build
 
