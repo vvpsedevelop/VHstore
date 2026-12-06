@@ -12,15 +12,38 @@
 
 1. Resolve a catalog item to its authorized official artifact.
 2. Check free space and destination.
-3. Download to a temporary file with progress reporting.
-4. Support HTTP range resume only when the origin advertises byte ranges.
-5. Verify the published SHA-256.
-6. Move the verified PKG into the install queue.
-7. Ask the user to confirm installation through the supported GoldHEN/package installation mechanism.
+3. Submit the job to the resident download service; the UI is only a controller and monitor.
+4. Download to a temporary file with progress reporting and resumable state.
+5. Use HTTP Range segmentation only when the origin advertises byte ranges and supports stable ranged responses.
+6. Verify the published SHA-256 when the catalog provides one.
+7. Atomically move the verified PKG into the install queue.
+8. Ask the user to confirm installation through the supported GoldHEN/package installation mechanism.
 
 ## Background transfers
 
-Background transfers require a separately validated PS4 service or worker. The UI must never claim a transfer continues after closing unless the worker is installed, running, and its status can be queried. Rest mode behavior is not assumed.
+VHstore's target design is a separate resident worker application (title ID VHSD00002) installed and launched by the main app after GoldHEN grants the required filesystem access. The worker owns the queue and network sockets; it must not be a child thread of the SDL2 UI process.
+
+Required behavior:
+- Jobs and state survive closing VHstore, reopening it, and worker restarts.
+- The worker continues while another foreground game/app is running.
+- Rest mode is treated as suspension: persist state before suspension and resume/retry after wake.
+- Send PS4 system notifications on completion and failure, and optionally at configurable progress milestones.
+- Expose a local IPC/status interface to the main app for queue, progress, pause/resume/cancel and settings.
+- The UI must show whether background mode is actually ready. If worker installation/startup fails, explicitly show in-app-only mode and never claim downloads continue after exit.
+- Worker removal or update must be explicit and must not delete completed downloads or queue state.
+
+The worker needs the GoldHEN sandbox escape required to install/run from the system application area. This is a privileged, firmware-sensitive operation and must be tested on real hardware; CI compilation alone cannot validate it. No PS4 system partition write, daemon launch, or notification API call is considered implemented until the corresponding code and hardware test exist.
+
+## Speed and reliability strategy
+
+- Start with 6 parallel HTTP range connections per file; allow a user setting from 1 to 16.
+- Increase concurrency only when the host supports byte ranges and measurements show a throughput gain. Do not assume 32 connections are faster; excessive parallelism can reduce throughput or trigger server throttling.
+- Use 8–16 MiB chunks, bounded worker threads, and a single-stream fallback for servers without range support.
+- Resume only after validating the remote object (size and, when available, ETag/Last-Modified); discard stale segment state if the object changed.
+- Write segment state atomically and checkpoint progress periodically, not on every tiny write.
+- Retry transient network failures with bounded exponential backoff; never mark a partial file complete.
+- Verify final byte count and SHA-256 when supplied before exposing the file as installable.
+- Prefer wired Ethernet or a stable 5 GHz Wi-Fi link; the app cannot exceed the server, network, or console storage throughput.
 
 ## Compatibility
 
