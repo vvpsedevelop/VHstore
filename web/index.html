@@ -22,36 +22,18 @@
 <footer><div class="wrap foot"><span>© VHstore · Независимый каталог homebrew</span><span>Не связан с Sony Interactive Entertainment или GoldHEN.</span></div></footer>
 <script>
 const CATALOG_URL="./catalog/catalog.json";
-const NULL_STORE_TSV="https://raw.githubusercontent.com/lastrowcritic/null-store-ps4/main/assets/catalog.tsv";
+const NULL_STORE_FILES=Array.from({length:18},(_,i)=>"./catalog/null-store-metadata-"+String(i+1).padStart(2,"0")+".json");
 const PAGE_SIZE=36;
 const state={items:[],category:"Все",query:"",visibleCount:PAGE_SIZE};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function addNullStoreRows(tsv){
+function addNullStoreItems(records){
  const seen=new Set(state.items.map(x=>String(x.title||"").trim().toLocaleLowerCase()));
- const ids=new Set(state.items.map(x=>x.id));
- const rows=tsv.split(/\r?\n/);
  let added=0;
- for(const line of rows){
-  if(!line.trim())continue;
-  const p=line.split("\t");
-  if(p.length<6)continue;
-  const [upstreamId,rawTitle,year,size,,artworkUrl]=p;
-  const title=(rawTitle||"").trim(), key=title.toLocaleLowerCase();
-  if(!title||seen.has(key)||!/^https:\/\//i.test(artworkUrl||""))continue;
-  const id="null-store-"+String(upstreamId).replace(/[^a-zA-Z0-9_-]/g,"");
-  if(ids.has(id))continue;
-  seen.add(key);ids.add(id);
-  state.items.push({
-   id,title,description:"Запись из каталога NULL_store. VHstore показывает название и обложку; игровые файлы и торрент-ссылки здесь не размещаются. Проверьте официальную доступность игры в PlayStation Store.",
-   category:"Games",platform:"PS4",publisher:"NULL_store catalogue",
-   sourceUrl:"https://store.playstation.com/en-us/search/"+encodeURIComponent(title),
-   sourceLabel:"Поиск в PlayStation Store ↗",
-   license:"Коммерческий продукт — только метаданные и обложка",
-   year:(year||"").trim(),size:(size||"").trim(),artworkUrl,
-   downloadMode:"metadata-only",redistribution:"metadata-and-artwork-only",upstream:"NULL_store",upstreamId
-  });
-  added++;
+ for(const x of records){
+  const key=String(x.title||"").trim().toLocaleLowerCase();
+  if(!key||seen.has(key))continue;
+  seen.add(key);state.items.push(x);added++;
  }
  return added;
 }
@@ -80,11 +62,15 @@ fetch(CATALOG_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+
  if(!Array.isArray(data.items))throw new Error("Некорректный формат каталога");
  state.items=data.items.filter(x=>x&&typeof x.title==="string"&&typeof x.sourceUrl==="string"&&/^https:\/\//i.test(x.sourceUrl));
  try{
-  const feed=await fetch(NULL_STORE_TSV,{cache:"no-store"});
-  if(!feed.ok)throw new Error("NULL_store feed HTTP "+feed.status);
-  const added=addNullStoreRows(await feed.text());
-  $("#count").textContent="Загружено "+added.toLocaleString("ru-RU")+" записей NULL_store";
- }catch(err){console.warn("NULL_store metadata feed unavailable",err);}
+  const batches=await Promise.all(NULL_STORE_FILES.map(async url=>{
+   const response=await fetch(url,{cache:"force-cache"});
+   if(!response.ok)throw new Error(url+" HTTP "+response.status);
+   const batch=await response.json();
+   return Array.isArray(batch.items)?batch.items:[];
+  }));
+  const added=addNullStoreItems(batches.flat());
+  console.info("NULL_store metadata loaded:",added);
+ }catch(err){console.warn("NULL_store metadata batches unavailable",err);}
  renderFilters();render();
 }).catch(err=>{$("#count").textContent="Каталог недоступен";$("#catalog").innerHTML='<div class="error">Не удалось загрузить каталог. Обновите страницу позже.<br><small>'+esc(err.message)+'</small></div>';});
 </script></body></html>
