@@ -16,6 +16,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make curl tar clang lld libicu-dev librsvg2-bin
 
+      - name: Validate catalog
+        run: python3 tools/validate_catalog.py
+
       - name: Install libssl1.1 for PkgTool.Core
         run: |
           base="http://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
