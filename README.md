@@ -4,9 +4,9 @@ VHstore is a native PS4 homebrew store interface for GoldHEN, built with the Ope
 
 ## Project status
 
-The repository contains an early SDL2 application shell, controller navigation, visual identity, a versioned catalog and a GitHub Actions PKG build attempt. The current UI is still a prototype and the build has not yet been verified on a real PS4.
+The repository currently contains the earlier SDL2 application shell, controller navigation, VH visual identity, a versioned catalog and a GitHub Actions PKG build attempt. NULL_store (GPL-3.0) is now recorded as the upstream technical basis for the planned native storefront migration; see [UPSTREAM.md](UPSTREAM.md) and [the migration checklist](docs/nullstore-migration.md). The upstream renderer, queue, installer and resident-worker code have not yet been transplanted in this commit. The current UI remains a prototype and the build has not been verified on a real PS4.
 
-The catalog is populated from developer-owned release pages for homebrew, freeware, public-domain projects and content with documented redistribution permission. Jobee'sLair and NULL_store are feature/discovery references, not blanket licenses for their third-party catalogs. NULL_store itself describes its catalogue as listings from third-party torrent sites and states that it does not host the files; public availability and a disclaimer do not establish authorization to copy or redistribute a game. VHstore may import factual metadata for discovery, but enables a download only when the developer source and permission basis can be verified. Unverified entries remain disabled.
+The catalog is populated from developer-owned release pages for homebrew, freeware, public-domain projects and content with documented redistribution permission. NULL_store is the upstream codebase reference under GPL-3.0; its third-party game catalogue is not a blanket license for external game files. NULL_store itself describes its catalogue as listings from third-party torrent sites and states that it does not host the files; public availability and a disclaimer do not establish authorization to copy or redistribute a game. VHstore may import factual metadata for discovery, but enables a download only when the developer source and permission basis can be verified. Unverified entries remain disabled.
 
 ## Background downloads
 
@@ -43,4 +43,4 @@ Title ID: `VHST00001`.
 - `docs/background-downloads.md` — worker design and acceptance criteria
 - `docs/architecture.md` — architecture and catalog policy
 
-VHstore is independent and is not affiliated with Jobee'sLair, NULL_store, Sony or GoldHEN.
+VHstore is an independent derivative project in development. NULL_store and its contributors are credited in [UPSTREAM.md](UPSTREAM.md). VHstore is not affiliated with Sony or GoldHEN.
