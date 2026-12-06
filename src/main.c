@@ -115,11 +115,16 @@ int main(int argc, char **argv) {
     if(!window) { SDL_Quit(); return 2; }
     renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
     if(!renderer) { SDL_DestroyWindow(window); SDL_Quit(); return 3; }
+    for (int i=0; i<SDL_NumJoysticks(); ++i) {
+        if (SDL_IsGameController(i)) SDL_GameControllerOpen(i);
+    }
     int running=1;
     SDL_Event e;
     while(running) {
         while(SDL_PollEvent(&e)) {
             if(e.type==SDL_QUIT) running=0;
+            if(e.type==SDL_CONTROLLERDEVICEADDED && SDL_IsGameController(e.cdevice.which))
+                SDL_GameControllerOpen(e.cdevice.which);
             if(e.type==SDL_CONTROLLERBUTTONDOWN || e.type==SDL_KEYDOWN) {
                 int b=e.type==SDL_CONTROLLERBUTTONDOWN?e.cbutton.button:e.key.keysym.sym;
                 if(b==SDL_CONTROLLER_BUTTON_DPAD_RIGHT || b==SDLK_RIGHT) selected=(selected+1)%4;
