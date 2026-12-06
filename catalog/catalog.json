@@ -1,11 +1,27 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "0.2.0",
+  "catalogVersion": "0.3.0",
   "updatedAt": "2026-12-06",
   "policy": {
-    "allowed": ["homebrew", "freeware", "public-domain", "authorized-redistribution"],
-    "requiredFields": ["id", "title", "description", "category", "sourceUrl", "license"],
-    "blocked": ["unauthorized-commercial-game-packages", "piracy-links", "license-bypass-files"],
+    "allowed": [
+      "homebrew",
+      "freeware",
+      "public-domain",
+      "authorized-redistribution"
+    ],
+    "requiredFields": [
+      "id",
+      "title",
+      "description",
+      "category",
+      "sourceUrl",
+      "license"
+    ],
+    "blocked": [
+      "unauthorized-commercial-game-packages",
+      "piracy-links",
+      "license-bypass-files"
+    ],
     "notes": "A public listing or disclaimer is not proof of redistribution permission. Each binary must come from its developer or another explicitly authorized distributor."
   },
   "items": [
@@ -26,9 +42,15 @@
       "redistribution": "link-only-to-developer-release",
       "featured": true,
       "compatibility": {
-        "testedFirmware": ["13.52"],
-        "testedHardware": ["PS4 Slim"],
-        "untestedFirmware": ["14.02"]
+        "testedFirmware": [
+          "13.52"
+        ],
+        "testedHardware": [
+          "PS4 Slim"
+        ],
+        "untestedFirmware": [
+          "14.02"
+        ]
       }
     },
     {
@@ -58,6 +80,240 @@
       "downloadMode": "official-release-page",
       "redistribution": "link-only-to-developer-release",
       "featured": true
+    },
+    {
+      "id": "yamagi-quake-ii-ps4",
+      "title": "Yamagi Quake II",
+      "description": "PS4-порт Yamagi Quake II. В пакете есть демоверсия; для полной версии и дополнений нужны собственные файлы игры.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "ps4-homebrew-dev",
+      "sourceUrl": "https://github.com/ps4-homebrew-dev/yquake2",
+      "license": "GPL-2.0-or-later для порта; игровые данные имеют отдельные лицензии",
+      "version": "8.70-r1",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "ao-oni-outbreak2012",
+      "title": "Ao Oni",
+      "description": "Фанатский порт хоррора Ao Oni для PS4. Проверяйте происхождение игровых ресурсов и условия проекта на странице разработчика.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "Outbreak2012",
+      "sourceUrl": "https://github.com/Outbreak2012/Ao-Oni-ps4-port",
+      "license": "См. условия и лицензии в репозитории разработчика",
+      "version": "1.0.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "psydoom-ps4",
+      "title": "PsyDoom",
+      "description": "Порт движка PlayStation Doom / Final Doom для PS4. Для запуска требуются собственные образы игр; проект указывает, что проверка на реальном PS4 ещё ограничена.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "NichlasEk",
+      "sourceUrl": "https://github.com/NichlasEk/PsyDoom-PS4",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "0.02-ps4-test",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "serious-sam-radv",
+      "title": "Serious Sam RADV",
+      "description": "PS4-порт Serious Sam: The First Encounter и The Second Encounter на Serious Engine. Для запуска требуются собственные файлы игр.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "JarnoVos",
+      "sourceUrl": "https://github.com/JarnoVos/SeriousSamPS4-RADV",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "1.0.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "serious-sam-ps4-alpha",
+      "title": "Serious Sam (Alpha)",
+      "description": "Экспериментальный PS4-порт Serious Engine для The First Encounter и The Second Encounter. Нужны собственные игровые файлы; сборка предварительная.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "NichlasEk",
+      "sourceUrl": "https://github.com/NichlasEk/SeriousSamPS4",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "alpha-tfe-0.04-tse-0.02",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "doom-3-ps4",
+      "title": "Doom 3",
+      "description": "Ранний PS4-порт движка dhewm3. Для игры требуются файлы Doom 3 из собственной легальной копии; это предварительная сборка.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "NichlasEk",
+      "sourceUrl": "https://github.com/NichlasEk/Doom3-Ps4",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "0.18.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "clone-hero-ps4",
+      "title": "Clone Hero PS4",
+      "description": "Ритм-игра для PS4 с поддержкой папок песен Clone Hero, отключения отдельных дорожек и видеозаставок. Используйте контент, на который у вас есть права.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "rieuxmin",
+      "sourceUrl": "https://github.com/rieuxmin/Clone-Hero-PS4",
+      "license": "См. LICENSE в репозитории; пользовательские песни имеют отдельные права",
+      "version": "1.63",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "ao-oni-ksofccs",
+      "title": "Ao Oni (KSOFCCS)",
+      "description": "Альтернативный порт Ao Oni для PS4 с несколькими языками. Проверяйте условия распространения ресурсов на странице проекта.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "KSOFCCS",
+      "sourceUrl": "https://github.com/KSOFCCS/AoOni-PS4",
+      "license": "См. LICENSE в репозитории разработчика",
+      "version": "1.0.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "mundocraft-ps4",
+      "title": "MundoCraft",
+      "description": "Неофициальный клиент Luanti для PS4. Подключается к локальным или сетевым серверам Luanti.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "giruai",
+      "sourceUrl": "https://github.com/giruai/mundocraft-ps4",
+      "license": "См. LICENSE в репозитории; Luanti распространяется отдельно по своей лицензии",
+      "version": "0.3.20-beta1",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "descent-ps4",
+      "title": "Descent I & II",
+      "description": "Порт DXX-Rebirth для Descent и Descent II. Требуются собственные файлы оригинальных игр.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "NichlasEk",
+      "sourceUrl": "https://github.com/NichlasEk/Descent-PS4",
+      "license": "GPL для движка; игровые данные не входят",
+      "version": "0.07",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "avp-ps4",
+      "title": "Aliens versus Predator",
+      "description": "Порт игры Aliens versus Predator (1999) для PS4. Требуются игровые данные из собственной копии; доступна предварительная сборка.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "NichlasEk",
+      "sourceUrl": "https://github.com/NichlasEk/AVP-PS4",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "0.4.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "fallout-2-ce-ps4",
+      "title": "Fallout 2 Community Edition",
+      "description": "PS4-порт Fallout 2 CE с управлением DualShock 4. Для запуска нужны данные из собственной копии Fallout 2.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "jaca772",
+      "sourceUrl": "https://github.com/jaca772/fallout2-ce-ps4",
+      "license": "См. LICENSE в репозитории; игровые данные не входят",
+      "version": "build-20",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "ioquake3-ps4",
+      "title": "ioquake3",
+      "description": "Порт движка ioquake3 для PS4. Состав доступных вариантов и требования к игровым данным указаны в репозитории.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "Mayo1970",
+      "sourceUrl": "https://github.com/Mayo1970/ioQuake3-PS4",
+      "license": "GPL-2.0 для движка; игровые данные имеют отдельные лицензии",
+      "version": "1.8",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "podexdoom-ps4",
+      "title": "PodexDOOM",
+      "description": "Самостоятельная реализация движка DOOM для PS4; сборка использует свободные игровые данные Freedoom.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "Mark Abrazuk",
+      "sourceUrl": "https://github.com/markabrazuk336-maker/PodexDOOM",
+      "license": "См. LICENSE в репозитории; данные Freedoom свободны по собственной лицензии",
+      "version": "1.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "freedoom-ps4",
+      "title": "Freedoom",
+      "description": "Свободная игра на движке Doom с собственными открытыми ресурсами, портированная на PS4.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "gen04177",
+      "sourceUrl": "https://github.com/gen04177/freedoom-ps4",
+      "license": "Freedoom: BSD-3-Clause; см. лицензии порта в репозитории",
+      "version": "1.5",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "2048-ps4",
+      "title": "2048",
+      "description": "Порт головоломки 2048 для PS4 с управлением крестовиной или левым стиком.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "skidgfx",
+      "sourceUrl": "https://github.com/skidgfx/PS4-2048",
+      "license": "См. LICENSE в репозитории",
+      "version": "1.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "devilutionx-ps4",
+      "title": "DevilutionX",
+      "description": "Открытый движок Diablo и Hellfire для PS4. Нужны игровые данные из собственной копии или совместимый shareware-набор.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "diasurgical",
+      "sourceUrl": "https://github.com/diasurgical/DevilutionX",
+      "license": "У движка открытая лицензия; игровые данные не входят",
+      "version": "1.5.5",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
+    },
+    {
+      "id": "relic-hunters-zero-ps4",
+      "title": "Relic Hunters Zero",
+      "description": "Порт бесплатного шутера Relic Hunters Zero на PS4, основанный на открытом исходном коде игры.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "MDashK",
+      "sourceUrl": "https://github.com/MDashK/Relic-Hunters-Zero-PS4",
+      "license": "См. LICENSE исходного проекта и репозитория порта",
+      "version": "1.0.0",
+      "downloadMode": "official-project-page",
+      "redistribution": "link-only-to-developer-source"
     }
   ]
 }
