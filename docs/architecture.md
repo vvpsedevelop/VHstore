@@ -32,7 +32,7 @@ Required behavior:
 - The UI must show whether background mode is actually ready. If worker installation/startup fails, explicitly show in-app-only mode and never claim downloads continue after exit.
 - Worker removal or update must be explicit and must not delete completed downloads or queue state.
 
-The worker needs the GoldHEN sandbox escape required to install/run from the system application area. This is a privileged, firmware-sensitive operation and must be tested on real hardware; CI compilation alone cannot validate it. No PS4 system partition write, daemon launch, or notification API call is considered implemented until the corresponding code and hardware test exist.
+The worker package must be staged in the system application area using a verified GoldHEN-compatible install path, then launched as a separate background process. The worker itself should remain sandboxed: it needs access to its own data directory and network, not unrestricted access to the console. A prototype that escapes the sandbox is not an acceptable shortcut. System-partition writes and daemon launch are privileged, firmware-sensitive operations and must be tested on real hardware. No system partition write, daemon launch, or notification API call is considered implemented until the corresponding code and hardware test exist.
 
 ## Speed and reliability strategy
 
