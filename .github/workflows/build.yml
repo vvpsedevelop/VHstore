@@ -14,7 +14,15 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make curl tar clang lld libicu-dev imagemagick
+          sudo apt-get install -y make curl tar clang lld libicu-dev librsvg2-bin
+
+      - name: Install libssl1.1 for PkgTool.Core
+        run: |
+          base="http://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
+          ver="$(curl -fsSL "$base" | grep -oE 'libssl1\.1_1\.1\.1f-[0-9a-z.~+]+_amd64\.deb' | sed -E 's/^libssl1\.1_(.*)_amd64\.deb$/\1/' | sort -V | tail -1)"
+          test -n "$ver"
+          curl -fsSL "$base/libssl1.1_${ver}_amd64.deb" -o libssl1.1.deb
+          sudo dpkg -i libssl1.1.deb || sudo apt-get install -f -y
 
       - name: Install OpenOrbis toolchain
         run: |
@@ -22,12 +30,14 @@ jobs:
           mkdir -p "$HOME/oo"
           tar -xzf oo.tar.gz -C "$HOME/oo"
           ROOT="$(dirname "$(find "$HOME/oo" -name link.x | head -1)")"
+          test -f "$ROOT/link.x"
           echo "OO_PS4_TOOLCHAIN=$ROOT" >> "$GITHUB_ENV"
+          echo "$ROOT/bin/linux" >> "$GITHUB_PATH"
 
-      - name: Generate package icon
+      - name: Generate package icon and stage system module
         run: |
           mkdir -p sce_sys/about
-          convert -background none assets/logo.svg -resize 512x512 sce_sys/icon0.png
+          rsvg-convert -w 512 -h 512 assets/logo.svg -o sce_sys/icon0.png
           RIGHT="$(find "$OO_PS4_TOOLCHAIN" -name right.sprx | head -1)"
           test -n "$RIGHT"
           cp "$RIGHT" sce_sys/about/right.sprx
