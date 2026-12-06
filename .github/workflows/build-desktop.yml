@@ -19,7 +19,7 @@ jobs:
       - name: Build executable
         run: |
           python -m pip install --upgrade pip pyinstaller
-          pyinstaller --onefile --windowed --name VHstore-Desktop desktop/vhstore_desktop.py
+          pyinstaller --onefile --windowed --add-data "catalog/catalog.json;catalog" --name VHstore-Desktop desktop/vhstore_desktop.py
       - name: Upload Windows app
         uses: actions/upload-artifact@v4
         with:
