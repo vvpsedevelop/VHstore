@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 CATALOG = Path(__file__).resolve().parents[1] / "catalog" / "catalog.json"
 REQUIRED = ("id", "title", "description", "category", "sourceUrl", "license")
 SAFE_DOWNLOAD_MODES = {"official-release-page"}
+BLOCKED_HOSTS = {"ps4torrent.net", "gametorrent.org", "love-games1.net"}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -45,6 +46,12 @@ def main() -> None:
         parsed = urlparse(item["sourceUrl"])
         if parsed.scheme != "https" or not parsed.netloc:
             fail(f"{where}.sourceUrl must be an HTTPS URL")
+        host = parsed.hostname.lower().removeprefix("www.") if parsed.hostname else ""
+        if host in BLOCKED_HOSTS or parsed.scheme in {"magnet", "torrent"}:
+            fail(f"{where}.sourceUrl points to a third-party torrent source; use the developer release page")
+        forbidden_fields = {"torrentUrl", "magnetUrl", "debridUrl", "pkgUrl", "directDownloadUrl"}
+        if forbidden_fields.intersection(item):
+            fail(f"{where} contains a direct/torrent download field; VHstore stores authorized release-page links only")
         mode = item.get("downloadMode")
         if mode not in SAFE_DOWNLOAD_MODES:
             fail(f"{where}.downloadMode must be official-release-page")
