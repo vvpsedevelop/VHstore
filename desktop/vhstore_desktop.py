@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VHstore Desktop — LAN companion for a GoldHEN-enabled PS4."""
 from __future__ import annotations
-import json, socket, threading, urllib.request, uuid
+import json, socket, threading, urllib.request, uuid, sys
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -12,7 +12,10 @@ DISCOVERY_PREFIX = "VHSTORE_CONSOLE_V1 "
 DISCOVERY_PORT = 38741
 API_PORT = 38742
 CATALOG_URL = "https://raw.githubusercontent.com/vvpsedevelop/VHstore/main/catalog/catalog.json"
-ROOT = Path(__file__).resolve().parents[1]
+if getattr(sys, "frozen", False):
+    ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+else:
+    ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "catalog" / "catalog.json"
 
 def load_catalog():
