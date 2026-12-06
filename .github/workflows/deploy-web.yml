@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "catalog/catalog.json"
+      - "catalog/**"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 permissions:
@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p site/catalog
           cp web/index.html site/index.html
-          cp catalog/catalog.json site/catalog/catalog.json
+          cp catalog/*.json site/catalog/
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
