@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "metadata-only",
+  "policy": "metadata-and-authorized-release-links-only",
   "sources": [
     {
       "id": "jobeeslair-reference",
@@ -8,7 +8,7 @@
       "repository": "https://github.com/JVK3R/JobeesLair-PS4",
       "role": "feature-reference",
       "enabled": false,
-      "reason": "Closed-source PS4 app. No public machine-readable game catalog or redistribution permission is provided by this repository."
+      "reason": "Closed-source app. Its README describes a user-driven catalog and optional debrid resolution, but does not publish a reusable machine-readable game manifest or blanket redistribution authorization. VHstore may link a specific title only when its source and permission are independently verified."
     },
     {
       "id": "null-store-reference",
@@ -16,7 +16,32 @@
       "repository": "https://github.com/lastrowcritic/null-store-ps4",
       "role": "feature-reference",
       "enabled": false,
-      "reason": "Repository documents third-party torrent sources. VHstore does not ingest torrent listings or unauthorized commercial game links."
+      "reason": "The repository documents third-party torrent catalogs. It is not imported as a package feed. Individual free/homebrew titles may be independently admitted after verifying the developer source, license, and binary authorization."
+    },
+    {
+      "id": "brewology-discovery",
+      "name": "Brewology PS4",
+      "repository": "https://store.brewology.com/ps4/games/",
+      "role": "discovery-index-only",
+      "enabled": true,
+      "reason": "Used to discover PS4 homebrew projects and release metadata. VHstore links to each developer's own release page and does not mirror Brewology files or assume every listed port has the same license."
+    },
+    {
+      "id": "fpkgi-plus-homebrew-reference",
+      "name": "FPKGi+ Homebrew list",
+      "repository": "https://github.com/jw-notes/FPKGiPLUS-PS4",
+      "role": "format-and-discovery-reference",
+      "enabled": true,
+      "reason": "Its README describes a built-in list of open-source PS4 homebrew linked to project GitHub releases. Candidate entries still require per-project license and release verification."
+    },
+    {
+      "id": "supertuxkart-ps4",
+      "name": "SuperTuxKart PS4 port",
+      "repository": "https://github.com/shitastical/supertuxkart-ps4",
+      "role": "developer-release",
+      "enabled": true,
+      "license": "GPL-3.0 code; bundled assets have mixed licenses",
+      "downloadPolicy": "link-to-developer-release-only"
     },
     {
       "id": "apollo-save-tool",
