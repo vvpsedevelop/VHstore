@@ -11,37 +11,81 @@
 .hero{padding:68px 0 38px}.eyebrow{color:#a1a1aa;letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.03;letter-spacing:-.055em;margin:14px 0 16px;max-width:720px}.hero p{color:var(--muted);max-width:620px;margin:0;font-size:16px}
 .tools{display:flex;gap:12px;align-items:center;margin:26px 0 18px;flex-wrap:wrap}.search{flex:1;min-width:230px;position:relative}.search input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#111113;color:white;padding:0 16px 0 43px;outline:none;font:inherit}.search input:focus{border-color:#71717a}.search span{position:absolute;left:15px;top:12px;color:var(--soft);font-size:18px}.count{color:var(--muted);font-size:12px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}.filter{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}.filter[aria-pressed=true]{background:#e4e4e7;color:#09090b;border-color:#e4e4e7;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:70px}.card{background:linear-gradient(155deg,#19191c,#101012);border:1px solid var(--line);border-radius:17px;overflow:hidden;min-width:0;transition:border-color .18s,transform .18s}.card:hover{border-color:#55555d;transform:translateY(-2px)}.cover{height:166px;background:radial-gradient(circle at 70% 20%,#3f3f46,transparent 42%),linear-gradient(135deg,#252529,#111113);display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid #ffffff0d}.cover img{width:100%;height:100%;object-fit:cover}.monogram{font-size:54px;letter-spacing:-.08em;font-weight:850;color:#d4d4d8;text-shadow:0 4px 25px #000}.pill{position:absolute;left:14px;top:14px;border:1px solid #ffffff22;background:#09090bcc;color:#e4e4e7;border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.06em}.cardbody{padding:17px}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card h2{font-size:18px;letter-spacing:-.025em;margin:0}.version{font-size:10px;color:var(--muted);white-space:nowrap;border:1px solid var(--line);border-radius:7px;padding:3px 6px}.publisher{color:var(--soft);font-size:11px;margin-top:4px}.desc{color:#b4b4bc;font-size:12px;line-height:1.6;margin:14px 0 16px;min-height:58px}.meta{border-top:1px solid #ffffff12;padding-top:12px;color:var(--soft);font-size:10px;display:flex;justify-content:space-between;gap:10px}.source{display:inline-flex;margin-top:16px;padding:9px 13px;border:1px solid #45454b;border-radius:9px;text-decoration:none;font-size:11px;font-weight:700}.source:hover{background:#e4e4e7;color:#09090b;border-color:#e4e4e7}.empty,.error{padding:44px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);grid-column:1/-1}.notice{background:#121214;border:1px solid var(--line);border-radius:14px;padding:15px 17px;color:var(--muted);font-size:11px;margin-bottom:32px}.notice strong{color:#e4e4e7}footer{border-top:1px solid #ffffff12;padding:24px 0 36px;color:var(--soft);font-size:11px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:70px}.card{background:linear-gradient(155deg,#19191c,#101012);border:1px solid var(--line);border-radius:17px;overflow:hidden;min-width:0;transition:border-color .18s,transform .18s}.card:hover{border-color:#55555d;transform:translateY(-2px)}.cover{height:166px;background:radial-gradient(circle at 70% 20%,#3f3f46,transparent 42%),linear-gradient(135deg,#252529,#111113);display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid #ffffff0d}.cover img{width:100%;height:100%;object-fit:cover}.monogram{font-size:54px;letter-spacing:-.08em;font-weight:850;color:#d4d4d8;text-shadow:0 4px 25px #000}.pill{position:absolute;left:14px;top:14px;border:1px solid #ffffff22;background:#09090bcc;color:#e4e4e7;border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.06em}.cardbody{padding:17px}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card h2{font-size:18px;letter-spacing:-.025em;margin:0}.version{font-size:10px;color:var(--muted);white-space:nowrap;border:1px solid var(--line);border-radius:7px;padding:3px 6px}.publisher{color:var(--soft);font-size:11px;margin-top:4px}.desc{color:#b4b4bc;font-size:12px;line-height:1.6;margin:14px 0 16px;min-height:58px}.meta{border-top:1px solid #ffffff12;padding-top:12px;color:var(--soft);font-size:10px;display:flex;justify-content:space-between;gap:10px}.source{display:inline-flex;margin-top:16px;padding:9px 13px;border:1px solid #45454b;border-radius:9px;text-decoration:none;font-size:11px;font-weight:700}.source:hover{background:#e4e4e7;color:#09090b;border-color:#e4e4e7}.empty,.error{padding:44px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);grid-column:1/-1}.more-wrap{display:flex;justify-content:center;padding:0 0 54px}.more{border:1px solid #45454b;border-radius:10px;background:#17171a;color:#eee;padding:12px 22px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.more:hover{background:#e4e4e7;color:#09090b}.notice{background:#121214;border:1px solid var(--line);border-radius:14px;padding:15px 17px;color:var(--muted);font-size:11px;margin-bottom:32px}.notice strong{color:#e4e4e7}footer{border-top:1px solid #ffffff12;padding:24px 0 36px;color:var(--soft);font-size:11px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:52px}}@media(max-width:560px){.wrap{padding:0 16px}.grid{grid-template-columns:1fr;gap:12px}.cover{height:150px}.hero{padding-top:42px}.hero p{font-size:14px}.top{height:66px}}
 </style></head><body>
 <header class="top"><div class="wrap" style="display:flex;width:100%;align-items:center;justify-content:space-between"><a class="brand" href="./"><span class="logo">VH</span><span class="brandname">VHSTORE<small>PLAYSTATION CATALOG</small></span></a><a class="toplink" href="https://github.com/vvpsedevelop/VHstore" target="_blank" rel="noopener">GitHub ↗</a></div></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">Independent PS4 homebrew index</div><h1>Каталог.<br>Без лишнего.</h1><p>Просматривайте homebrew-игры, утилиты и инструменты для PS4. Эта версия предназначена только для изучения каталога — загрузки и установки здесь нет.</p></section>
 <div class="tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Поиск по названию, автору или описанию…" autocomplete="off"></label><div class="count" id="count">Загрузка каталога…</div></div>
-<nav class="filters" id="filters" aria-label="Категории"></nav><section class="grid" id="catalog" aria-live="polite"><div class="empty">Загружаем каталог…</div></section>
+<nav class="filters" id="filters" aria-label="Категории"></nav><section class="grid" id="catalog" aria-live="polite"><div class="empty">Загружаем каталог…</div></section><div class="more-wrap" id="more-wrap" hidden><button class="more" id="more" type="button">Показать ещё</button></div>
 <div class="notice"><strong>Об источниках.</strong> VHstore показывает сведения и ссылки на официальные страницы разработчиков. Наличие записи не означает, что VHstore распространяет файлы или гарантирует совместимость со всеми версиями прошивки. Проверяйте лицензии и требования проекта на странице автора.</div></main>
 <footer><div class="wrap foot"><span>© VHstore · Независимый каталог homebrew</span><span>Не связан с Sony Interactive Entertainment или GoldHEN.</span></div></footer>
 <script>
 const CATALOG_URL="./catalog/catalog.json";
-const state={items:[],category:"Все",query:""};
+const CATALOG_URL="./catalog/catalog.json";
+const NULL_STORE_TSV="https://raw.githubusercontent.com/lastrowcritic/null-store-ps4/main/assets/catalog.tsv";
+const PAGE_SIZE=36;
+const state={items:[],category:"Все",query:"",visibleCount:PAGE_SIZE};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function addNullStoreRows(tsv){
+ const seen=new Set(state.items.map(x=>String(x.title||"").trim().toLocaleLowerCase()));
+ const ids=new Set(state.items.map(x=>x.id));
+ const rows=tsv.split(/\r?\n/);
+ let added=0;
+ for(const line of rows){
+  if(!line.trim())continue;
+  const p=line.split("\t");
+  if(p.length<6)continue;
+  const [upstreamId,rawTitle,year,size,,artworkUrl]=p;
+  const title=(rawTitle||"").trim(), key=title.toLocaleLowerCase();
+  if(!title||seen.has(key)||!/^https:\/\//i.test(artworkUrl||""))continue;
+  const id="null-store-"+String(upstreamId).replace(/[^a-zA-Z0-9_-]/g,"");
+  if(ids.has(id))continue;
+  seen.add(key);ids.add(id);
+  state.items.push({
+   id,title,description:"Запись из каталога NULL_store. VHstore показывает название и обложку; игровые файлы и торрент-ссылки здесь не размещаются. Проверьте официальную доступность игры в PlayStation Store.",
+   category:"Games",platform:"PS4",publisher:"NULL_store catalogue",
+   sourceUrl:"https://store.playstation.com/en-us/search/"+encodeURIComponent(title),
+   sourceLabel:"Поиск в PlayStation Store ↗",
+   license:"Коммерческий продукт — только метаданные и обложка",
+   year:(year||"").trim(),size:(size||"").trim(),artworkUrl,
+   downloadMode:"metadata-only",redistribution:"metadata-and-artwork-only",upstream:"NULL_store",upstreamId
+  });
+  added++;
+ }
+ return added;
+}
 function renderFilters(){const cats=["Все",...new Set(state.items.map(x=>x.category).filter(Boolean))];$("#filters").innerHTML=cats.map(c=>'<button class="filter" type="button" data-category="'+esc(c)+'" aria-pressed="'+(state.category===c)+'">'+esc(c)+'</button>').join("");}
 function render(){
  const q=state.query.trim().toLocaleLowerCase();
  const items=state.items.filter(x=>(state.category==="Все"||x.category===state.category)&&[x.title,x.description,x.publisher,x.category,x.license].join(" ").toLocaleLowerCase().includes(q));
- $("#count").textContent=items.length+" "+(items.length===1?"позиция":"позиций");
- $("#catalog").innerHTML=items.length?items.map(x=>{
+ const shown=items.slice(0,state.visibleCount);
+ $("#count").textContent=items.length.toLocaleString("ru-RU")+" позиций";
+ $("#catalog").innerHTML=shown.length?shown.map(x=>{
   const mark=esc((x.title||"VH").split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase());
-  const cover=x.artworkUrl&&/^https:\/\//i.test(x.artworkUrl)?'<img src="'+esc(x.artworkUrl)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="monogram">'+mark+'</span>';
-  const version=x.version?'<span class="version">v'+esc(x.version)+'</span>':"";
-  return '<article class="card"><div class="cover">'+cover+'<span class="pill">'+esc(x.category||"PS4")+'</span></div><div class="cardbody"><div class="cardhead"><h2>'+esc(x.title)+'</h2>'+version+'</div><div class="publisher">'+esc(x.publisher||"Автор не указан")+'</div><p class="desc">'+esc(x.description||"Описание пока не добавлено.")+'</p><div class="meta"><span>'+esc(x.platform||"PS4")+'</span><span>'+esc(x.license||"Лицензия не указана")+'</span></div><a class="source" href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Официальная страница ↗</a></div></article>';
+  const cover=x.artworkUrl&&/^https:\/\//i.test(x.artworkUrl)?'<img src="'+esc(x.artworkUrl)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.remove()">':'<span class="monogram">'+mark+'</span>';
+  const version=x.version?'<span class="version">v'+esc(x.version)+'</span>':(x.year?'<span class="version">'+esc(x.year)+'</span>':"");
+  const meta=[x.platform||"PS4",x.size||x.license||"Лицензия не указана"].filter(Boolean);
+  const sourceLabel=x.sourceLabel||"Страница проекта ↗";
+  return '<article class="card"><div class="cover">'+cover+'<span class="pill">'+esc(x.category||"PS4")+'</span></div><div class="cardbody"><div class="cardhead"><h2>'+esc(x.title)+'</h2>'+version+'</div><div class="publisher">'+esc(x.publisher||"Автор не указан")+'</div><p class="desc">'+esc(x.description||"Описание пока не добавлено.")+'</p><div class="meta"><span>'+esc(meta[0])+'</span><span>'+esc(meta[1])+'</span></div><a class="source" href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(sourceLabel)+'</a></div></article>';
  }).join(""):'<div class="empty">Ничего не найдено. Измените поисковый запрос или категорию.</div>';
+ const more=$("#more-wrap");
+ more.hidden=shown.length>=items.length;
+ $("#more").textContent="Показать ещё · "+Math.min(PAGE_SIZE,items.length-shown.length);
 }
-$("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;state.category=b.dataset.category;renderFilters();render();});
-$("#search").addEventListener("input",e=>{state.query=e.target.value;render();});
-fetch(CATALOG_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(data=>{
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;state.category=b.dataset.category;state.visibleCount=PAGE_SIZE;renderFilters();render();});
+$("#search").addEventListener("input",e=>{state.query=e.target.value;state.visibleCount=PAGE_SIZE;render();});
+$("#more").addEventListener("click",()=>{state.visibleCount+=PAGE_SIZE;render();});
+fetch(CATALOG_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(async data=>{
  if(!Array.isArray(data.items))throw new Error("Некорректный формат каталога");
  state.items=data.items.filter(x=>x&&typeof x.title==="string"&&typeof x.sourceUrl==="string"&&/^https:\/\//i.test(x.sourceUrl));
+ try{
+  const feed=await fetch(NULL_STORE_TSV,{cache:"no-store"});
+  if(!feed.ok)throw new Error("NULL_store feed HTTP "+feed.status);
+  const added=addNullStoreRows(await feed.text());
+  $("#count").textContent="Загружено "+added.toLocaleString("ru-RU")+" записей NULL_store";
+ }catch(err){console.warn("NULL_store metadata feed unavailable",err);}
  renderFilters();render();
 }).catch(err=>{$("#count").textContent="Каталог недоступен";$("#catalog").innerHTML='<div class="error">Не удалось загрузить каталог. Обновите страницу позже.<br><small>'+esc(err.message)+'</small></div>';});
 </script></body></html>
