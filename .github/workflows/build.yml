@@ -21,11 +21,13 @@ jobs:
 
       - name: Install libssl1.1 for PkgTool.Core
         run: |
-          base="http://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
-          ver="$(curl -fsSL "$base" | grep -oE 'libssl1\.1_1\.1\.1f-[0-9a-z.~+]+_amd64\.deb' | sed -E 's/^libssl1\.1_(.*)_amd64\.deb$/\1/' | sort -V | tail -1)"
-          test -n "$ver"
-          curl -fsSL "$base/libssl1.1_${ver}_amd64.deb" -o libssl1.1.deb
-          sudo dpkg -i libssl1.1.deb || sudo apt-get install -f -y
+          # PkgTool.Core still links against OpenSSL 1.1. Ubuntu 22.04 no
+          # longer ships that package in its default repositories; use the
+          # maintained Ubuntu 20.04 (Focal) package repository explicitly.
+          echo "deb http://archive.ubuntu.com/ubuntu focal main" | sudo tee /etc/apt/sources.list.d/focal-openssl.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libssl1.1
+          ldconfig -p | grep -q 'libssl.so.1.1'
 
       - name: Install OpenOrbis toolchain
         run: |
