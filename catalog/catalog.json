@@ -1,13 +1,36 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "0.1.0",
+  "catalogVersion": "0.2.0",
   "updatedAt": "2026-12-06",
   "policy": {
     "allowed": ["homebrew", "freeware", "public-domain", "authorized-redistribution"],
     "requiredFields": ["id", "title", "description", "category", "sourceUrl", "license"],
-    "blocked": ["unauthorized-commercial-game-packages", "piracy-links", "license-bypass-files"]
+    "blocked": ["unauthorized-commercial-game-packages", "piracy-links", "license-bypass-files"],
+    "notes": "A public listing or disclaimer is not proof of redistribution permission. Each binary must come from its developer or another explicitly authorized distributor."
   },
   "items": [
+    {
+      "id": "supertuxkart-ps4",
+      "title": "SuperTuxKart",
+      "description": "Open-source kart racing game port for PS4. The developer publishes a standalone package with game data included. The published build was tested on PS4 Slim firmware 13.52; other models and firmware versions, including 14.02, are not confirmed.",
+      "category": "Games",
+      "platform": "PS4",
+      "publisher": "SuperTuxKart team; PS4 port by shitastical",
+      "sourceUrl": "https://github.com/shitastical/supertuxkart-ps4/releases",
+      "license": "GPL-3.0 code; bundled assets have mixed licenses (see upstream COPYING and asset license files)",
+      "version": "0.11.0",
+      "sizeBytes": 1161756672,
+      "sha256": "953676340072d488bf1b99b6ad7d8c02ed1dc20844f1d1bf6c899a74905c827c",
+      "artworkUrl": "",
+      "downloadMode": "official-release-page",
+      "redistribution": "link-only-to-developer-release",
+      "featured": true,
+      "compatibility": {
+        "testedFirmware": ["13.52"],
+        "testedHardware": ["PS4 Slim"],
+        "untestedFirmware": ["14.02"]
+      }
+    },
     {
       "id": "apollo-save-tool",
       "title": "Apollo Save Tool",
@@ -15,10 +38,11 @@
       "category": "Utilities",
       "platform": "PS4",
       "publisher": "Bucanero",
-      "sourceUrl": "https://github.com/bucanero/apollo-ps4",
+      "sourceUrl": "https://github.com/bucanero/apollo-ps4/releases",
       "license": "GPL-3.0",
       "artworkUrl": "",
       "downloadMode": "official-release-page",
+      "redistribution": "link-only-to-developer-release",
       "featured": true
     },
     {
@@ -28,10 +52,11 @@
       "category": "Utilities",
       "platform": "PS4",
       "publisher": "LightningMods",
-      "sourceUrl": "https://github.com/LightningMods/Itemzflow",
+      "sourceUrl": "https://github.com/LightningMods/Itemzflow/releases",
       "license": "See upstream repository",
       "artworkUrl": "",
       "downloadMode": "official-release-page",
+      "redistribution": "link-only-to-developer-release",
       "featured": true
     }
   ]
