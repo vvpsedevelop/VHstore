@@ -11,7 +11,7 @@ A user can start a permitted download, leave VHstore, and launch a game. The dow
 - The worker is a separate PS4 process registered as a system daemon and launched independently of the UI. It owns all network transfers and persistent queue state.
 - On startup, VHstore checks worker health through local IPC. It may submit, pause, resume, cancel, reorder, and inspect jobs only after a successful handshake.
 - Worker startup must be idempotent. Updating VHstore replaces the worker only after the new binary has been staged and validated; failed updates leave the previous worker intact.
-- Worker installation requires GoldHEN's sandbox escape and write access to the system application area. This is privileged and firmware-sensitive. If access is unavailable, VHstore must fall back to foreground-only downloads and display that limitation.
+- Worker installation requires a verified GoldHEN-compatible way to stage the worker under the system application area. The worker itself should remain sandboxed and use its own data directory plus network access; do not escape the sandbox as a shortcut. If staging or launch is unavailable, VHstore must fall back to foreground-only downloads and display that limitation.
 
 ## Persistent layout
 
