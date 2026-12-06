@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1.0",
+  "items": [
+    {
+      "id": "apollo-save-tool",
+      "title": "Apollo Save Tool",
+      "description": "Open-source save-game manager. Consult the upstream project for current features and compatibility.",
+      "category": "Utilities",
+      "publisher": "Bucanero",
+      "sourceUrl": "https://github.com/bucanero/apollo-ps4",
+      "license": "GPL-3.0",
+      "artworkUrl": "",
+      "downloadMode": "official-release-page"
+    },
+    {
+      "id": "itemzflow",
+      "title": "Itemzflow",
+      "description": "Homebrew application manager. Consult the upstream project for current releases and compatibility.",
+      "category": "Utilities",
+      "publisher": "LightningMods",
+      "sourceUrl": "https://github.com/LightningMods/Itemzflow",
+      "license": "See upstream repository",
+      "artworkUrl": "",
+      "downloadMode": "official-release-page"
+    }
+  ]
+}
