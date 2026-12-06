@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "policy": "metadata-only",
+  "sources": [
+    {
+      "id": "jobeeslair-reference",
+      "name": "Jobee'sLair PS4",
+      "repository": "https://github.com/JVK3R/JobeesLair-PS4",
+      "role": "feature-reference",
+      "enabled": false,
+      "reason": "Closed-source PS4 app. No public machine-readable game catalog or redistribution permission is provided by this repository."
+    },
+    {
+      "id": "null-store-reference",
+      "name": "NULL_store",
+      "repository": "https://github.com/lastrowcritic/null-store-ps4",
+      "role": "feature-reference",
+      "enabled": false,
+      "reason": "Repository documents third-party torrent sources. VHstore does not ingest torrent listings or unauthorized commercial game links."
+    },
+    {
+      "id": "apollo-save-tool",
+      "name": "Apollo Save Tool",
+      "repository": "https://github.com/bucanero/apollo-ps4",
+      "role": "official-project-metadata",
+      "enabled": true,
+      "license": "GPL-3.0",
+      "downloadPolicy": "link-to-official-release"
+    },
+    {
+      "id": "itemzflow",
+      "name": "Itemzflow",
+      "repository": "https://github.com/LightningMods/Itemzflow",
+      "role": "official-project-metadata",
+      "enabled": true,
+      "downloadPolicy": "link-to-official-release"
+    }
+  ]
+}
