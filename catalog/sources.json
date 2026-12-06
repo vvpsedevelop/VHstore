@@ -59,6 +59,17 @@
       "role": "official-project-metadata",
       "enabled": true,
       "downloadPolicy": "link-to-official-release"
+    },
+    {
+      "id": "null-store-metadata-catalog",
+      "name": "NULL_store PS4 catalogue",
+      "repository": "https://github.com/lastrowcritic/null-store-ps4",
+      "role": "metadata-and-cover-artwork-reference",
+      "enabled": true,
+      "feed": "https://raw.githubusercontent.com/lastrowcritic/null-store-ps4/main/assets/catalog.tsv",
+      "attribution": "Game titles and cover-image references are attributed to NULL_store's bundled catalogue. VHstore imports metadata and artwork references only.",
+      "downloadPolicy": "no-torrent-links-no-pkg-links-no-mirrors; official PlayStation Store search links only",
+      "note": "The upstream catalogue aggregates third-party listings. VHstore does not import their torrent/download URLs or claim redistribution rights for commercial games."
     }
   ]
 }
