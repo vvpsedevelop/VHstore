@@ -4,42 +4,43 @@ VHstore is a native PS4 homebrew store interface for GoldHEN, built with the Ope
 
 ## Project status
 
-The repository currently contains the native SDL2 application shell, controller navigation, visual identity, catalog schema, and a GitHub Actions PKG build. Background downloading is a defined implementation target, not yet a working feature: the resident worker, queue IPC, PS4 notifications, and real-console validation still need to be implemented.
+The repository contains an early SDL2 application shell, controller navigation, visual identity, a versioned catalog and a GitHub Actions PKG build attempt. The current UI is still a prototype and the build has not yet been verified on a real PS4.
 
-## Background downloads (planned)
+The catalog is being populated from developer-owned release pages for homebrew/freeware and authorized content. Jobee'sLair and NULL_store are used only as feature/discovery references; their third-party commercial-game links are not copied.
 
-The target behavior is a separate resident worker that owns the download queue. It should keep authorized downloads running after VHstore closes and while a game is open, then notify the user through PS4 system notifications. Downloads are expected to pause in Rest Mode and resume after wake. The main app must report whether the worker is actually ready; it must never show a false "background" status.
+## Background downloads
 
-Speed strategy: adaptive HTTP Range downloads, 6 parallel connections by default (configurable 1–16), resumable chunks, bounded retries, and final integrity checks. More connections are not automatically faster; the best setting depends on the host and network.
+The target behavior is a separate resident worker that owns the download queue, continues after VHstore closes and reports completion through PS4 system notifications. The design uses resumable HTTP Range chunks and adaptive concurrency (initial target: 6 connections, configurable 1–16). Rest Mode is treated as suspension.
 
-See docs/background-downloads.md for the worker design and acceptance criteria.
+**Background downloading is not implemented yet.** The resident worker, IPC, transfer engine, notification calls and real-console tests remain outstanding. The app must display foreground-only mode until the worker is verified.
 
-## Legal catalog policy
+See `docs/background-downloads.md`.
 
-VHstore indexes homebrew, freeware, public-domain software, and content whose authors have authorized redistribution. It does not mirror commercial game packages or copy third-party download links without permission. Each catalog entry must identify its publisher/source and license or redistribution permission.
+## Catalog policy
+
+VHstore indexes homebrew, freeware, public-domain software and content whose authors have authorized redistribution. Each binary is linked from its developer's release page unless redistribution permission is explicitly documented. A disclaimer does not grant redistribution rights.
 
 ## Build
 
-Push to main or run Actions → Build VHstore PKG. The workflow installs OpenOrbis and builds a PS4 .pkg artifact.
+Push to main or run Actions → Build VHstore PKG. The workflow attempts to install OpenOrbis and build a PS4 .pkg artifact. A successful CI build would still need installation and runtime testing on the target console.
 
-The package uses Title ID VHST00001. Install only on a PS4 compatible with the package and your GoldHEN setup.
+Title ID: `VHST00001`.
 
 ## Controls
 
 - D-pad / left stick: move selection
 - Cross: open selected section
 - Circle: go back
-- Options: open settings
-- PS button: system menu
+- Options: settings
 
 ## Structure
 
-- src/main.c — SDL2 native PS4 UI shell
-- catalog/catalog.json — versioned catalog schema and starter entries
-- assets/logo.svg — VH visual identity
-- .github/workflows/build.yml — automated PKG build
-- docs/background-downloads.md — resident worker and download-engine design
+- `src/main.c` — early SDL2 UI shell
+- `catalog/catalog.json` — versioned catalog entries
+- `catalog/sources.json` — source registry and import policy
+- `assets/logo.svg` — VH visual identity
+- `.github/workflows/build.yml` — automated PKG build attempt
+- `docs/background-downloads.md` — worker design and acceptance criteria
+- `docs/architecture.md` — architecture and catalog policy
 
-## Credits
-
-VHstore is an independent project. It is not affiliated with Jobee'sLair, Sony, or GoldHEN.
+VHstore is independent and is not affiliated with Jobee'sLair, NULL_store, Sony or GoldHEN.
