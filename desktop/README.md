@@ -15,7 +15,7 @@ Python 3.10+ with Tkinter:
 The executable is written to dist/VHstore-Desktop.exe.
 
 ## Status
-The desktop client is implemented, but the PS4 LAN receiver is not. Pairing and
+The desktop client is implemented and its Windows executable is built by GitHub Actions. The PS4 LAN receiver is not. Pairing and
 queue submission will fail until the console-side endpoints described in
 ../docs/pc-companion-protocol.md are implemented in the PS4 app. The PC does
 not transfer files; the PS4 is intended to download directly from its validated
