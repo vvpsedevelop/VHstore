@@ -14,9 +14,9 @@
       "id": "null-store-reference",
       "name": "NULL_store",
       "repository": "https://github.com/lastrowcritic/null-store-ps4",
-      "role": "feature-reference",
-      "enabled": false,
-      "reason": "The repository documents third-party torrent catalogs. It is not imported as a package feed. Individual free/homebrew titles may be independently admitted after verifying the developer source, license, and binary authorization."
+      "role": "upstream-codebase-and-catalog-reference",
+      "enabled": true,
+      "reason": "NULL_store is the GPL-3.0 upstream technical basis for the VHstore migration. Its application source is credited in UPSTREAM.md. Its third-party torrent catalogue is not imported as a download feed; individual entries require official developer release links and a documented permission basis."
     },
     {
       "id": "brewology-discovery",
