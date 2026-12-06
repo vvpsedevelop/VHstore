@@ -8,7 +8,7 @@ PKG         := $(TOOLCHAIN)/bin/linux
 CC          := clang
 LD          := ld.lld
 CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
-LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSysmodule -lSDL2 $(TOOLCHAIN)/lib/crt1.o
+LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSDL2 $(TOOLCHAIN)/lib/crt1.o
 
 SRC         := src/main.c
 OBJ         := build/main.o
@@ -23,8 +23,7 @@ $(OBJ): $(SRC) | build
 
 eboot.bin: $(OBJ)
 	$(LD) $^ -o build/vhstore.elf $(LDFLAGS)
-	$(PKG)/create-fself -in=build/vhstore.elf -out=build/vhstore.oelf --eboot eboot.bin --paid 0x3100000000000001
-	cp build/vhstore.oelf eboot.bin
+	$(PKG)/create-fself -in=build/vhstore.elf -out=build/vhstore.oelf --eboot eboot.bin --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile
 	$(PKG)/PkgTool.Core sfo_new $@
@@ -36,7 +35,9 @@ sce_sys/param.sfo: Makefile
 	$(PKG)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(PKG)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx
+ASSETS := $(shell find assets -type f 2>/dev/null | sort)
+
+pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx $(ASSETS)
 	$(PKG)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
