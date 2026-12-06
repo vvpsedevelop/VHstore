@@ -16,7 +16,7 @@ class DesktopSourceTests(unittest.TestCase):
         self.assertNotIn('"download_url":', source)
 
     def test_workflow_bundles_catalog(self):
-        workflow = APP.parents[2] / ".github" / "workflows" / "build-desktop.yml"
+        workflow = APP.parents[1] / ".github" / "workflows" / "build-desktop.yml"
         self.assertIn("--add-data", workflow.read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
