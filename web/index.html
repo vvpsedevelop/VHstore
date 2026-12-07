@@ -15,7 +15,7 @@
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:52px}}@media(max-width:560px){.wrap{padding:0 16px}.grid{grid-template-columns:1fr;gap:12px}.cover{height:150px}.hero{padding-top:42px}.hero p{font-size:14px}.top{height:66px}}
 </style></head><body>
 <header class="top"><div class="wrap" style="display:flex;width:100%;align-items:center;justify-content:space-between"><a class="brand" href="./"><span class="logo">VH</span><span class="brandname">VHSTORE<small>PLAYSTATION CATALOG</small></span></a><a class="toplink" href="https://github.com/vvpsedevelop/VHstore" target="_blank" rel="noopener">GitHub ↗</a></div></header>
-<main class="wrap"><section class="hero"><div class="eyebrow">Independent PS4 homebrew index</div><h1>Каталог.<br>Без лишнего.</h1><p>Просматривайте homebrew-игры, утилиты и инструменты для PS4. Эта версия предназначена только для изучения каталога — загрузки и установки здесь нет.</p></section>
+<main class="wrap"><section class="hero"><div class="eyebrow">PS4 games & homebrew catalog</div><h1>Игры для PS4.<br>В одном каталоге.</h1><p>Крупные коммерческие релизы, классика, homebrew и утилиты для PlayStation 4. Здесь собраны названия, обложки и ссылки на официальные страницы; загрузка и установка пока не поддерживаются.</p></section>
 <div class="tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Поиск по названию, автору или описанию…" autocomplete="off"></label><div class="count" id="count">Загрузка каталога…</div></div>
 <nav class="filters" id="filters" aria-label="Категории"></nav><section class="grid" id="catalog" aria-live="polite"><div class="empty">Загружаем каталог…</div></section><div class="more-wrap" id="more-wrap" hidden><button class="more" id="more" type="button">Показать ещё</button></div>
 <div class="notice"><strong>Об источниках.</strong> VHstore показывает ссылки на страницы разработчиков и поиск в PlayStation Store. Названия и обложки из каталога NULL_store используются только как метаданные; торрент-ссылки и игровые файлы не импортируются. Наличие записи не гарантирует доступность игры в вашем регионе или совместимость с прошивкой.</div></main>
@@ -38,9 +38,40 @@ function addNullStoreItems(records){
  return added;
 }
 function renderFilters(){const cats=["Все",...new Set(state.items.map(x=>x.category).filter(Boolean))];$("#filters").innerHTML=cats.map(c=>'<button class="filter" type="button" data-category="'+esc(c)+'" aria-pressed="'+(state.category===c)+'">'+esc(c)+'</button>').join("");}
+const FEATURED_ORDER=[
+ /grand theft auto\s*5|grand theft auto\s*v\b/i,
+ /red dead redemption\s*2/i,
+ /^god of war$/i,
+ /god of war.*ragnarok/i,
+ /marvel.?s spider.?man(?! miles)/i,
+ /spider.?man miles morales/i,
+ /the last of us.*part ii/i,
+ /the last of us remastered/i,
+ /uncharted 4/i,
+ /uncharted.*nathan drake/i,
+ /resident evil 4 remake/i,
+ /resident evil 2 remake/i,
+ /resident evil village/i,
+ /resident evil 7/i,
+ /cyberpunk 2077/i,
+ /witcher 3/i,
+ /hogwarts legacy/i,
+ /^elden ring$/i,
+ /mortal kombat 11/i,
+ /ea sports fc 26|fifa 23/i,
+ /call of duty.*modern warfare/i,
+ /ghost of tsushima/i,
+ /assassin.?s creed.*odyssey|assassin.?s creed.*valhalla/i
+];
+function featuredRank(title){
+ const t=String(title||"").replace(/^\[PS4\]\s*/i,"").trim();
+ const i=FEATURED_ORDER.findIndex(pattern=>pattern.test(t));
+ return i<0?999:i;
+}
 function render(){
  const q=state.query.trim().toLocaleLowerCase();
  const items=state.items.filter(x=>(state.category==="Все"||x.category===state.category)&&[x.title,x.description,x.publisher,x.category,x.license].join(" ").toLocaleLowerCase().includes(q));
+ items.sort((a,b)=>featuredRank(a.title)-featuredRank(b.title));
  const shown=items.slice(0,state.visibleCount);
  $("#count").textContent=items.length.toLocaleString("ru-RU")+" позиций";
  $("#catalog").innerHTML=shown.length?shown.map(x=>{
