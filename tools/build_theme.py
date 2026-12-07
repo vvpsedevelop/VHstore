@@ -31,12 +31,12 @@ def make_theme_icon(path: Path) -> None:
         draw.text((x, y), label, font=font, fill=(255, 255, 255, 255))
 
 def make_vag(path: Path, kind: str) -> None:
-    # Mono 48 kHz PS-ADPCM, filter 0. Generates a very short, soft mechanical tick.
+    # Mono 48 kHz PS-ADPCM, filter 0 / shift 4. Generates a short, soft mechanical tick.
     rate = 48000
     duration = {"cursor": 0.032, "decide": 0.044, "cancel": 0.038}[kind]
     count = int(rate * duration)
     freq = {"cursor": 1750.0, "decide": 1320.0, "cancel": 980.0}[kind]
-    amp = {"cursor": 0.18, "decide": 0.22, "cancel": 0.16}[kind]
+    amp = {"cursor": 0.05, "decide": 0.055, "cancel": 0.045}[kind]
     samples = []
     for i in range(count):
         t = i / rate
@@ -48,20 +48,16 @@ def make_vag(path: Path, kind: str) -> None:
     frames = bytearray()
     for start in range(0, len(samples), 28):
         block = samples[start:start+28]
-        # Filter 0, shift 8: bounded 4-bit residuals with local feedback.
+        # Filter 0 / shift 4: decode each signed nibble as nibble << 8.
         nibbles = []
-        prev = 0
         for sample in block:
-            residual = sample - prev
-            q = int(round(residual / 256))
-            q = max(-8, min(7, q))
-            recon = max(-32768, min(32767, prev + (q << 8)))
+            q = max(-8, min(7, int(round(sample / 256))))
             nibbles.append(q & 0x0f)
-            prev = recon
         packed = bytearray()
         for i in range(0, 28, 2):
             packed.append(nibbles[i] | (nibbles[i+1] << 4))
-        frames += bytes((0x08, 0x00)) + packed
+        flag = 0x07 if start + 28 >= len(samples) else 0x00
+        frames += bytes((0x04, flag)) + packed
     name = ("ULTRABLACK_" + kind.upper()).encode("ascii")[:16].ljust(16, b"\0")
     header = b"VAGp" + struct.pack(">IIII", 0x20, 0, len(frames), rate) + (b"\0" * 12) + name
     path.parent.mkdir(parents=True, exist_ok=True)
