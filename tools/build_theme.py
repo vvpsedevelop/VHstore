@@ -29,6 +29,7 @@ def make_theme_icon(path: Path) -> None:
         box = draw.textbbox((0, 0), label, font=font)
         x = (512 - (box[2] - box[0])) // 2
         draw.text((x, y), label, font=font, fill=(255, 255, 255, 255))
+    image.save(path, format="PNG", optimize=True)
 
 def make_vag(path: Path, kind: str) -> None:
     # Mono 48 kHz PS-ADPCM, filter 0 / shift 4. Generates a short, soft mechanical tick.
