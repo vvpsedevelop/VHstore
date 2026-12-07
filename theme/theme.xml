@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme>
+  <format-version>4.0</format-version>
+  <themecolor>4</themecolor>
+  <label>ULTRA-BLACK</label>
+  <fontcolor>#FFFFFFFF</fontcolor>
+  <fontshadowcolor>#00000000</fontshadowcolor>
+  <focuscolor>#FFFFFFFF</focuscolor>
+  <homescreen-dimmer>#00000000</homescreen-dimmer>
+  <functionscreen-dimmer>#00000000</functionscreen-dimmer>
+  <titlename-dimmer>#00000000</titlename-dimmer>
+  <homebgm-enable>False</homebgm-enable>
+</theme>
