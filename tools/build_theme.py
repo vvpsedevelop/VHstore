@@ -4,6 +4,7 @@ import argparse, math, os, shutil, struct, zlib, zipfile
 from datetime import datetime
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "ULTRA_BLACK"
@@ -14,21 +15,20 @@ PASSCODE = "0" * 32
 
 def png(path: Path, width: int, height: int) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Fully opaque pure black RGBA; no gradients, noise, or hidden artwork.
-    row = b"\x00" + (b"\x00\x00\x00\xff" * width)
-    compressor = zlib.compressobj(9)
-    chunks = []
-    raw = bytearray()
-    for _ in range(height):
-        raw.extend(compressor.compress(row))
-    raw.extend(compressor.flush())
-    def chunk(kind: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
-    payload = b"\x89PNG\r\n\x1a\n"
-    payload += chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0))
-    payload += chunk(b"IDAT", bytes(raw))
-    payload += chunk(b"IEND", b"")
-    path.write_bytes(payload)
+    Image.new("RGBA", (width, height), (0, 0, 0, 255)).save(path, format="PNG", optimize=True)
+
+def make_theme_icon(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image = Image.new("RGBA", (512, 512), (0, 0, 0, 255))
+    draw = ImageDraw.Draw(image)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+    except OSError:
+        font = ImageFont.load_default()
+    for label, y in (("ULTRA", 202), ("BLACK", 264)):
+        box = draw.textbbox((0, 0), label, font=font)
+        x = (512 - (box[2] - box[0])) // 2
+        draw.text((x, y), label, font=font, fill=(255, 255, 255, 255))
 
 def make_vag(path: Path, kind: str) -> None:
     # Mono 48 kHz PS-ADPCM, filter 0. Generates a very short, soft mechanical tick.
@@ -98,20 +98,30 @@ def build_gp4(image0: Path, destination: Path) -> None:
     root = ET.Element("psproject", {"fmt": "gp4", "version": "1000"})
     volume = ET.SubElement(root, "volume")
     ET.SubElement(volume, "volume_type").text = "pkg_ps4_theme"
-    ET.SubElement(volume, "volume_id").text = ""
+    ET.SubElement(volume, "volume_id").text = "PS4VOLUME"
     ET.SubElement(volume, "volume_ts").text = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
-    ET.SubElement(volume, "package", {"content_id": CONTENT_ID, "passcode": PASSCODE})
+    ET.SubElement(volume, "package", {
+        "content_id": CONTENT_ID, "passcode": PASSCODE,
+        "storage_type": "digital50", "app_type": "full",
+        "version": "01.00", "app_version": "01.00",
+    })
+    chunks = ET.SubElement(volume, "chunk_info", {"chunk_count": "1", "scenario_count": "1"})
+    chunk_list = ET.SubElement(chunks, "chunks")
+    ET.SubElement(chunk_list, "chunk", {"id": "0", "layer_no": "0", "label": "Chunk #0"})
+    scenarios = ET.SubElement(chunks, "scenarios", {"default_id": "0"})
+    ET.SubElement(scenarios, "scenario", {
+        "id": "0", "type": "sp", "initial_chunk_count": "1", "label": "Scenario #0"
+    }).text = "0"
     files = ET.SubElement(root, "files", {"img_no": "0"})
+    directory_tree: dict = {}
     for item in sorted(image0.rglob("*")):
         if item.is_file():
             rel = item.relative_to(image0).as_posix()
-            original = os.path.relpath(item, destination.parent).replace("/", "\\")
-            ET.SubElement(files, "file", {"targ_path": rel, "orig_path": original})
-    directory_tree: dict = {}
-    for item in sorted(image0.rglob("*")):
-        if item.is_dir():
+            ET.SubElement(files, "file", {
+                "targ_path": rel, "orig_path": rel, "pfs_compression": "enable"
+            })
             node = directory_tree
-            for part in item.relative_to(image0).parts:
+            for part in Path(rel).parts[:-1]:
                 node = node.setdefault(part, {})
     def add_dirs(parent, children):
         for name, nested in children.items():
@@ -119,7 +129,10 @@ def build_gp4(image0: Path, destination: Path) -> None:
             add_dirs(child, nested)
     add_dirs(ET.SubElement(root, "rootdir"), directory_tree)
     ET.indent(root, space="  ")
-    destination.write_bytes(b"\xef\xbb\xbf<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>\n" + ET.tostring(root, encoding="utf-8"))
+    destination.write_bytes(
+        b"\xef\xbb\xbf<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>\n"
+        + ET.tostring(root, encoding="utf-8")
+    )
 
 def build() -> Path:
     if OUT.exists():
@@ -130,8 +143,8 @@ def build() -> Path:
     (IMAGE0 / "sce_sys" / "icon0.png").parent.mkdir(parents=True, exist_ok=True)
     png(IMAGE0 / "texture/background/homescreen.png", 1920, 1080)
     png(IMAGE0 / "texture/background/functionscreen.png", 1920, 1080)
-    png(IMAGE0 / "texture/preview.png", 740, 416)
-    png(IMAGE0 / "sce_sys/icon0.png", 512, 512)
+    png(IMAGE0 / "texture/preview.png", 1920, 1080)
+    make_theme_icon(IMAGE0 / "sce_sys/icon0.png")
     png(IMAGE0 / "sce_sys/pic1.png", 1920, 1080)
     shutil.copy2(ROOT / "theme/theme.xml", IMAGE0 / "theme.xml")
     for name in ("cursor", "decide", "cancel"):
@@ -147,6 +160,7 @@ def build() -> Path:
         "PROVIDER": (0x0204, provider, 128),
         "PROVIDER_00": (0x0204, provider, 128),
         "TITLE": (0x0204, "ULTRA BLACK", 128),
+        "TITLE_00": (0x0204, "ULTRA BLACK", 128),
         "TITLE_ID": (0x0204, TITLE_ID, 12),
         "VERSION": (0x0204, "01.00", 8),
         "PUBTOOLINFO": (0x0204, "c_date=" + datetime.utcnow().strftime("%Y%m%d"), 512),

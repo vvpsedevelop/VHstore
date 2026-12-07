@@ -1,36 +1,77 @@
 from pathlib import Path
-import struct, xml.etree.ElementTree as ET, zlib
+import struct, xml.etree.ElementTree as ET
+from PIL import Image
 
 root = Path("build/ULTRA_BLACK/Image0")
 required = [
     "sce_sys/param.sfo", "sce_sys/icon0.png", "sce_sys/pic1.png",
     "texture/background/homescreen.png", "texture/background/functionscreen.png",
-    "texture/preview.png", "sound/se_cursor.vag", "sound/se_decide.vag", "sound/se_cancel.vag",
-    "theme.xml",
+    "texture/preview.png", "sound/se_cursor.vag", "sound/se_decide.vag",
+    "sound/se_cancel.vag", "theme.xml",
 ]
 for name in required:
     p = root / name
     assert p.is_file() and p.stat().st_size > 0, f"Missing: {name}"
-sfo = (root / "sce_sys/param.sfo").read_bytes()
-assert sfo[:4] == b"\0PSF", "Invalid PARAM.SFO header"
+
 xml = ET.parse(root / "theme.xml").getroot()
+assert xml.findtext("themecolor") == "4"
 assert xml.findtext("fontcolor") == "#FFFFFFFF"
 assert xml.findtext("focuscolor") == "#FFFFFFFF"
-assert xml.findtext("homescreen-dimmer") == "#00000000"
-assert xml.findtext("functionscreen-dimmer") == "#00000000"
-for name in required:
-    if name.endswith(".vag"):
-        data = (root / name).read_bytes()
-        assert data[:4] == b"VAGp" and len(data) > 48, f"Invalid VAG: {name}"
+for key in ("homescreen-dimmer", "functionscreen-dimmer", "titlename-dimmer"):
+    assert xml.findtext(key) == "#00000000", f"{key} must be transparent"
+
+def read_sfo(path: Path):
+    data = path.read_bytes()
+    assert data[:4] == b"\0PSF", "Invalid PARAM.SFO header"
+    _, _, key_start, data_start, count = struct.unpack_from("<4sIIII", data, 0)
+    result = {}
+    for i in range(count):
+        key_off, fmt, length, max_len, value_off = struct.unpack_from("<HHIII", data, 0x14 + i * 0x10)
+        key_end = data.index(0, key_start + key_off)
+        key = data[key_start + key_off:key_end].decode("utf-8")
+        value = data[data_start + value_off:data_start + value_off + length]
+        if fmt == 0x0404:
+            result[key] = struct.unpack("<I", value[:4])[0]
+        else:
+            result[key] = value.rstrip(b"\0").decode("utf-8")
+    return result
+
+sfo = read_sfo(root / "sce_sys/param.sfo")
+assert sfo.get("CATEGORY") == "ac"
+assert sfo.get("IRO_TAG") == 2
+assert sfo.get("CONTENT_ID") == "UP9000-CUSA00000_00-ULTRABLACK000001"
+assert sfo.get("TITLE_ID") == "CUSA00000"
+
 for name, dims in [
     ("texture/background/homescreen.png", (1920,1080)),
     ("texture/background/functionscreen.png", (1920,1080)),
-    ("texture/preview.png", (740,416)),
-    ("sce_sys/icon0.png", (512,512)),
+    ("texture/preview.png", (1920,1080)),
     ("sce_sys/pic1.png", (1920,1080)),
+    ("sce_sys/icon0.png", (512,512)),
 ]:
-    data = (root / name).read_bytes()
-    assert data[:8] == b"\x89PNG\r\n\x1a\n"
-    w,h = struct.unpack(">II", data[16:24])
-    assert (w,h) == dims, f"Wrong dimensions: {name} {(w,h)}"
-print("ULTRA BLACK validation passed")
+    with Image.open(root / name) as image:
+        image.load()
+        assert image.size == dims, f"Wrong dimensions: {name} {image.size}"
+        if name != "sce_sys/icon0.png":
+            assert image.mode == "RGBA", f"Wrong image mode: {name}"
+            assert all(pixel == (0, 0, 0, 255) for pixel in image.getdata()), f"Non-black pixel in {name}"
+
+icon = Image.open(root / "sce_sys/icon0.png").convert("RGBA")
+assert any(r > 240 and g > 240 and b > 240 and a == 255 for r,g,b,a in icon.getdata())
+
+for name in ("se_cursor.vag", "se_decide.vag", "se_cancel.vag"):
+    data = (root / "sound" / name).read_bytes()
+    assert data[:4] == b"VAGp", f"Invalid VAG header: {name}"
+    version, size, rate = struct.unpack_from(">III", data, 4)
+    assert version == 0x20
+    assert rate == 48000
+    assert size == len(data) - 48
+    assert size > 0 and size % 16 == 0
+
+gp4 = ET.parse(Path("build/ULTRA_BLACK/ULTRA_BLACK.gp4")).getroot()
+assert gp4.findtext("./volume/volume_type") == "pkg_ps4_theme"
+assert gp4.find("./volume/package").get("content_id") == sfo["CONTENT_ID"]
+assert gp4.find("./volume/package").get("passcode") == "0" * 32
+assert gp4.find("./volume/chunk_info/scenarios/scenario") is not None
+assert len(gp4.findall("./files/file")) == len(list(root.rglob("*"))) - len([p for p in root.rglob("*") if p.is_dir()])
+print("ULTRA BLACK source validation passed")
