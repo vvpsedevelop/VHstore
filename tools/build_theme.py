@@ -60,7 +60,7 @@ def make_vag(path: Path, kind: str) -> None:
         flag = 0x07 if start + 28 >= len(samples) else 0x00
         frames += bytes((0x04, flag)) + packed
     name = ("ULTRABLACK_" + kind.upper()).encode("ascii")[:16].ljust(16, b"\0")
-    header = b"VAGp" + struct.pack(">IIII", 0x20, 0, len(frames), rate) + (b"\0" * 12) + name
+    header = b"VAGp" + struct.pack(">III", 0x20, len(frames), rate) + (b"\0" * 16) + name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(header + frames)
 
