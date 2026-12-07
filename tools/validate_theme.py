@@ -68,7 +68,7 @@ for name in ("se_cursor.vag", "se_decide.vag", "se_cancel.vag"):
     assert size == len(data) - 48
     assert size > 0 and size % 16 == 0
     assert (data[48] & 0x0F) == 4, f"Unexpected ADPCM shift: {name}"
-    assert data[-15] == 0x07, f"VAG final frame is not marked as end: {name}
+    assert data[-15] == 0x07, f"VAG final frame is not marked as end: {name}"
 
 gp4 = ET.parse(Path("build/ULTRA_BLACK/ULTRA_BLACK.gp4")).getroot()
 assert gp4.findtext("./volume/volume_type") == "pkg_ps4_theme"
