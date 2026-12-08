@@ -102,32 +102,8 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .loader-wrap { display: none; width: 100%; margin-top: 18px; }
-    .loader-wrap.show { display: block; }
-    .loader-frame {
-      display: block;
-      width: 100%;
-      height: min(62vh, 430px);
-      min-height: 300px;
-      border: 0;
-      background: #080809;
-    }
-    .confirm {
-      display: none;
-      width: 100%;
-      min-height: 48px;
-      margin-top: 13px;
-      padding: 10px 16px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--panel);
-      color: #ededed;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-    .confirm.show { display: block; }
+    .loader-wrap { position: fixed; left: -2px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+    .loader-frame { display: block; width: 1px; height: 1px; border: 0; }
     .toast {
       position: fixed;
       z-index: 5;
@@ -259,21 +235,8 @@
     <button class="launch" id="launch" type="button">JAILBREAK</button>
     <p class="hint" id="hint" role="status" aria-live="polite">Запустить встроенный модуль VH MODS.</p>
 
-    <div class="loader-wrap" id="loaderWrap">
-      <iframe class="loader-frame" id="loaderFrame" title="GoldHEN loader" referrerpolicy="no-referrer"></iframe>
-    </div>
+    <div class="loader-wrap" id="loaderWrap" aria-hidden="true"><iframe class="loader-frame" id="loaderFrame" title="Фоновый загрузчик GoldHEN" referrerpolicy="no-referrer"></iframe></div>
 
-    <button class="confirm" id="confirm" type="button">АКТИВАЦИЯ ЗАВЕРШЕНА</button>
-
-    <section class="success" id="success" aria-live="polite">
-      <strong>VH MODS installed!</strong>
-      <p>Приятной игры!</p>
-    </section>
-    <button class="disable" id="disable" type="button">TURN OFF VH MODS</button>
-    <div class="disable-info" id="disableInfo" role="status">
-      <strong>Отключение VH MODS</strong>
-      Для завершения временной активации полностью перезагрузите или выключите PS4. Не выбирайте режим покоя. Браузерная страница не имеет доступа к управлению системными модулями консоли.
-    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="foot">GOLDHEN — ORIGINAL DEVELOPERS<br>LOADER MIRROR: PATNAWA · VH MODS: @vvpse</div>
@@ -288,52 +251,36 @@
     (function () {
       var loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
       var launchButton = document.getElementById("launch");
-      var confirmButton = document.getElementById("confirm");
-      var success = document.getElementById("success");
-      var disableButton = document.getElementById("disable");
-      var disableInfo = document.getElementById("disableInfo");
       var hint = document.getElementById("hint");
-      var loaderWrap = document.getElementById("loaderWrap");
       var loaderFrame = document.getElementById("loaderFrame");
       var toast = document.getElementById("toast");
-      var finalScreen = document.getElementById("finalScreen");
       var loaderStarted = false;
       var toastTimer = null;
-
       function notify(message) {
         toast.textContent = message;
         toast.className = "toast show";
         if (toastTimer) window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(function () {
-          toast.className = "toast";
-        }, 4200);
+        toastTimer = window.setTimeout(function () { toast.className = "toast"; }, 4200);
       }
-
       launchButton.onclick = function () {
-        if (launchButton.className.indexOf("jailbroken") !== -1) return;
-        loaderWrap.className = "loader-wrap show";
-        confirmButton.className = "confirm show";
+        if (loaderStarted) return;
+        loaderStarted = true;
+        launchButton.disabled = true;
         launchButton.textContent = "VH MODS LOADING";
-        hint.textContent = "Модуль открыт. После завершения вернитесь сюда и подтвердите результат.";
-        if (!loaderStarted) {
-          loaderStarted = true;
-          loaderFrame.src = loaderUrl;
-        }
+        hint.textContent = "GoldHEN запускается в фоне. Не закрывайте браузер.";
+        notify("VH MODS: запуск фонового модуля...");
+        loaderFrame.src = loaderUrl;
       };
-
-      confirmButton.onclick = function () {
-        // Завершающий экран показывается после ручного подтверждения окончания загрузки.
-        document.body.className = "installed";
-        finalScreen.className = "final-screen show";
-        loaderWrap.className = "loader-wrap";
-        confirmButton.className = "confirm";
-        if (toastTimer) window.clearTimeout(toastTimer);
+      loaderFrame.onload = function () {
+        notify("VH MODS: загрузчик запущен. Ожидайте завершения процесса...");
+        hint.textContent = "Загрузчик работает в фоне. Дождитесь завершения.";
       };
-
-      disableButton.onclick = function () {
-        disableInfo.className = disableInfo.className.indexOf("show") === -1
-          ? "disable-info show" : "disable-info";
-        notify("Для отключения временной активации перезагрузите PS4.");
+      loaderFrame.onerror = function () {
+        launchButton.disabled = false;
+        launchButton.textContent = "RETRY JAILBREAK";
+        hint.textContent = "Не удалось открыть загрузчик. Проверьте соединение и повторите попытку.";
+        notify("VH MODS: ошибка открытия загрузчика.");
+        loaderStarted = false;
       };
     })();
   </script>
