@@ -138,7 +138,7 @@ def build_gp4(image0: Path, destination: Path) -> None:
             rel = item.relative_to(image0).as_posix()
             ET.SubElement(files, "file", {
                 "targ_path": rel,
-                "orig_path": IMAGE0.name + "\\" + rel.replace("/", "\\"),
+                "orig_path": rel,
             })
             node = directory_tree
             for part in Path(rel).parts[:-1]:
