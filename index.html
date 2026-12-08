@@ -107,6 +107,53 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+    .loader-panel {
+      display: none;
+      width: 100%;
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #080809;
+      text-align: left;
+    }
+    .loader-panel.show { display: block; }
+    .loader-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: #b8b8bf;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+    .loader-close {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 9px;
+      background: transparent;
+      color: #eee;
+      font: inherit;
+      cursor: pointer;
+    }
+    .loader-frame {
+      display: block;
+      width: 100%;
+      height: min(64vh, 520px);
+      min-height: 340px;
+      border: 0;
+      background: #080809;
+    }
+    .loader-credit {
+      padding: 9px 12px;
+      border-top: 1px solid var(--line);
+      color: #777780;
+      font-size: 10px;
+      line-height: 1.5;
+    }
     .confirm {
       display: none;
       width: 100%;
@@ -224,17 +271,30 @@
       var disableButton = document.getElementById("disable");
       var disableInfo = document.getElementById("disableInfo");
       var hint = document.getElementById("hint");
+      var loaderPanel = document.getElementById("loaderPanel");
+      var loaderFrame = document.getElementById("loaderFrame");
+      var loaderClose = document.getElementById("loaderClose");
+      var loaderStarted = false;
 
       launchButton.onclick = function () {
-        hint.textContent = "Открываю загрузчик GoldHEN…";
-        window.location.href = loaderUrl;
+        loaderPanel.className = "loader-panel show";
+        launchButton.textContent = "МОДУЛЬ ОТКРЫТ";
+        hint.textContent = "Загрузчик работает внутри VH MODS. Дождитесь завершения процесса.";
+        if (!loaderStarted) {
+          loaderStarted = true;
+          loaderFrame.src = loaderUrl;
+        }
+      };
+
+      loaderClose.onclick = function () {
+        loaderPanel.className = "loader-panel";
       };
 
       confirmButton.onclick = function () {
         success.className = "success show";
         disableButton.className = "disable show";
         confirmButton.className = "confirm";
-        launchButton.textContent = "ACTIVATED";
+        launchButton.textContent = "АКТИВИРОВАНО";
         hint.textContent = "Активация подтверждена вами.";
       };
 
