@@ -125,27 +125,20 @@ def build_gp4(image0: Path, destination: Path) -> None:
     root = ET.Element("psproject", {"fmt": "gp4", "version": "1000"})
     volume = ET.SubElement(root, "volume")
     ET.SubElement(volume, "volume_type").text = "pkg_ps4_theme"
-    ET.SubElement(volume, "volume_id").text = "PS4VOLUME"
+    ET.SubElement(volume, "volume_id").text = ""
     ET.SubElement(volume, "volume_ts").text = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+    # System Software Theme GP4s do not carry app package attributes or chunk_info.
     ET.SubElement(volume, "package", {
         "content_id": CONTENT_ID, "passcode": PASSCODE,
-        "storage_type": "digital50", "app_type": "full",
-        "version": "01.00", "app_version": "01.00",
     })
-    chunks = ET.SubElement(volume, "chunk_info", {"chunk_count": "1", "scenario_count": "1"})
-    chunk_list = ET.SubElement(chunks, "chunks")
-    ET.SubElement(chunk_list, "chunk", {"id": "0", "layer_no": "0", "label": "Chunk #0"})
-    scenarios = ET.SubElement(chunks, "scenarios", {"default_id": "0"})
-    ET.SubElement(scenarios, "scenario", {
-        "id": "0", "type": "sp", "initial_chunk_count": "1", "label": "Scenario #0"
-    }).text = "0"
     files = ET.SubElement(root, "files", {"img_no": "0"})
     directory_tree: dict = {}
     for item in sorted(image0.rglob("*")):
         if item.is_file():
             rel = item.relative_to(image0).as_posix()
             ET.SubElement(files, "file", {
-                "targ_path": rel, "orig_path": rel, "pfs_compression": "enable"
+                "targ_path": rel,
+                "orig_path": IMAGE0.name + "\\" + rel.replace("/", "\\"),
             })
             node = directory_tree
             for part in Path(rel).parts[:-1]:
