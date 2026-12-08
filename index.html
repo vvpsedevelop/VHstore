@@ -1,48 +1,222 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09090b">
-<title>VH MODS</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#09090b;color:#f5f5f5}body{min-height:100vh;display:grid;place-items:center;padding:24px}.screen{width:min(100%,460px);text-align:center}.version{font-size:13px;letter-spacing:.18em;color:#85858c;margin-bottom:52px}.brand{font-size:clamp(38px,10vw,54px);font-weight:750;letter-spacing:-.07em;margin:0 0 42px}.brand span{color:#85858c}.jailbreak{width:100%;min-height:62px;border:1px solid #f4f4f5;border-radius:13px;background:#f4f4f5;color:#09090b;font-size:15px;font-weight:800;letter-spacing:.13em;cursor:pointer;transition:background .18s,transform .18s}.jailbreak:hover{background:#fff;transform:translateY(-1px)}.jailbreak:disabled{opacity:.55;cursor:wait;transform:none}.hint{min-height:22px;margin-top:18px;color:#77777f;font-size:12px;line-height:1.6}.success{display:none;margin-top:26px;padding:20px 16px;border:1px solid #29292f;border-radius:14px;background:#111114}.success.show{display:block}.success strong{display:block;font-size:15px;margin-bottom:8px}.success p{margin:0;color:#b4b4bc;font-size:14px}.confirm{display:none;margin-top:14px;width:100%;padding:13px;border:1px solid #303038;border-radius:11px;background:#151519;color:#eee;font-size:13px;cursor:pointer}.confirm.show{display:block}.foot{margin-top:54px;color:#55555d;font-size:11px;letter-spacing:.08em}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080809">
+  <meta name="description" content="VH MODS — интерфейс запуска загрузчика для PlayStation 4.">
+  <title>VH MODS — PS4</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080809;
+      --fg: #f5f5f5;
+      --muted: #85858d;
+      --line: rgba(255,255,255,.12);
+      --panel: rgba(255,255,255,.035);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: max(28px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.075), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.025), transparent 48%),
+        var(--bg);
+      color: var(--fg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .screen {
+      width: min(100%, 430px);
+      text-align: center;
+      animation: appear .55s ease-out both;
+    }
+    .mark {
+      width: 38px;
+      height: 2px;
+      margin: 0 auto 30px;
+      border-radius: 2px;
+      background: #ededed;
+      opacity: .85;
+    }
+    .version {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #a3a3aa;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: .16em;
+      white-space: nowrap;
+    }
+    h1 {
+      margin: 23px 0 38px;
+      color: var(--fg);
+      font-size: clamp(43px, 11vw, 58px);
+      font-weight: 780;
+      letter-spacing: -.075em;
+      line-height: 1;
+    }
+    h1 span { color: #85858d; font-weight: 650; }
+    .launch {
+      display: block;
+      width: 100%;
+      min-height: 60px;
+      padding: 0 20px;
+      border: 1px solid #f5f5f5;
+      border-radius: 12px;
+      background: #f5f5f5;
+      color: #09090b;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, opacity .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .launch:hover { background: #fff; transform: translateY(-1px); }
+    .launch:active { transform: scale(.985); }
+    .launch:disabled { cursor: default; opacity: .62; transform: none; }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+    .hint {
+      min-height: 38px;
+      margin: 17px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .fallback {
+      display: inline-block;
+      margin-top: 6px;
+      color: #ededed;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .confirm {
+      display: none;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 13px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      color: #ededed;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .confirm.show { display: block; }
+    .success {
+      display: none;
+      margin-top: 24px;
+      padding: 21px 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--panel);
+    }
+    .success.show { display: block; animation: appear .3s ease-out both; }
+    .success strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+    .success p { margin: 0; color: #b8b8bf; font-size: 13px; }
+    .foot {
+      margin-top: 48px;
+      color: #55555d;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .15em;
+    }
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 420px) {
+      .mark { margin-bottom: 25px; }
+      h1 { margin-bottom: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<main class="screen">
-  <div class="version">PLAYSTATION 4 · FIRMWARE 14.02</div>
-  <h1 class="brand">VH <span>MODS</span></h1>
-  <button class="jailbreak" id="jailbreak">JAILBREAK</button>
-  <div class="hint" id="hint" aria-live="polite">Нажмите, чтобы открыть совместимый загрузчик.</div>
-  <button class="confirm" id="confirm">Jailbreak успешно выполнен</button>
-  <section class="success" id="success" aria-live="polite">
-    <strong>VH MODS installed!</strong>
-    <p>Приятной игры!</p>
-  </section>
-  <div class="foot">VH MODS · 1.0</div>
-</main>
-<script>
-const loader="https://patnawa.github.io/GoldhenPS4/g2all/";
-const launch=document.getElementById("jailbreak");
-const confirmButton=document.getElementById("confirm");
-const hint=document.getElementById("hint");
-const success=document.getElementById("success");
-launch.addEventListener("click",()=>{
-  const opened=window.open(loader,"_blank");
-  if(!opened){hint.textContent="Браузер заблокировал окно. Разрешите всплывающие окна и нажмите JAILBREAK снова.";return}
-  launch.disabled=true;
-  launch.textContent="LOADER OPENED";
-  hint.textContent="Завершите запуск на PS4. Вернитесь сюда после успешной активации.";
-  confirmButton.classList.add("show");
-});
-confirmButton.addEventListener("click",()=>{
-  if(!confirm("Подтверждаете, что Jailbreak успешно выполнен и GoldHEN активен?"))return;
-  success.classList.add("show");
-  confirmButton.classList.remove("show");
-  launch.textContent="ACTIVATED";
-  hint.textContent="Активация подтверждена пользователем. Можно вернуться в меню PS4.";
-});
-</script>
+  <main class="screen">
+    <div class="mark" aria-hidden="true"></div>
+    <div class="version">PLAYSTATION 4&nbsp; · &nbsp;FIRMWARE 14.02</div>
+    <h1>VH <span>MODS</span></h1>
+
+    <button class="launch" id="launch" type="button">JAILBREAK</button>
+    <p class="hint" id="hint" role="status" aria-live="polite">Нажмите, чтобы открыть загрузчик.</p>
+
+    <button class="confirm" id="confirm" type="button">Jailbreak успешно выполнен</button>
+
+    <section class="success" id="success" aria-live="polite">
+      <strong>VH MODS installed!</strong>
+      <p>Приятной игры!</p>
+    </section>
+
+    <div class="foot">VH MODS&nbsp; / &nbsp;1.0</div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
+      const launchButton = document.getElementById("launch");
+      const confirmButton = document.getElementById("confirm");
+      const hint = document.getElementById("hint");
+      const success = document.getElementById("success");
+
+      launchButton.addEventListener("click", () => {
+        const loaderWindow = window.open(loaderUrl, "_blank");
+
+        if (!loaderWindow) {
+          hint.textContent = "Новое окно заблокировано браузером. Откройте загрузчик по ссылке:";
+          const fallback = document.createElement("a");
+          fallback.className = "fallback";
+          fallback.href = loaderUrl;
+          fallback.target = "_blank";
+          fallback.rel = "noopener noreferrer";
+          fallback.textContent = "Открыть загрузчик";
+          hint.appendChild(document.createElement("br"));
+          hint.appendChild(fallback);
+          return;
+        }
+
+        launchButton.disabled = true;
+        launchButton.textContent = "LOADER OPENED";
+        hint.textContent = "Завершите запуск на PS4 и вернитесь на эту страницу.";
+        confirmButton.classList.add("show");
+      });
+
+      confirmButton.addEventListener("click", () => {
+        success.classList.add("show");
+        confirmButton.classList.remove("show");
+        launchButton.textContent = "ACTIVATED";
+        hint.textContent = "Статус подтверждён вами. Сайт не проверяет активацию автоматически.";
+      });
+    })();
+  </script>
 </body>
 </html>
