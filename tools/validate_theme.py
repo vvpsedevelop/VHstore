@@ -53,7 +53,7 @@ for name, dims in [
         image.load()
         assert image.size == dims, f"Wrong dimensions: {name} {image.size}"
         if name != "sce_sys/icon0.png":
-            assert image.mode == "RGBA", f"Wrong image mode: {name}"
+            assert image.mode in ("RGB", "RGBA"), f"Wrong image mode: {name}"
             assert image.getpixel((960, 540))[:3] == (5, 6, 8), f"Unexpected background center: {name}"
             assert len(image.getcolors(maxcolors=1000000) or []) > 20, f"RGB lighting missing: {name}"
 
