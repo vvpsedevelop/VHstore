@@ -18,6 +18,8 @@
     * { box-sizing: border-box; }
     html { min-height: 100%; background: var(--bg); }
     body {
+      position: relative;
+      isolation: isolate;
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
@@ -25,14 +27,27 @@
       display: grid;
       place-items: center;
       overflow-x: hidden;
-      background:
-        radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.075), transparent 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.025), transparent 48%),
-        var(--bg);
+      background: var(--bg);
       color: var(--fg);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: -35%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 35%, rgba(255, 50, 95, .20), transparent 34%),
+        radial-gradient(ellipse at 78% 28%, rgba(105, 70, 255, .20), transparent 35%),
+        radial-gradient(ellipse at 58% 78%, rgba(30, 190, 220, .16), transparent 38%),
+        radial-gradient(ellipse at 18% 82%, rgba(255, 150, 55, .12), transparent 32%);
+      filter: blur(58px);
+      opacity: .72;
+      animation: ambientGlow 24s ease-in-out infinite alternate;
+      transform: translate3d(0,0,0);
     }
     .screen {
       width: min(100%, 430px);
@@ -170,6 +185,33 @@
       cursor: pointer;
     }
     .confirm.show { display: block; }
+    .toast {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      width: min(calc(100% - 36px), 380px);
+      padding: 13px 16px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 12px;
+      background: rgba(18,18,21,.94);
+      color: #f4f4f5;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .launch.jailbroken {
+      border-color: rgba(150,255,205,.7);
+      background: #dfffee;
+      color: #07130d;
+      letter-spacing: .12em;
+    }
     .success {
       display: none;
       margin-top: 24px;
@@ -229,12 +271,18 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes ambientGlow {
+      0% { transform: translate3d(-3%, -2%, 0) rotate(-5deg) scale(1); }
+      50% { transform: translate3d(2%, 3%, 0) rotate(4deg) scale(1.08); }
+      100% { transform: translate3d(-1%, 2%, 0) rotate(-2deg) scale(1.03); }
+    }
     @media (max-width: 420px) {
       .mark { margin-bottom: 25px; }
       h1 { margin-bottom: 32px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      body::before { animation: none; }
     }
   </style>
 </head>
@@ -256,17 +304,18 @@
       <div class="loader-credit">Встроенный компонент стороннего проекта. Авторство разработчиков сохранено внутри загрузчика.</div>
     </section>
 
-    <button class="confirm" id="confirm" type="button">Я вернулся — GoldHEN активен</button>
+    <button class="confirm" id="confirm" type="button">АКТИВАЦИЯ ЗАВЕРШЕНА</button>
 
     <section class="success" id="success" aria-live="polite">
       <strong>VH MODS installed!</strong>
       <p>Приятной игры!</p>
     </section>
-    <button class="disable" id="disable" type="button">ОТКЛЮЧИТЬ GOLDHEN</button>
+    <button class="disable" id="disable" type="button">TURN OFF VH MODS</button>
     <div class="disable-info" id="disableInfo" role="status">
-      <strong>Как отключить GoldHEN</strong>
-      Чтобы отключить временную активацию, полностью перезагрузите или выключите PS4. Не выбирайте режим покоя. Сайт не может отключить GoldHEN самостоятельно.
+      <strong>Отключение VH MODS</strong>
+      Для завершения временной активации полностью перезагрузите или выключите PS4. Не выбирайте режим покоя. Браузерная страница не имеет доступа к управлению системными модулями консоли.
     </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="foot">VH MODS&nbsp; / &nbsp;1.0</div>
   </main>
@@ -283,12 +332,25 @@
       var loaderPanel = document.getElementById("loaderPanel");
       var loaderFrame = document.getElementById("loaderFrame");
       var loaderClose = document.getElementById("loaderClose");
+      var toast = document.getElementById("toast");
       var loaderStarted = false;
+      var toastTimer = null;
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.className = "toast show";
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toast.className = "toast";
+        }, 4200);
+      }
 
       launchButton.onclick = function () {
+        if (launchButton.className.indexOf("jailbroken") !== -1) return;
         loaderPanel.className = "loader-panel show";
-        launchButton.textContent = "МОДУЛЬ ОТКРЫТ";
-        hint.textContent = "Загрузчик работает внутри VH MODS. Дождитесь завершения процесса.";
+        confirmButton.className = "confirm show";
+        launchButton.textContent = "VH MODS LOADING";
+        hint.textContent = "Модуль открыт. После завершения вернитесь сюда и подтвердите результат.";
         if (!loaderStarted) {
           loaderStarted = true;
           loaderFrame.src = loaderUrl;
@@ -300,16 +362,20 @@
       };
 
       confirmButton.onclick = function () {
+        launchButton.textContent = "JAILBROKEN!";
+        launchButton.className = "launch jailbroken";
+        launchButton.disabled = true;
         success.className = "success show";
         disableButton.className = "disable show";
         confirmButton.className = "confirm";
-        launchButton.textContent = "АКТИВИРОВАНО";
-        hint.textContent = "Активация подтверждена вами.";
+        hint.textContent = "Статус подтверждён пользователем.";
+        notify("VH MODS активирован. Приятной игры!");
       };
 
       disableButton.onclick = function () {
         disableInfo.className = disableInfo.className.indexOf("show") === -1
           ? "disable-info show" : "disable-info";
+        notify("Для отключения временной активации перезагрузите PS4.");
       };
     })();
   </script>
