@@ -200,53 +200,48 @@
     <button class="launch" id="launch" type="button">JAILBREAK</button>
     <p class="hint" id="hint" role="status" aria-live="polite">Нажмите, чтобы открыть загрузчик.</p>
 
-    <button class="confirm" id="confirm" type="button">Jailbreak успешно выполнен</button>
+    <button class="confirm" id="confirm" type="button">Я вернулся — GoldHEN активен</button>
 
     <section class="success" id="success" aria-live="polite">
       <strong>VH MODS installed!</strong>
       <p>Приятной игры!</p>
     </section>
+    <button class="disable" id="disable" type="button">ОТКЛЮЧИТЬ GOLDHEN</button>
+    <div class="disable-info" id="disableInfo" role="status">
+      <strong>Как отключить GoldHEN</strong>
+      Чтобы отключить временную активацию, полностью перезагрузите или выключите PS4. Не выбирайте режим покоя. Сайт не может отключить GoldHEN самостоятельно.
+    </div>
 
     <div class="foot">VH MODS&nbsp; / &nbsp;1.0</div>
   </main>
 
   <script>
-    (() => {
-      "use strict";
-      const loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
-      const launchButton = document.getElementById("launch");
-      const confirmButton = document.getElementById("confirm");
-      const hint = document.getElementById("hint");
-      const success = document.getElementById("success");\n      const disableButton = document.getElementById("disable");\n      const disableInfo = document.getElementById("disableInfo");
+    (function () {
+      var loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
+      var launchButton = document.getElementById("launch");
+      var confirmButton = document.getElementById("confirm");
+      var success = document.getElementById("success");
+      var disableButton = document.getElementById("disable");
+      var disableInfo = document.getElementById("disableInfo");
+      var hint = document.getElementById("hint");
 
-      launchButton.addEventListener("click", () => {
-        const loaderWindow = window.open(loaderUrl, "_blank");
+      launchButton.onclick = function () {
+        hint.textContent = "Открываю загрузчик GoldHEN…";
+        window.location.href = loaderUrl;
+      };
 
-        if (!loaderWindow) {
-          hint.textContent = "Новое окно заблокировано браузером. Откройте загрузчик по ссылке:";
-          const fallback = document.createElement("a");
-          fallback.className = "fallback";
-          fallback.href = loaderUrl;
-          fallback.target = "_blank";
-          fallback.rel = "noopener noreferrer";
-          fallback.textContent = "Открыть загрузчик";
-          hint.appendChild(document.createElement("br"));
-          hint.appendChild(fallback);
-          return;
-        }
-
-        launchButton.disabled = true;
-        launchButton.textContent = "LOADER OPENED";
-        hint.textContent = "Завершите запуск на PS4 и вернитесь на эту страницу.";
-        confirmButton.classList.add("show");
-      });
-
-      confirmButton.addEventListener("click", () => {
-        success.classList.add("show");
-        confirmButton.classList.remove("show");
+      confirmButton.onclick = function () {
+        success.className = "success show";
+        disableButton.className = "disable show";
+        confirmButton.className = "confirm";
         launchButton.textContent = "ACTIVATED";
-        hint.textContent = "Статус подтверждён вами. Сайт не проверяет активацию автоматически.";
-      });
+        hint.textContent = "Активация подтверждена вами.";
+      };
+
+      disableButton.onclick = function () {
+        disableInfo.className = disableInfo.className.indexOf("show") === -1
+          ? "disable-info show" : "disable-info";
+      };
     })();
   </script>
 </body>
