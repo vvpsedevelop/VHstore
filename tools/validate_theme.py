@@ -79,7 +79,7 @@ assert gp4.find("./volume/package").get("storage_type") is None
 assert gp4.find("./volume/package").get("app_type") is None
 assert gp4.find("./volume/chunk_info") is None
 for file_entry in gp4.findall("./files/file"):
-    assert file_entry.get("orig_path", "").startswith("Image0\\")
+    assert file_entry.get("orig_path") == file_entry.get("targ_path")
 
 # The PKG header is signed after assembly; never patch fields in it afterward.
 # IRO_TAG belongs in PARAM.SFO, while the GP4 volume selects pkg_ps4_theme.
