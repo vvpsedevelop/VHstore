@@ -2,7 +2,7 @@ from pathlib import Path
 import struct, xml.etree.ElementTree as ET
 from PIL import Image
 
-root = Path("build/ULTRA_BLACK/Image0")
+root = Path("build/VH_MODS_DARK/Image0")
 required = [
     "sce_sys/param.sfo", "sce_sys/icon0.png", "sce_sys/pic1.png",
     "texture/background/homescreen.png", "texture/background/functionscreen.png",
@@ -39,7 +39,7 @@ def read_sfo(path: Path):
 sfo = read_sfo(root / "sce_sys/param.sfo")
 assert sfo.get("CATEGORY") == "ac"
 assert sfo.get("IRO_TAG") == 2
-assert sfo.get("CONTENT_ID") == "UP9000-CUSA00000_00-ULTRABLACK000001"
+assert sfo.get("CONTENT_ID") == "UP9000-CUSA00000_00-VHMODSDARK000001"
 assert sfo.get("TITLE_ID") == "CUSA00000"
 
 for name, dims in [
@@ -54,7 +54,8 @@ for name, dims in [
         assert image.size == dims, f"Wrong dimensions: {name} {image.size}"
         if name != "sce_sys/icon0.png":
             assert image.mode == "RGBA", f"Wrong image mode: {name}"
-            assert all(pixel == (0, 0, 0, 255) for pixel in image.getdata()), f"Non-black pixel in {name}"
+            assert image.getpixel((960, 540))[:3] == (5, 6, 8), f"Unexpected background center: {name}"
+            assert len(image.getcolors(maxcolors=1000000) or []) > 20, f"RGB lighting missing: {name}"
 
 icon = Image.open(root / "sce_sys/icon0.png").convert("RGBA")
 assert any(r > 240 and g > 240 and b > 240 and a == 255 for r,g,b,a in icon.getdata())
@@ -70,10 +71,10 @@ for name in ("se_cursor.vag", "se_decide.vag", "se_cancel.vag"):
     assert (data[48] & 0x0F) == 4, f"Unexpected ADPCM shift: {name}"
     assert data[-15] == 0x07, f"VAG final frame is not marked as end: {name}"
 
-gp4 = ET.parse(Path("build/ULTRA_BLACK/ULTRA_BLACK.gp4")).getroot()
+gp4 = ET.parse(Path("build/VH_MODS_DARK/VH_MODS_DARK.gp4")).getroot()
 assert gp4.findtext("./volume/volume_type") == "pkg_ps4_theme"
 assert gp4.find("./volume/package").get("content_id") == sfo["CONTENT_ID"]
 assert gp4.find("./volume/package").get("passcode") == "0" * 32
 assert gp4.find("./volume/chunk_info/scenarios/scenario") is not None
 assert len(gp4.findall("./files/file")) == len(list(root.rglob("*"))) - len([p for p in root.rglob("*") if p.is_dir()])
-print("ULTRA BLACK source validation passed")
+print("VH MODS DARK source validation passed")
