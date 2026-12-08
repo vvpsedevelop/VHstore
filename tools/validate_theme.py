@@ -76,5 +76,13 @@ assert gp4.findtext("./volume/volume_type") == "pkg_ps4_theme"
 assert gp4.find("./volume/package").get("content_id") == sfo["CONTENT_ID"]
 assert gp4.find("./volume/package").get("passcode") == "0" * 32
 assert gp4.find("./volume/chunk_info/scenarios/scenario") is not None
+
+# A System Software Theme needs IRO_TAG=2 in both PARAM.SFO and the PKG header.
+pkg_path = Path("build/VH_MODS_DARK/VH_MODS_DARK.pkg")
+if pkg_path.exists():
+    pkg = pkg_path.read_bytes()
+    assert struct.unpack_from(">I", pkg, 0x74)[0] == 0x1B, "Theme PKG must use PS4AC content type"
+    assert struct.unpack_from(">I", pkg, 0x98)[0] == 2, "Theme PKG header IRO_TAG must be 2"
+
 assert len(gp4.findall("./files/file")) == len(list(root.rglob("*"))) - len([p for p in root.rglob("*") if p.is_dir()])
 print("VH MODS DARK source validation passed")
