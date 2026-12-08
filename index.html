@@ -140,6 +140,37 @@
       letter-spacing: -.02em;
     }
     .success p { margin: 0; color: #b8b8bf; font-size: 13px; }
+    .disable {
+      display: none;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 11px;
+      background: transparent;
+      color: #d6d6da;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      cursor: pointer;
+    }
+    .disable.show { display: block; }
+    .disable-info {
+      display: none;
+      margin-top: 12px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      color: #b8b8bf;
+      font-size: 12px;
+      line-height: 1.65;
+      text-align: left;
+    }
+    .disable-info.show { display: block; }
+    .disable-info strong { display: block; margin-bottom: 5px; color: #f1f1f1; }
     .foot {
       margin-top: 48px;
       color: #55555d;
@@ -186,7 +217,7 @@
       const launchButton = document.getElementById("launch");
       const confirmButton = document.getElementById("confirm");
       const hint = document.getElementById("hint");
-      const success = document.getElementById("success");
+      const success = document.getElementById("success");\n      const disableButton = document.getElementById("disable");\n      const disableInfo = document.getElementById("disableInfo");
 
       launchButton.addEventListener("click", () => {
         const loaderWindow = window.open(loaderUrl, "_blank");
