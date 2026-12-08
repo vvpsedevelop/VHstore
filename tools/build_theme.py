@@ -209,7 +209,7 @@ if __name__ == "__main__":
     result = build()
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(result / "ULTRA_BLACK_SOURCE.zip", args.output)
+        shutil.copy2(result / "VH_MODS_DARK_SOURCE.zip", args.output)
     print(f"Theme source built: {result}")
-    print(f"GP4 project: {result / 'ULTRA_BLACK.gp4'}")
-    print(f"Source archive: {result / 'ULTRA_BLACK_SOURCE.zip'}")
+    print(f"GP4 project: {result / 'VH_MODS_DARK.gp4'}")
+    print(f"Source archive: {result / 'VH_MODS_DARK_SOURCE.zip'}")
