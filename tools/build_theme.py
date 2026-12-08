@@ -7,15 +7,45 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "build" / "ULTRA_BLACK"
+OUT = ROOT / "build" / "VH_MODS_DARK"
 IMAGE0 = OUT / "Image0"
-CONTENT_ID = "UP9000-CUSA00000_00-ULTRABLACK000001"
+CONTENT_ID = "UP9000-CUSA00000_00-VHMODSDARK000001"
 TITLE_ID = "CUSA00000"
 PASSCODE = "0" * 32
 
-def png(path: Path, width: int, height: int) -> None:
+def make_background(path: Path, width: int = 1920, height: int = 1080) -> None:
+    """Render a static PS4 wallpaper: near-black with restrained RGB glow and particles."""
+    import random
+    random.seed(1402)
     path.parent.mkdir(parents=True, exist_ok=True)
-    Image.new("RGBA", (width, height), (0, 0, 0, 255)).save(path, format="PNG", optimize=True)
+    base = Image.new("RGBA", (width, height), (5, 6, 8, 255))
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow, "RGBA")
+    # Broad, low-opacity light pools; keep the center quiet for readable system UI.
+    pools = [
+        (int(width * .08), int(height * .18), (0, 210, 150), 150, 38),
+        (int(width * .90), int(height * .22), (0, 125, 255), 170, 34),
+        (int(width * .76), int(height * .92), (235, 0, 110), 190, 28),
+        (int(width * .18), int(height * .88), (0, 170, 220), 130, 22),
+    ]
+    for x, y, rgb, radius, alpha in pools:
+        for r in range(radius, 0, -8):
+            a = int(alpha * (1 - r / radius) ** 1.8)
+            gd.ellipse((x-r, y-r, x+r, y+r), fill=(*rgb, a))
+    glow = glow.filter(__import__("PIL").ImageFilter.GaussianBlur(75))
+    base = Image.alpha_composite(base, glow)
+    particles = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(particles, "RGBA")
+    colors = [(60, 230, 180), (55, 145, 255), (235, 65, 145), (100, 210, 255)]
+    for _ in range(34):
+        x = random.randint(20, width - 20)
+        y = random.randint(20, height - 20)
+        r = random.choice((1, 2, 2, 3))
+        c = random.choice(colors)
+        pd.ellipse((x-r, y-r, x+r, y+r), fill=(*c, random.randint(45, 105)))
+    particles = particles.filter(__import__("PIL").ImageFilter.GaussianBlur(2))
+    base = Image.alpha_composite(base, particles)
+    base.convert("RGB").save(path, format="PNG", optimize=True)
 
 def make_theme_icon(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -138,15 +168,15 @@ def build() -> Path:
     (IMAGE0 / "texture" / "background").mkdir(parents=True)
     (IMAGE0 / "sound").mkdir(parents=True)
     (IMAGE0 / "sce_sys" / "icon0.png").parent.mkdir(parents=True, exist_ok=True)
-    png(IMAGE0 / "texture/background/homescreen.png", 1920, 1080)
-    png(IMAGE0 / "texture/background/functionscreen.png", 1920, 1080)
-    png(IMAGE0 / "texture/preview.png", 1920, 1080)
+    make_background(IMAGE0 / "texture/background/homescreen.png")
+    make_background(IMAGE0 / "texture/background/functionscreen.png")
+    make_background(IMAGE0 / "texture/preview.png")
     make_theme_icon(IMAGE0 / "sce_sys/icon0.png")
-    png(IMAGE0 / "sce_sys/pic1.png", 1920, 1080)
+    make_background(IMAGE0 / "sce_sys/pic1.png")
     shutil.copy2(ROOT / "theme/theme.xml", IMAGE0 / "theme.xml")
     for name in ("cursor", "decide", "cancel"):
         make_vag(IMAGE0 / "sound" / f"se_{name}.vag", name)
-    provider = "VH Studio"
+    provider = "VH MODS"
     entries = {
         "ATTRIBUTE": (0x0404, 0, 4),
         "CATEGORY": (0x0204, "ac", 4),
@@ -156,16 +186,16 @@ def build() -> Path:
         "IRO_TAG": (0x0404, 2, 4),
         "PROVIDER": (0x0204, provider, 128),
         "PROVIDER_00": (0x0204, provider, 128),
-        "TITLE": (0x0204, "ULTRA BLACK", 128),
-        "TITLE_00": (0x0204, "ULTRA BLACK", 128),
+        "TITLE": (0x0204, "VH MODS DARK", 128),
+        "TITLE_00": (0x0204, "VH MODS DARK", 128),
         "TITLE_ID": (0x0204, TITLE_ID, 12),
         "VERSION": (0x0204, "01.00", 8),
         "PUBTOOLINFO": (0x0204, "c_date=" + datetime.utcnow().strftime("%Y%m%d"), 512),
     }
     (IMAGE0 / "sce_sys/param.sfo").write_bytes(sfo(entries))
-    gp4 = OUT / "ULTRA_BLACK.gp4"
+    gp4 = OUT / "VH_MODS_DARK.gp4"
     build_gp4(IMAGE0, gp4)
-    archive = OUT / "ULTRA_BLACK_SOURCE.zip"
+    archive = OUT / "VH_MODS_DARK_SOURCE.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for item in sorted(OUT.rglob("*")):
             if item.is_file() and item != archive:
