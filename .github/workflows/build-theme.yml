@@ -30,23 +30,6 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/pearlxcore/OrbisPkgTool.git "$RUNNER_TEMP/OrbisPkgTool"
           git -C "$RUNNER_TEMP/OrbisPkgTool" checkout 3de6da849b64a8ad0d5ba00dd4e8919934b868b0
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          source = Path(os.environ["RUNNER_TEMP"]) / "OrbisPkgTool/OrbisPkgTool/Pkg/PkgBuilder.cs"
-          code = source.read_text(encoding="utf-8")
-          replacements = {
-              "WriteBe32(hdr, 0x98, 0);": "WriteBe32(hdr, 0x98, 2u);",
-              "WriteBe32(pkg, 0x98, 0);": "WriteBe32(pkg, 0x98, 2u);",
-          }
-          for old, new in replacements.items():
-              if code.count(old) != 1:
-                  raise SystemExit(f"Expected exactly one header assignment: {old!r}; found {code.count(old)}")
-              code = code.replace(old, new)
-          if "WriteBe32(hdr, 0x98, 2u);" not in code or "WriteBe32(pkg, 0x98, 2u);" not in code:
-              raise SystemExit("Both PKG assembly paths must write IRO_TAG=2")
-          source.write_text(code, encoding="utf-8")
-          PY
           dotnet build "$RUNNER_TEMP/OrbisPkgTool/OrbisPkgTool/OrbisPkgTool.csproj" --configuration Release -p:EnableWindowsTargeting=true --output "$RUNNER_TEMP/orbis-pkg-tool"
       - name: Build and validate installable PKG
         run: |
@@ -57,9 +40,10 @@ jobs:
           pkg = Path("build/VH_MODS_DARK/VH_MODS_DARK.pkg").read_bytes()
           content_type = struct.unpack_from(">I", pkg, 0x74)[0]
           iro_tag = struct.unpack_from(">I", pkg, 0x98)[0]
-          print(f"PKG header: content_type=0x{content_type:X}, iro_tag={iro_tag}")
+          print(f"PKG header: content_type=0x{content_type:X}")
           assert content_type == 0x1B, "Expected PS4AC content type for a theme"
-          assert iro_tag == 2, "Expected IRO_TAG=2 in PKG header"
+          import hashlib
+          assert hashlib.sha256(pkg[:0xFE0]).digest() == pkg[0xFE0:0x1000], "PKG header digest mismatch"
           PY
           dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" info build/VH_MODS_DARK/VH_MODS_DARK.pkg
           dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" validate --fake-tolerant build/VH_MODS_DARK/VH_MODS_DARK.pkg
