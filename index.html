@@ -252,8 +252,6 @@
     <button class="launch" id="launch" type="button">JAILBREAK</button>
     <p class="hint" id="hint" role="status" aria-live="polite">Запустить встроенный модуль VH MODS.</p>
 
-    <div class="loader-wrap" id="loaderWrap" aria-hidden="true"><iframe class="loader-frame" id="loaderFrame" title="Фоновый загрузчик GoldHEN" referrerpolicy="no-referrer"></iframe></div>
-
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="foot">GOLDHEN — ORIGINAL DEVELOPERS<br>LOADER MIRROR: PATNAWA · VH MODS: @vvpse</div>
@@ -269,9 +267,7 @@
       var loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
       var launchButton = document.getElementById("launch");
       var hint = document.getElementById("hint");
-      var loaderFrame = document.getElementById("loaderFrame");
       var toast = document.getElementById("toast");
-      var loaderStarted = false;
       var toastTimer = null;
       function notify(message) {
         toast.textContent = message;
@@ -280,24 +276,11 @@
         toastTimer = window.setTimeout(function () { toast.className = "toast"; }, 4200);
       }
       launchButton.onclick = function () {
-        if (loaderStarted) return;
-        loaderStarted = true;
         launchButton.disabled = true;
-        launchButton.textContent = "VH MODS LOADING";
-        hint.textContent = "GoldHEN запускается в фоне. Не закрывайте браузер.";
-        notify("VH MODS: запуск фонового модуля...");
-        loaderFrame.src = loaderUrl;
-      };
-      loaderFrame.onload = function () {
-        notify("VH MODS: загрузчик запущен. Ожидайте завершения процесса...");
-        hint.textContent = "Загрузчик работает в фоне. Дождитесь завершения.";
-      };
-      loaderFrame.onerror = function () {
-        launchButton.disabled = false;
-        launchButton.textContent = "RETRY JAILBREAK";
-        hint.textContent = "Не удалось открыть загрузчик. Проверьте соединение и повторите попытку.";
-        notify("VH MODS: ошибка открытия загрузчика.");
-        loaderStarted = false;
+        launchButton.textContent = "OPENING GOLDHEN";
+        hint.textContent = "Открывается оригинальный загрузчик GoldHEN. После завершения нажмите «Назад» в браузере.";
+        notify("VH MODS: открывается оригинальный загрузчик GoldHEN...");
+        window.location.href = loaderUrl;
       };
     })();
   </script>
