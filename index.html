@@ -247,6 +247,40 @@
       font-weight: 600;
       letter-spacing: .15em;
     }
+
+    body.installed { padding: 0; overflow: hidden; }
+    body.installed .screen { display: none; }
+    .final-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      place-items: center;
+      align-content: center;
+      gap: 22px;
+      padding: 28px;
+      background: #080809;
+      text-align: center;
+    }
+    .final-screen.show { display: grid; }
+    .final-title {
+      margin: 0;
+      color: #f5f5f5;
+      font-family: "Arial Black", "Arial", "Courier New", monospace;
+      font-size: clamp(28px, 7vw, 52px);
+      font-weight: 900;
+      letter-spacing: .045em;
+      line-height: 1.12;
+      text-transform: uppercase;
+    }
+    .final-note {
+      max-width: 520px;
+      margin: 0;
+      color: #a4a4aa;
+      font-family: "Arial", "Courier New", monospace;
+      font-size: clamp(13px, 2.6vw, 17px);
+      line-height: 1.7;
+    }
     @media (max-width: 420px) {
       .mark { margin-bottom: 25px; }
       h1 { margin-bottom: 32px; }
@@ -287,6 +321,11 @@
     <div class="foot">VH MODS&nbsp; / &nbsp;1.0</div>
   </main>
 
+  <section class="final-screen" id="finalScreen" aria-live="polite">
+    <h2 class="final-title">VH MODS<br>INSTALLED</h2>
+    <p class="final-note">Чтобы отключить VH MODS, просто перезапустите систему PS4.</p>
+  </section>
+
   <script>
     (function () {
       var loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
@@ -300,6 +339,7 @@
       var loaderFrame = document.getElementById("loaderFrame");
       var loaderClose = document.getElementById("loaderClose");
       var toast = document.getElementById("toast");
+      var finalScreen = document.getElementById("finalScreen");
       var loaderStarted = false;
       var toastTimer = null;
 
@@ -329,14 +369,12 @@
       };
 
       confirmButton.onclick = function () {
-        launchButton.textContent = "JAILBROKEN!";
-        launchButton.className = "launch jailbroken";
-        launchButton.disabled = true;
-        success.className = "success show";
-        disableButton.className = "disable show";
+        // Завершающий экран показывается после ручного подтверждения окончания загрузки.
+        document.body.className = "installed";
+        finalScreen.className = "final-screen show";
+        loaderPanel.className = "loader-panel";
         confirmButton.className = "confirm";
-        hint.textContent = "Статус подтверждён пользователем.";
-        notify("VH MODS активирован. Приятной игры!");
+        if (toastTimer) window.clearTimeout(toastTimer);
       };
 
       disableButton.onclick = function () {
