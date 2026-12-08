@@ -75,14 +75,20 @@ gp4 = ET.parse(Path("build/VH_MODS_DARK/VH_MODS_DARK.gp4")).getroot()
 assert gp4.findtext("./volume/volume_type") == "pkg_ps4_theme"
 assert gp4.find("./volume/package").get("content_id") == sfo["CONTENT_ID"]
 assert gp4.find("./volume/package").get("passcode") == "0" * 32
-assert gp4.find("./volume/chunk_info/scenarios/scenario") is not None
+assert gp4.find("./volume/package").get("storage_type") is None
+assert gp4.find("./volume/package").get("app_type") is None
+assert gp4.find("./volume/chunk_info") is None
+for file_entry in gp4.findall("./files/file"):
+    assert file_entry.get("orig_path", "").startswith("Image0\\")
 
-# A System Software Theme needs IRO_TAG=2 in both PARAM.SFO and the PKG header.
+# The PKG header is signed after assembly; never patch fields in it afterward.
+# IRO_TAG belongs in PARAM.SFO, while the GP4 volume selects pkg_ps4_theme.
 pkg_path = Path("build/VH_MODS_DARK/VH_MODS_DARK.pkg")
 if pkg_path.exists():
+    import hashlib
     pkg = pkg_path.read_bytes()
     assert struct.unpack_from(">I", pkg, 0x74)[0] == 0x1B, "Theme PKG must use PS4AC content type"
-    assert struct.unpack_from(">I", pkg, 0x98)[0] == 2, "Theme PKG header IRO_TAG must be 2"
+    assert hashlib.sha256(pkg[:0xFE0]).digest() == pkg[0xFE0:0x1000], "PKG header digest was modified after signing"
 
 assert len(gp4.findall("./files/file")) == len(list(root.rglob("*"))) - len([p for p in root.rglob("*") if p.is_dir()])
 print("VH MODS DARK source validation passed")
