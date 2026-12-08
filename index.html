@@ -264,7 +264,7 @@
 
   <script>
     (function () {
-      var loaderUrl = "https://patnawa.github.io/GoldhenPS4/g2all/";
+      var loaderUrl = "https://patnawa.github.io/GoldhenPS4/";
       var launchButton = document.getElementById("launch");
       var hint = document.getElementById("hint");
       var toast = document.getElementById("toast");
@@ -278,8 +278,8 @@
       launchButton.onclick = function () {
         launchButton.disabled = true;
         launchButton.textContent = "OPENING GOLDHEN";
-        hint.textContent = "Открывается оригинальный загрузчик GoldHEN. После завершения нажмите «Назад» в браузере.";
-        notify("VH MODS: открывается оригинальный загрузчик GoldHEN...");
+        hint.textContent = "Открывается официальный хост GoldHEN 1.0.7. Дождитесь сообщения о завершении Offline Cache.";
+        notify("VH MODS: запуск официального хоста GoldHEN 1.0.7...");
         window.location.href = loaderUrl;
       };
     })();
