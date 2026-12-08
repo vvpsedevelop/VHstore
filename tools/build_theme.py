@@ -4,7 +4,7 @@ import argparse, math, os, shutil, struct, zlib, zipfile
 from datetime import datetime
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "VH_MODS_DARK"
@@ -32,7 +32,7 @@ def make_background(path: Path, width: int = 1920, height: int = 1080) -> None:
         for r in range(radius, 0, -8):
             a = int(alpha * (1 - r / radius) ** 1.8)
             gd.ellipse((x-r, y-r, x+r, y+r), fill=(*rgb, a))
-    glow = glow.filter(__import__("PIL").ImageFilter.GaussianBlur(75))
+    glow = glow.filter(ImageFilter.GaussianBlur(75))
     base = Image.alpha_composite(base, glow)
     particles = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     pd = ImageDraw.Draw(particles, "RGBA")
@@ -43,7 +43,7 @@ def make_background(path: Path, width: int = 1920, height: int = 1080) -> None:
         r = random.choice((1, 2, 2, 3))
         c = random.choice(colors)
         pd.ellipse((x-r, y-r, x+r, y+r), fill=(*c, random.randint(45, 105)))
-    particles = particles.filter(__import__("PIL").ImageFilter.GaussianBlur(2))
+    particles = particles.filter(ImageFilter.GaussianBlur(2))
     base = Image.alpha_composite(base, particles)
     base.convert("RGB").save(path, format="PNG", optimize=True)
 
