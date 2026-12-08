@@ -18,8 +18,6 @@
     * { box-sizing: border-box; }
     html { min-height: 100%; background: var(--bg); }
     body {
-      position: relative;
-      isolation: isolate;
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
@@ -30,29 +28,11 @@
       background: var(--bg);
       color: var(--fg);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      z-index: -1;
-      inset: -35%;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 20% 35%, rgba(255, 50, 95, .20), transparent 34%),
-        radial-gradient(ellipse at 78% 28%, rgba(105, 70, 255, .20), transparent 35%),
-        radial-gradient(ellipse at 58% 78%, rgba(30, 190, 220, .16), transparent 38%),
-        radial-gradient(ellipse at 18% 82%, rgba(255, 150, 55, .12), transparent 32%);
-      filter: blur(58px);
-      opacity: .72;
-      animation: ambientGlow 24s ease-in-out infinite alternate;
-      transform: translate3d(0,0,0);
     }
     .screen {
       width: min(100%, 430px);
       text-align: center;
-      animation: appear .55s ease-out both;
+      animation: none;
     }
     .mark {
       width: 38px;
@@ -98,11 +78,11 @@
       font-weight: 800;
       letter-spacing: .18em;
       cursor: pointer;
-      transition: transform .18s ease, background .18s ease, opacity .18s ease;
+      transition: none;
       -webkit-tap-highlight-color: transparent;
     }
-    .launch:hover { background: #fff; transform: translateY(-1px); }
-    .launch:active { transform: scale(.985); }
+    .launch:hover { background: #f5f5f5; }
+    .launch:active { opacity: .88; }
     .launch:disabled { cursor: default; opacity: .62; transform: none; }
     button:focus-visible, a:focus-visible {
       outline: 2px solid #fff;
@@ -157,8 +137,8 @@
     .loader-frame {
       display: block;
       width: 100%;
-      height: min(64vh, 520px);
-      min-height: 340px;
+      height: 360px;
+      min-height: 260px;
       border: 0;
       background: #080809;
     }
@@ -196,16 +176,16 @@
       border-radius: 12px;
       background: rgba(18,18,21,.94);
       color: #f4f4f5;
-      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      box-shadow: none;
       font-size: 12px;
       line-height: 1.5;
       text-align: center;
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, 12px);
-      transition: opacity .25s ease, transform .25s ease;
+      transform: translateX(-50%);
+      transition: none;
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.show { opacity: 1; }
     .launch.jailbroken {
       border-color: rgba(150,255,205,.7);
       background: #dfffee;
@@ -220,7 +200,7 @@
       border-radius: 13px;
       background: var(--panel);
     }
-    .success.show { display: block; animation: appear .3s ease-out both; }
+    .success.show { display: block; }
     .success strong {
       display: block;
       margin-bottom: 8px;
@@ -267,22 +247,9 @@
       font-weight: 600;
       letter-spacing: .15em;
     }
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes ambientGlow {
-      0% { transform: translate3d(-3%, -2%, 0) rotate(-5deg) scale(1); }
-      50% { transform: translate3d(2%, 3%, 0) rotate(4deg) scale(1.08); }
-      100% { transform: translate3d(-1%, 2%, 0) rotate(-2deg) scale(1.03); }
-    }
     @media (max-width: 420px) {
       .mark { margin-bottom: 25px; }
       h1 { margin-bottom: 32px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-      body::before { animation: none; }
     }
   </style>
 </head>
