@@ -6,14 +6,16 @@ Minimal PS4 browser landing page for firmware 14.02.
 
 - Site: https://vvpsedevelop.github.io/VHstore/
 - Entry point: `index.html`
-- Hosting: GitHub Pages via GitHub Actions
+- Hosting: GitHub Pages
 - Repository: https://github.com/vvpsedevelop/VHstore
 
-## Flow
+## Launch flow
 
-1. Displays the target firmware version and one central **JAILBREAK** button.
-2. Opens the community loader in a new tab.
-3. After the user completes the process on the console, they manually confirm success.
-4. The page then displays **VH MODS installed!** and **Приятной игры!**
+1. Open VH MODS in the PS4 browser.
+2. Press **JAILBREAK**. The button opens the official GoldHEN Local Host 1.0.7 entry point: https://patnawa.github.io/GoldhenPS4/
+3. Wait for the host's own Offline Cache status. Follow its on-screen instructions and reopen the PS4 browser when requested.
+4. Continue only when the host reports that the cache is ready.
 
-The page cannot detect GoldHEN/kernel state from ordinary browser JavaScript. The success confirmation is therefore manual, not an automatic verification. GoldHEN and the loader remain separate third-party projects.
+VH MODS does not bundle or modify GoldHEN. The original loader, payload, and author credits remain with their respective projects. A normal web page cannot independently verify GoldHEN/kernel state on the console, so VH MODS does not display a false automatic success state.
+
+GoldHEN host release notes: https://github.com/patnawa/GoldhenPS4/releases
