@@ -31,8 +31,9 @@ jobs:
           git clone --filter=blob:none https://github.com/pearlxcore/OrbisPkgTool.git "$RUNNER_TEMP/OrbisPkgTool"
           git -C "$RUNNER_TEMP/OrbisPkgTool" checkout 3de6da849b64a8ad0d5ba00dd4e8919934b868b0
           python - <<'PY'
+          import os
           from pathlib import Path
-          source = Path("$RUNNER_TEMP/OrbisPkgTool/OrbisPkgTool/Pkg/PkgBuilder.cs")
+          source = Path(os.environ["RUNNER_TEMP"]) / "OrbisPkgTool/OrbisPkgTool/Pkg/PkgBuilder.cs"
           code = source.read_text(encoding="utf-8")
           old = "WriteBe32(hdr, 0x98, 0);"
           new = "WriteBe32(hdr, 0x98, project.VolumeType == VolumeType.PkgPs4Theme ? 2u : 0u);"
