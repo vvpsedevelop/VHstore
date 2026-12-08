@@ -36,7 +36,7 @@ jobs:
           source = Path(os.environ["RUNNER_TEMP"]) / "OrbisPkgTool/OrbisPkgTool/Pkg/PkgBuilder.cs"
           code = source.read_text(encoding="utf-8")
           old = "WriteBe32(hdr, 0x98, 0);"
-          new = "WriteBe32(hdr, 0x98, project.VolumeType == VolumeType.PkgPs4Theme ? 2u : 0u);"
+          new = "WriteBe32(hdr, 0x98, 2u);"
           if code.count(old) != 1:
               raise SystemExit("Expected OrbisPkgTool IRO_TAG header assignment was not found exactly once")
           source.write_text(code.replace(old, new), encoding="utf-8")
@@ -45,6 +45,16 @@ jobs:
       - name: Build and validate installable PKG
         run: |
           dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" build build/VH_MODS_DARK/VH_MODS_DARK.gp4 build/VH_MODS_DARK/Image0 --out build/VH_MODS_DARK/VH_MODS_DARK.pkg --validate --workers 0
+          python - <<'PY'
+          import struct
+          from pathlib import Path
+          pkg = Path("build/VH_MODS_DARK/VH_MODS_DARK.pkg").read_bytes()
+          content_type = struct.unpack_from(">I", pkg, 0x74)[0]
+          iro_tag = struct.unpack_from(">I", pkg, 0x98)[0]
+          print(f"PKG header: content_type=0x{content_type:X}, iro_tag={iro_tag}")
+          assert content_type == 0x1B, "Expected PS4AC content type for a theme"
+          assert iro_tag == 2, "Expected IRO_TAG=2 in PKG header"
+          PY
           dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" info build/VH_MODS_DARK/VH_MODS_DARK.pkg
           dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" validate --fake-tolerant build/VH_MODS_DARK/VH_MODS_DARK.pkg
           sha256sum build/VH_MODS_DARK/VH_MODS_DARK.pkg > build/VH_MODS_DARK/VH_MODS_DARK.pkg.sha256
