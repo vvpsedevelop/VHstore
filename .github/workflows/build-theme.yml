@@ -33,14 +33,14 @@ jobs:
           dotnet build "$RUNNER_TEMP/OrbisPkgTool/OrbisPkgTool/OrbisPkgTool.csproj" --configuration Release -p:EnableWindowsTargeting=true --output "$RUNNER_TEMP/orbis-pkg-tool"
       - name: Build and validate installable PKG
         run: |
-          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" build build/ULTRA_BLACK/ULTRA_BLACK.gp4 build/ULTRA_BLACK/Image0 --out build/ULTRA_BLACK/ULTRA_BLACK.pkg --validate --workers 0
-          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" info build/ULTRA_BLACK/ULTRA_BLACK.pkg
-          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" validate --fake-tolerant build/ULTRA_BLACK/ULTRA_BLACK.pkg
-          sha256sum build/ULTRA_BLACK/ULTRA_BLACK.pkg > build/ULTRA_BLACK/ULTRA_BLACK.pkg.sha256
+          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" build build/VH_MODS_DARK/VH_MODS_DARK.gp4 build/VH_MODS_DARK/Image0 --out build/VH_MODS_DARK/VH_MODS_DARK.pkg --validate --workers 0
+          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" info build/VH_MODS_DARK/VH_MODS_DARK.pkg
+          dotnet "$RUNNER_TEMP/orbis-pkg-tool/OrbisPkgTool.dll" validate --fake-tolerant build/VH_MODS_DARK/VH_MODS_DARK.pkg
+          sha256sum build/VH_MODS_DARK/VH_MODS_DARK.pkg > build/VH_MODS_DARK/VH_MODS_DARK.pkg.sha256
       - name: Upload theme source and PKG
         uses: actions/upload-artifact@v4
         with:
-          name: ULTRA-BLACK-PS4-THEME
-          path: build/ULTRA_BLACK/
+          name: VH-MODS-PS4-THEME
+          path: build/VH_MODS_DARK/
           if-no-files-found: error
           retention-days: 30
