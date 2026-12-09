@@ -69,6 +69,8 @@ A passing desktop test validates only the host library. It does not demonstrate 
 
 See [VH Payload ABI v1 draft](../ABI-V1.md). The ABI is a contract only; no loader or module entrypoint invocation exists.
 
-## Runtime lifecycle hardening
+## Runtime lifecycle
+
+Runtime transition decisions expose a stable `TransitionCode` (`Allowed`, `UnknownState`, `DuplicateTransition`, `FeatureGateDenied`, `CleanupRequired`, `InvalidTransition`) in addition to the human-readable reason. Callers should branch on the code, not parse the reason string. Unknown enum values, denied gates, duplicate transitions, and unconfirmed cleanup remain fail-closed. This is policy-only code: it does not perform cleanup or activate a runtime. hardening
 
 The pure lifecycle transition function rejects unknown enum values before evaluating transitions. This prevents invalid or forward-version state values from being treated as valid runtime states. Tests cover unknown current/requested states and require explicit cleanup confirmation before resetting a failed/stopped state. The `cleanup_confirmed` argument remains a caller assertion; this library does not perform or verify cleanup itself.
