@@ -21,6 +21,23 @@ int main(void) {
     expect_route("GET /status HTTP/1.1\r\n", VH_HTTP_STATUS);
     assert(vh_http_route_request(NULL, 0U) == VH_HTTP_BAD_REQUEST);
     assert(vh_http_route_request("GET /status HTTP/1.1\r\n", 0U) == VH_HTTP_BAD_REQUEST);
+    assert(vh_http_route_request(NULL, 32U) == VH_HTTP_BAD_REQUEST);
+
+    /* Every incomplete prefix before CRLF must fail closed. */
+    const char *complete = "GET /status HTTP/1.1\r\n";
+    for (size_t i = 0U; i < strlen(complete) - 2U; ++i) {
+        assert(vh_http_route_request(complete, i) == VH_HTTP_BAD_REQUEST);
+    }
+
+    /* The documented request-line limit is inclusive. */
+    char boundary[VH_HTTP_MAX_REQUEST_LINE + 2U];
+    memset(boundary, 'x', sizeof(boundary));
+    memcpy(boundary, "GET ", 4U);
+    boundary[sizeof(boundary) - 10U] = ' ';
+    memcpy(boundary + sizeof(boundary) - 9U, "HTTP/1.1", 8U);
+    boundary[sizeof(boundary) - 2U] = '\\r';
+    boundary[sizeof(boundary) - 1U] = '\\n';
+    assert(vh_http_route_request(boundary, sizeof(boundary)) == VH_HTTP_NOT_FOUND);
 
     char oversized[VH_HTTP_MAX_REQUEST_LINE + 4U];
     memset(oversized, 'A', sizeof(oversized));
