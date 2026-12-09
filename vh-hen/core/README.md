@@ -4,15 +4,18 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 
 ## Implemented policy layer
 
-- strict firmware version parsing;
-- exact initial-target matching for firmware 14.02;
+- strict firmware version parsing and exact initial-target matching for firmware 14.02;
 - a central feature catalog for diagnostics, FTP, remote package install, BinLoader, Klog, plugin loading, and kernel patches;
 - fail-closed handling for unknown feature identifiers;
 - runtime features disabled by default;
 - persistent-storage writes blocked without a separate consent flag;
 - unreviewed runtime implementations remain blocked even after opt-in;
-- a pure runtime lifecycle state machine: Dormant → Prepared → Active → Stopping → Stopped, with failure and cleanup-confirmed reset paths;
-- shutdown transitions remain available even when the feature gate denies activation.
+- a pure runtime lifecycle state machine with explicit stop and cleanup-confirmed reset paths;
+- module metadata validation for identifiers, version strings, SHA-256 digest *format*, firmware range, ABI compatibility, known capability bits, review flag, trusted-signer flag, and prohibition of auto-start.
+
+## Important module-validation boundary
+
+The manifest validator checks metadata only. It does **not** compute or verify a file hash, validate a cryptographic signature, load a module, or execute code. The signer/review fields are policy inputs supplied by a future trusted verifier; they are not proof by themselves. No dynamic module loader exists.
 
 The catalog and lifecycle state machine describe policy only. They do not implement any listed service, execute a payload, or communicate with a PS4.
 
