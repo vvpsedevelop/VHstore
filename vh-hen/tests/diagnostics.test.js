@@ -43,11 +43,15 @@ function boot(userAgent = "Mozilla/5.0 (PlayStation 4 14.02) AppleWebKit/605.1.1
   return { elements, handlers, storage };
 }
 
-test("detects a PS4 14.02 user-agent and reports exact target match", () => {
-  const { elements } = boot();
+test("treats a PS4 14.02 user-agent only as an untrusted hint", () => {
+  const { elements, handlers } = boot();
   assert.equal(elements.get("detected").textContent, "14.02 · ненадёжный признак");
-  assert.match(elements.get("result").textContent, /14\.02/);
-  assert.match(elements.get("report").textContent, /Research target string match: yes/);
+  assert.match(elements.get("result").textContent, /не подтверждена/i);
+  assert.match(elements.get("report").textContent, /Firmware UA hint: 14\\.02 \\(untrusted\\)/);
+  assert.match(elements.get("report").textContent, /Research target string match: no/);
+  elements.get("firmware").value = "14.02";
+  handlers.get("check:click")();
+  assert.match(elements.get("result").textContent, /совпадает с целью/);
 });
 
 test("does not infer firmware when the user-agent has no version", () => {
