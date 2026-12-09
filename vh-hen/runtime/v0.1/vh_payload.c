@@ -41,6 +41,19 @@ static i64 vh_write_all(i64 fd,const char *data,u64 length){
  }
  return(i64)offset;
 }
+static i64 vh_read_request_line(i64 client,char *buffer,u64 capacity){
+ u64 used=0;
+ while(used<capacity){
+  i64 n=vh_syscall3(SYS_read,client,(i64)(buffer+used),(i64)(capacity-used));
+  if(n==-VH_EINTR)continue;
+  if(n<=0)return n<0?n:(i64)used;
+  used+=(u64)n;
+  for(u64 i=1;i<used;++i){
+   if(buffer[i-1]=='\\r'&&buffer[i]=='\\n')return(i64)used;
+  }
+ }
+ return -1;
+}
 static const char vh_status_response[]=
  "HTTP/1.1 200 OK\r\n"
  "Content-Type: application/json; charset=utf-8\r\n"
@@ -74,6 +87,6 @@ void *vh_payload_entry(void *unused){
  if(vh_syscall3(SYS_bind,server,(i64)&address,(i64)sizeof(address))<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: port 9021 bind failed");return(void *)12;}
  if(vh_syscall3(SYS_listen,server,4,0)<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: listen failed");return(void *)13;}
  vh_notify("VH HEN 0.1.1: runtime online on port 9021");
- for(;;){i64 client=vh_syscall3(SYS_accept,server,0,0);if(client<0){vh_notify("VH HEN: status listener stopped");break;}char request[512];i64 received=vh_syscall3(SYS_read,client,(i64)request,sizeof(request));vh_http_route route=received>0?vh_http_route_request(request,(size_t)received):VH_HTTP_BAD_REQUEST;vh_send_route(client,route);vh_syscall3(SYS_close,client,0,0);}
+ for(;;){i64 client=vh_syscall3(SYS_accept,server,0,0);if(client<0){if(client==-VH_EINTR)continue;vh_notify("VH HEN: status listener stopped");break;}char request[512];i64 received=vh_read_request_line(client,request,sizeof(request));vh_http_route route=received>0?vh_http_route_request(request,(size_t)received):VH_HTTP_BAD_REQUEST;vh_send_route(client,route);vh_syscall3(SYS_close,client,0,0);}
  vh_syscall3(SYS_close,server,0,0);return(void *)14;
 }
