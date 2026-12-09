@@ -23,6 +23,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Build VH HEN runtime payload
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang lld binutils
+          bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload"
+          python3 vh-hen/runtime/v0.1/test_payload.py "$RUNNER_TEMP/vh-hen-payload/vh_payload.bin"
+          cp "$RUNNER_TEMP/vh-hen-payload/vh_payload.bin" vh-hen/runtime/v0.1/vh_payload.bin
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
