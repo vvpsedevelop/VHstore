@@ -11,7 +11,8 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - persistent-storage writes blocked without a separate consent flag;
 - unreviewed runtime implementations remain blocked even after opt-in;
 - a pure runtime lifecycle state machine with explicit stop and cleanup-confirmed reset paths;
-- module metadata validation for identifiers, version strings, SHA-256 digest *format*, firmware range, ABI compatibility, known capability bits, review flag, trusted-signer flag, and prohibition of auto-start.
+- module metadata validation for identifiers, version strings, SHA-256 digest *format*, firmware range, ABI compatibility, known capability bits, review flag, trusted-signer flag, and prohibition of auto-start;
+- a draft C-compatible payload ABI with a narrow host callback table, explicit status codes, and a C11 header smoke test.
 
 ## Important module-validation boundary
 
@@ -28,3 +29,6 @@ ctest --test-dir build --output-on-failure
 ```
 
 A passing desktop test validates only this policy library. It does not demonstrate PS4 compatibility, validate an exploit chain, or make any feature safe to run on a console.
+
+
+See [VH Payload ABI v1 draft](../ABI-V1.md). The ABI is a contract only; no loader or module entrypoint invocation exists.
