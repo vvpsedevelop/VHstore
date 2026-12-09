@@ -21,12 +21,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install OpenSSL development headers
+        run: sudo apt-get update && sudo apt-get install --yes libssl-dev
       - name: Validate diagnostics markup and policy
         run: python -m unittest discover -s vh-hen/tests -p 'test_*.py' -v
       - name: Run diagnostics behavior tests
         run: node --test vh-hen/tests/diagnostics.test.js
-      - name: Configure native safety core
-        run: cmake -S vh-hen/core -B build/vh-hen -DCMAKE_BUILD_TYPE=Release
+      - name: Configure native safety core with required Ed25519 backend
+        run: cmake -S vh-hen/core -B build/vh-hen -DCMAKE_BUILD_TYPE=Release -DVH_ENABLE_OPENSSL_ED25519=ON
       - name: Build native safety core
         run: cmake --build build/vh-hen --parallel 2
       - name: Run native safety-core tests
