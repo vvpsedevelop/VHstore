@@ -92,14 +92,14 @@ var box=$("checks");box.textContent="";checks.forEach(function(t){row(box,t.labe
 var dev=$("device");if(dev){dev.textContent="";
 row(dev,"Платформа",navigator.platform||"Не сообщается");
 row(dev,"Языки",navigator.languages?navigator.languages.join(", "):(navigator.language||"Не сообщается"));
-row(dev,"Экран",screen.width+" × "+screen.height+" · "+(window.devicePixelRatio||1)+" DPR");
+row(dev,"Экран",((window.screen&&window.screen.width)||0)+" × "+((window.screen&&window.screen.height)||0)+" · "+(window.devicePixelRatio||1)+" DPR");
 row(dev,"Ядра CPU (если доступно)",navigator.hardwareConcurrency||"Не сообщается");
 row(dev,"Память (если доступно)",navigator.deviceMemory?navigator.deviceMemory+" GB":"Не сообщается");
 row(dev,"Состояние сети",navigator.onLine?"Online":"Offline",navigator.onLine?"state":"warn");}
 var fw=$("firmware").value.trim(),valid=/^14\.02$/.test(fw);
 $("result").textContent=valid?"Номер совпадает с целью 14.02":"Версия не подтверждена";
 $("result").className="value "+(valid?"state":"warn");
-$("report").textContent=["VH HEN — SAFE DIAGNOSTICS","Build: read-only research","Firmware UA hint: "+(match?match[1]+" (untrusted)":"unknown"),"Firmware entered: "+(fw||"not provided"),"Research target string match: "+(valid?"yes":"no; no compatibility claim"),"User-Agent: "+ua,"Platform: "+(navigator.platform||"unknown"),"Language: "+(navigator.language||"unknown"),"Screen: "+screen.width+"x"+screen.height,"Online: "+navigator.onLine,"Secure context: "+window.isSecureContext,"","Browser capabilities:"].concat(checks.map(function(t){return(t.ok?"[AVAILABLE] ":"[UNAVAILABLE] ")+t.label+": "+t.detail}),["","This report does not verify jailbreak compatibility or vulnerabilities.","No exploit executed. No payload downloaded or run.","No package installed. No kernel or persistent system changes made."]).join("\n");
+$("report").textContent=["VH HEN — SAFE DIAGNOSTICS","Build: read-only research","Firmware UA hint: "+(match?match[1]+" (untrusted)":"unknown"),"Firmware entered: "+(fw||"not provided"),"Research target string match: "+(valid?"yes":"no; no compatibility claim"),"User-Agent: "+ua,"Platform: "+(navigator.platform||"unknown"),"Language: "+(navigator.language||"unknown"),"Screen: "+((window.screen&&window.screen.width)||0)+"x"+((window.screen&&window.screen.height)||0),"Online: "+navigator.onLine,"Secure context: "+window.isSecureContext,"","Browser capabilities:"].concat(checks.map(function(t){return(t.ok?"[AVAILABLE] ":"[UNAVAILABLE] ")+t.label+": "+t.detail}),["","This report does not verify jailbreak compatibility or vulnerabilities.","No exploit executed. No payload downloaded or run.","No package installed. No kernel or persistent system changes made."]).join("\n");
 }
 $("check").addEventListener("click",run);
 $("reset").addEventListener("click",function(){$("firmware").value="";$("result").textContent="Ожидает проверки";$("result").className="value warn";run()});
