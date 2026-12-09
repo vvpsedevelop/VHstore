@@ -1,3 +1,5 @@
+#include "vh_http.h"
+
 typedef unsigned char u8;
 typedef unsigned int u32;
 typedef unsigned long long u64;
@@ -31,13 +33,27 @@ static void vh_notify(const char *message){
 static i64 vh_write_all(i64 fd,const char *data,u64 length){
  u64 offset=0;while(offset<length){i64 n=vh_syscall3(SYS_write,fd,(i64)(data+offset),(i64)(length-offset));if(n<=0)return n;offset+=(u64)n;}return(i64)offset;
 }
-static const char vh_http_response[]=
+static const char vh_status_response[]=
  "HTTP/1.1 200 OK\r\n"
  "Content-Type: application/json; charset=utf-8\r\n"
  "Cache-Control: no-store\r\n"
  "Connection: close\r\n"
  "Content-Length: 89\r\n\r\n"
- "{\"name\":\"VH HEN\",\"version\":\"0.1.0-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\"]}\n";
+ "{\"name\":\"VH HEN\",\"version\":\"0.1.1-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\"]}\n";
+static const char vh_not_found_response[]=
+ "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 22\r\n\r\n{\"error\":\"not_found\"}\n";
+static const char vh_method_response[]=
+ "HTTP/1.1 405 Method Not Allowed\r\nAllow: GET\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 31\r\n\r\n{\"error\":\"method_not_allowed\"}\n";
+static const char vh_bad_request_response[]=
+ "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 24\r\n\r\n{\"error\":\"bad_request\"}\n";
+static void vh_send_route(i64 client, vh_http_route route) {
+ const char *response=vh_bad_request_response;
+ u64 length=sizeof(vh_bad_request_response)-1U;
+ if(route==VH_HTTP_STATUS){response=vh_status_response;length=sizeof(vh_status_response)-1U;}
+ else if(route==VH_HTTP_NOT_FOUND){response=vh_not_found_response;length=sizeof(vh_not_found_response)-1U;}
+ else if(route==VH_HTTP_METHOD_NOT_ALLOWED){response=vh_method_response;length=sizeof(vh_method_response)-1U;}
+ vh_write_all(client,response,length);
+}
 __attribute__((used,noinline,section(".text.vh_payload_entry")))
 void *vh_payload_entry(void *unused){
  (void)unused;
@@ -50,6 +66,6 @@ void *vh_payload_entry(void *unused){
  if(vh_syscall3(SYS_bind,server,(i64)&address,(i64)sizeof(address))<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: port 9021 bind failed");return(void *)12;}
  if(vh_syscall3(SYS_listen,server,4,0)<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: listen failed");return(void *)13;}
  vh_notify("VH HEN 0.1: runtime online on port 9021");
- for(;;){i64 client=vh_syscall3(SYS_accept,server,0,0);if(client<0){vh_notify("VH HEN: status listener stopped");break;}char request[512];vh_syscall3(SYS_read,client,(i64)request,sizeof(request));vh_write_all(client,vh_http_response,sizeof(vh_http_response)-1);vh_syscall3(SYS_close,client,0,0);}
+ for(;;){i64 client=vh_syscall3(SYS_accept,server,0,0);if(client<0){vh_notify("VH HEN: status listener stopped");break;}char request[512];i64 received=vh_syscall3(SYS_read,client,(i64)request,sizeof(request));vh_http_route route=received>0?vh_http_route_request(request,(size_t)received):VH_HTTP_BAD_REQUEST;vh_send_route(client,route);vh_syscall3(SYS_close,client,0,0);}
  vh_syscall3(SYS_close,server,0,0);return(void *)14;
 }
