@@ -89,16 +89,16 @@ int main() {
                "modified signature is rejected");
 
         const std::string manifest =
-            "VH-MANIFEST/1\\n"
-            "id=sample_diag\\n"
-            "version=1.2.0\\n"
-            "firmware_min=14.00\\n"
-            "firmware_max=14.02\\n"
-            "sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\\n"
-            "abi_major=1\\n"
-            "abi_minor=0\\n"
-            "capabilities=1\\n"
-            "auto_start=0\\n";
+            "VH-MANIFEST/1\n"
+            "id=sample_diag\n"
+            "version=1.2.0\n"
+            "firmware_min=14.00\n"
+            "firmware_max=14.02\n"
+            "sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+            "abi_major=1\n"
+            "abi_minor=0\n"
+            "capabilities=1\n"
+            "auto_start=0\n";
         std::array<std::uint8_t, kEd25519SignatureBytes> manifest_signature{};
         std::size_t manifest_signature_size = manifest_signature.size();
         EVP_MD_CTX* manifest_sign_context = EVP_MD_CTX_new();
@@ -132,16 +132,16 @@ int main() {
 
         const std::string module_bytes = "VH host test module bytes";
         const std::string module_manifest =
-            "VH-MANIFEST/1\\n"
-            "id=sample_diag\\n"
-            "version=1.2.0\\n"
-            "firmware_min=14.00\\n"
-            "firmware_max=14.02\\n"
-            "sha256=" + sha256_hex(module_bytes) + "\\n"
-            "abi_major=1\\n"
-            "abi_minor=0\\n"
-            "capabilities=1\\n"
-            "auto_start=0\\n";
+            "VH-MANIFEST/1\n"
+            "id=sample_diag\n"
+            "version=1.2.0\n"
+            "firmware_min=14.00\n"
+            "firmware_max=14.02\n"
+            "sha256=" + sha256_hex(module_bytes) + "\n"
+            "abi_major=1\n"
+            "abi_minor=0\n"
+            "capabilities=1\n"
+            "auto_start=0\n";
         std::array<std::uint8_t, kEd25519SignatureBytes> module_signature{};
         std::size_t module_signature_size = module_signature.size();
         EVP_MD_CTX* module_sign_context = EVP_MD_CTX_new();
