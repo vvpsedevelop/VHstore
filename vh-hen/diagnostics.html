@@ -1,38 +1,110 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090a">
-<title>VH HEN — Diagnostics</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090a">
+<meta name="description" content="VH HEN — локальная безопасная диагностика браузера PS4.">
+<title>VH HEN — System diagnostics</title>
 <style>
-:root{color-scheme:dark;--bg:#08090a;--line:#292b30;--fg:#f4f4f5;--muted:#92949b;--green:#91d6aa;--amber:#e8c477}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#24272a 0,transparent 42%),var(--bg);color:var(--fg);font:15px/1.55 Arial,Helvetica,sans-serif;padding:26px 16px 40px}main{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 32px}.brand{font-size:13px;letter-spacing:2px;font-weight:800}.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 10px;letter-spacing:1px}h1{font-size:clamp(30px,7vw,46px);letter-spacing:-1.8px;line-height:1.05;margin:0 0 10px}p{color:var(--muted);margin:0 0 22px}.panel{background:linear-gradient(145deg,#151719,#101113);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}.section{font-size:11px;color:#b6b8be;letter-spacing:1.6px;font-weight:800;margin:0 0 14px}.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #25272a}.row:first-of-type{border-top:0}.name{font-size:13px}.value{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}.state{color:var(--green)}.warn{color:var(--amber)}input{width:100%;height:48px;border:1px solid #34373c;border-radius:10px;background:#090a0b;color:var(--fg);padding:0 13px;font-size:16px;outline:none}input:focus{border-color:#a1a1aa}button{height:48px;border:1px solid #f4f4f5;border-radius:10px;background:#f4f4f5;color:#08090a;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:0 18px;cursor:pointer}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.secondary{background:#181a1d;color:#eee;border-color:#36393e}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bfc1c7;font:11px/1.6 ui-monospace,monospace;background:#090a0b;border:1px solid #25272a;border-radius:10px;padding:13px;margin:12px 0 0}.note{font-size:12px;color:var(--amber);background:#241e12;border:1px solid #514126;border-radius:10px;padding:13px;margin-top:16px}footer{text-align:center;color:#686b72;font-size:10px;letter-spacing:1.2px;margin-top:30px}
-</style></head>
+:root{color-scheme:dark;--bg:#08090a;--panel:#111315;--line:#292c30;--fg:#f4f4f5;--muted:#92969e;--green:#9bd8ae;--amber:#e8c477;--red:#e58d8d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#292d31 0,transparent 43%),var(--bg);color:var(--fg);font:15px/1.55 Arial,Helvetica,sans-serif;padding:24px 16px 42px}
+main{width:100%;max-width:760px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0 36px}
+.brand{font-size:13px;letter-spacing:2px;font-weight:900}
+.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 10px;letter-spacing:1px}
+h1{font-size:clamp(32px,7vw,48px);letter-spacing:-2px;line-height:1.02;margin:0 0 12px}
+.lead{max-width:600px;color:var(--muted);margin:0 0 25px;font-size:14px}
+.panel{background:linear-gradient(145deg,#151719,#101113);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}
+.section{font-size:10px;color:#b6bac1;letter-spacing:1.8px;font-weight:900;margin:0 0 14px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid #25282c}
+.row:first-of-type{border-top:0}
+.name{font-size:13px}
+.value{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.state{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+input{width:100%;height:48px;border:1px solid #34383e;border-radius:10px;background:#090a0b;color:var(--fg);padding:0 13px;font-size:16px;outline:none}
+input:focus{border-color:#a1a1aa}
+button{min-height:46px;border:1px solid #f4f4f5;border-radius:10px;background:#f4f4f5;color:#08090a;font-size:11px;font-weight:900;letter-spacing:1.3px;padding:0 17px;cursor:pointer}
+button:active{transform:translateY(1px);opacity:.85}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.secondary{background:#191b1e;color:#eee;border-color:#363a40}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c5c7cd;font:11px/1.65 ui-monospace,monospace;background:#090a0b;border:1px solid #25282c;border-radius:10px;padding:13px;margin:12px 0 0}
+.note{font-size:12px;color:var(--amber);background:#241e12;border:1px solid #514126;border-radius:10px;padding:14px;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;color:#c9cbd0;font-size:10px;letter-spacing:1px;border:1px solid #34383e;border-radius:30px;padding:6px 9px;margin:0 0 17px}
+.dot{width:6px;height:6px;border-radius:50%;background:#e8c477}
+footer{text-align:center;color:#686b72;font-size:10px;letter-spacing:1.2px;margin-top:30px}
+a{color:#c4c7ce;text-underline-offset:3px}
+@media(max-width:480px){body{padding:18px 13px 32px}.panel{padding:16px}.top{margin-bottom:30px}.row{gap:8px}.value{max-width:58%}}
+</style>
+</head>
 <body><main>
-<header class="top"><div class="brand">VH <span style="color:#8c9097">HEN</span></div><div class="tag">SAFE DIAGNOSTICS · 14.02</div></header>
-<h1>System check</h1><p>Безопасная предварительная диагностика браузера. Ничего не устанавливает и не запускает эксплойты.</p>
-<section class="panel"><div class="section">FIRMWARE</div>
-<div class="row"><span class="name">Версия из браузера</span><span class="value" id="detected">Проверка…</span></div>
-<label class="name" for="firmware">Если версия не определилась, введи её вручную</label><div style="margin-top:9px"><input id="firmware" inputmode="decimal" autocomplete="off" placeholder="Например, 14.02"></div>
-<div class="actions"><button id="check">ПРОВЕРИТЬ</button><button class="secondary" id="reset">СБРОСИТЬ</button></div>
-<div class="row" style="margin-top:10px"><span class="name">Результат проверки</span><span class="value warn" id="result">Не проверено</span></div></section>
-<section class="panel"><div class="section">BROWSER CAPABILITIES</div><div id="checks"></div></section>
-<section class="panel"><div class="section">DIAGNOSTIC REPORT</div><div class="value" style="text-align:left">Отчёт можно скопировать и отправить разработчику. Он содержит строку User-Agent браузера.</div><pre id="report">Нажми «ПРОВЕРИТЬ», чтобы сформировать отчёт.</pre><div class="actions"><button class="secondary" id="copy">КОПИРОВАТЬ ОТЧЁТ</button></div></section>
-<div class="note">Важно: эта страница не подтверждает наличие jailbreak и не проверяет уязвимости. Для точной версии используй «Настройки → Система → Информация о системе».</div>
-<footer>VH MODS · RESEARCH BUILD · NO EXPLOIT CODE</footer></main>
+<header class="top"><div class="brand">VH <span style="color:#92969e">HEN</span></div><div class="tag">SAFE WEB DIAGNOSTICS</div></header>
+<div class="pill"><span class="dot"></span> RESEARCH BUILD · READ ONLY</div>
+<h1>System check</h1>
+<p class="lead">Проверка браузерных возможностей и введённой версии прошивки. Страница не запускает эксплойты, не меняет настройки PS4 и не устанавливает файлы.</p>
+
+<section class="panel">
+<div class="section">FIRMWARE COMPATIBILITY</div>
+<div class="row"><span class="name">Версия браузера (User-Agent)</span><span class="value" id="detected">Не определена</span></div>
+<label class="name" for="firmware">Точная версия из «Настройки → Система → Информация о системе»</label>
+<div style="margin-top:9px"><input id="firmware" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Например, 14.02" maxlength="8"></div>
+<div class="actions"><button id="check">ПРОВЕРИТЬ СИСТЕМУ</button><button class="secondary" id="reset">СБРОСИТЬ</button></div>
+<div class="row" style="margin-top:10px"><span class="name">Исследовательская цель</span><span class="value warn">PS4 · 14.02</span></div>
+<div class="row"><span class="name">Результат</span><span class="value warn" id="result">Ожидает проверки</span></div>
+<div class="row"><span class="name">Что означает совпадение</span><span class="value">Только совпадение номера версии, не наличие jailbreak</span></div>
+</section>
+
+<section class="panel"><div class="section">BROWSER CAPABILITIES</div><div id="checks"><div class="value">Проверка…</div></div></section>
+<section class="panel"><div class="section">DEVICE INFORMATION</div><div id="device"></div></section>
+<section class="panel"><div class="section">DIAGNOSTIC REPORT</div><div class="value" style="text-align:left">Отчёт формируется локально. User-Agent может содержать техническую информацию о браузере.</div><pre id="report">Нажми «ПРОВЕРИТЬ СИСТЕМУ», чтобы сформировать отчёт.</pre><div class="actions"><button class="secondary" id="copy">КОПИРОВАТЬ ОТЧЁТ</button></div></section>
+<div class="note">ВАЖНО: браузер не раскрывает точную версию системного ПО PS4 надёжным способом. Не считай автоматическое определение или совпадение 14.02 подтверждением совместимости. Не запускай неизвестные payload-файлы и не отключай питание во время системных операций.</div>
+<footer>VH MODS · VH HEN RESEARCH · NO EXPLOIT CODE</footer>
+</main>
 <script>
 (function(){"use strict";
-var $=function(id){return document.getElementById(id)},ua=navigator.userAgent||"";
-var match=ua.match(/PlayStation\s*4\s*[/; ]\s*([0-9]+\.[0-9]+)/i)||ua.match(/PS4.*?([0-9]+\.[0-9]+)/i),auto=match?match[1]:"";
-$("detected").textContent=auto||"Не определена";if(auto)$("firmware").value=auto;
-var tests=[];
-function add(label,ok,detail){tests.push({label:label,ok:!!ok,detail:detail||(ok?"Доступно":"Недоступно")})}
-function run(){tests=[];
-add("JavaScript",true,"Выполняется");add("Fetch API",typeof window.fetch==="function");add("Promise",typeof window.Promise==="function");add("TextEncoder",typeof window.TextEncoder==="function");add("WebAssembly",typeof window.WebAssembly==="object");
-var storage=false;try{var k="vh_diag_"+Date.now();localStorage.setItem(k,"1");storage=localStorage.getItem(k)==="1";localStorage.removeItem(k)}catch(e){}
-add("Local Storage",storage,storage?"Тестовая запись/чтение прошла":"Недоступно или запрещено");add("Online",navigator.onLine===true,navigator.onLine===true?"Браузер сообщает о сети":"Сеть не подтверждена");
-$("checks").innerHTML="";tests.forEach(function(t){var row=document.createElement("div");row.className="row";var n=document.createElement("span");n.className="name";n.textContent=t.label;var v=document.createElement("span");v.className="value "+(t.ok?"state":"warn");v.textContent=(t.ok?"OK · ":"CHECK · ")+t.detail;row.appendChild(n);row.appendChild(v);$("checks").appendChild(row)});
-var fw=$("firmware").value.trim(),valid=/^14\.02$/.test(fw);$("result").textContent=valid?"14.02 введена — совпадает с целью":"Версия не подтверждена";$("result").className="value "+(valid?"state":"warn");
-$("report").textContent=["VH HEN DIAGNOSTICS","Build: research / read-only","Firmware from UA: "+(auto||"unknown"),"Firmware entered: "+(fw||"not provided"),"Exact target match: "+(valid?"yes":"no"),"User-Agent: "+ua,"Online: "+navigator.onLine,"","Browser checks:"].concat(tests.map(function(t){return(t.ok?"[OK] ":"[CHECK] ")+t.label+": "+t.detail}),["","No exploit executed. No package installed. No kernel or persistent system changes made."]).join("\n")}
-$("check").addEventListener("click",run);$("reset").addEventListener("click",function(){$("firmware").value="";$("result").textContent="Не проверено";$("result").className="value warn";$("report").textContent="Нажми «ПРОВЕРИТЬ», чтобы сформировать отчёт."});
-$("copy").addEventListener("click",function(){var s=$("report").textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){$("copy").textContent="СКОПИРОВАНО"}).catch(function(){$("copy").textContent="НЕ УДАЛОСЬ СКОПИРОВАТЬ"})}else{$("copy").textContent="КОПИРОВАНИЕ НЕ ПОДДЕРЖИВАЕТСЯ"}});run()})();
-</script></body></html>
+var $=function(id){return document.getElementById(id)},ua=navigator.userAgent||"",checks=[],device=[];
+var match=ua.match(/PlayStation\s*4[^0-9]*([0-9]+\.[0-9]+)/i)||ua.match(/PS4[^0-9]*([0-9]+\.[0-9]+)/i);
+$("detected").textContent=match?match[1]+" · ненадёжный признак":"Не определена";
+function add(label,ok,detail){checks.push({label:label,ok:!!ok,detail:detail||(ok?"Доступно":"Недоступно")})}
+function row(parent,label,value,cls){var el=document.createElement("div");el.className="row";var a=document.createElement("span"),b=document.createElement("span");a.className="name";a.textContent=label;b.className="value "+(cls||"");b.textContent=value;el.appendChild(a);el.appendChild(b);parent.appendChild(el)}
+function run(){
+checks=[];device=[];
+add("JavaScript",true,"Выполняется");
+add("Fetch API",typeof window.fetch==="function");
+add("Promises",typeof window.Promise==="function");
+add("TextEncoder",typeof window.TextEncoder==="function");
+add("WebAssembly API",typeof window.WebAssembly==="object");
+var wasm=false;try{wasm=!!(window.WebAssembly&&WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0])))}catch(e){}
+add("WebAssembly validation",wasm);
+add("IndexedDB",!!window.indexedDB);
+add("Cache API",!!(window.caches&&typeof window.caches.open==="function"));
+add("Service Worker API",!!(navigator.serviceWorker));
+var webgl=false;try{var c=document.createElement("canvas");webgl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){}
+add("WebGL / WebGL2",webgl);
+add("Clipboard API",!!(navigator.clipboard&&navigator.clipboard.writeText));
+add("Secure context",window.isSecureContext===true,window.isSecureContext?"HTTPS / secure context":"Не защищённый контекст");
+var storage=false;try{var k="vh_diag_probe";localStorage.setItem(k,"ok");storage=localStorage.getItem(k)==="ok";localStorage.removeItem(k)}catch(e){}
+add("Local Storage",storage,storage?"Тестовая запись удалена":"Недоступно или запрещено");
+add("Online status",navigator.onLine===true,navigator.onLine?"Браузер сообщает о сети":"Сеть не подтверждена");
+var box=$("checks");box.textContent="";checks.forEach(function(t){row(box,t.label,(t.ok?"AVAILABLE · ":"UNAVAILABLE · ")+t.detail,t.ok?"state":"warn")});
+var dev=$("device");dev.textContent="";
+row(dev,"Платформа",navigator.platform||"Не сообщается");
+row(dev,"Языки",navigator.languages?navigator.languages.join(", "):(navigator.language||"Не сообщается"));
+row(dev,"Экран",screen.width+" × "+screen.height+" · "+(window.devicePixelRatio||1)+" DPR");
+row(dev,"Ядра CPU (если доступно)",navigator.hardwareConcurrency||"Не сообщается");
+row(dev,"Память (если доступно)",navigator.deviceMemory?navigator.deviceMemory+" GB":"Не сообщается");
+row(dev,"Состояние сети",navigator.onLine?"Online":"Offline",navigator.onLine?"state":"warn");
+var fw=$("firmware").value.trim(),valid=/^14\.02$/.test(fw);
+$("result").textContent=valid?"Номер совпадает с целью 14.02":"Версия не подтверждена";
+$("result").className="value "+(valid?"state":"warn");
+$("report").textContent=["VH HEN — SAFE DIAGNOSTICS","Build: read-only research","Firmware UA hint: "+(match?match[1]+" (untrusted)":"unknown"),"Firmware entered: "+(fw||"not provided"),"Research target string match: "+(valid?"yes":"no; no compatibility claim"),"User-Agent: "+ua,"Platform: "+(navigator.platform||"unknown"),"Language: "+(navigator.language||"unknown"),"Screen: "+screen.width+"x"+screen.height,"Online: "+navigator.onLine,"Secure context: "+window.isSecureContext,"","Browser capabilities:"].concat(checks.map(function(t){return(t.ok?"[AVAILABLE] ":"[UNAVAILABLE] ")+t.label+": "+t.detail}),["","This report does not verify jailbreak compatibility or vulnerabilities.","No exploit executed. No payload downloaded or run.","No package installed. No kernel or persistent system changes made."]).join("\n");
+}
+$("check").addEventListener("click",run);
+$("reset").addEventListener("click",function(){$("firmware").value="";$("result").textContent="Ожидает проверки";$("result").className="value warn";run()});
+$("copy").addEventListener("click",function(){var s=$("report").textContent,b=$("copy");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){b.textContent="СКОПИРОВАНО"}).catch(function(){b.textContent="КОПИРОВАНИЕ НЕДОСТУПНО"})}else{b.textContent="CLIPBOARD API НЕДОСТУПЕН"}});
+run();
+})();
+</script>
+</body></html>
