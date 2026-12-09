@@ -29,10 +29,6 @@ SignatureDecision verify_detached_manifest_signature(
         trusted_keys == nullptr || trusted_key_count == 0u) {
         return {SignatureStatus::InvalidInput, "invalid signature-verification input", false};
     }
-    if (verifier == nullptr) {
-        return {SignatureStatus::MissingVerifier, "no cryptographic verifier is configured", false};
-    }
-
     const TrustedSigningKey* selected = nullptr;
     for (std::size_t i = 0u; i < trusted_key_count; ++i) {
         if (trusted_keys[i].key_id == key_id) {
@@ -44,6 +40,15 @@ SignatureDecision verify_detached_manifest_signature(
     }
     if (selected == nullptr) {
         return {SignatureStatus::UnknownKey, "signing key is not in the trusted allowlist", false};
+    }
+    if (selected->revoked) {
+        return {SignatureStatus::KeyRevoked, "signing key has been revoked", false};
+    }
+    if (!selected->enabled) {
+        return {SignatureStatus::KeyDisabled, "signing key is disabled", false};
+    }
+    if (verifier == nullptr) {
+        return {SignatureStatus::MissingVerifier, "no cryptographic verifier is configured", false};
     }
 
     if (!verifier(manifest_bytes, manifest_size, signature.data(),
