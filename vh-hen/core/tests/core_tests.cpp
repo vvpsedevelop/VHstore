@@ -2,6 +2,7 @@
 #include "vh/firmware.hpp"
 #include "vh/module_manifest.hpp"
 #include "vh/runtime.hpp"
+#include "vh/sha256.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -190,6 +191,16 @@ int main() {
         expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
                "reject inverted firmware range");
     }
+
+    expect(vh::sha256_hex("") ==
+           "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+           "SHA-256 empty input known vector");
+    expect(vh::sha256_hex("abc") ==
+           "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+           "SHA-256 abc known vector");
+    expect(vh::sha256_hex("The quick brown fox jumps over the lazy dog") ==
+           "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+           "SHA-256 multi-block known vector");
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";
