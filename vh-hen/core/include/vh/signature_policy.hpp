@@ -15,8 +15,6 @@ struct TrustedSigningKey {
     std::array<std::uint8_t, kEd25519PublicKeyBytes> public_key;
 };
 
-// The callback must perform real Ed25519 verification over the exact message
-// bytes supplied. This project intentionally ships no cryptographic backend.
 using Ed25519VerifyCallback = bool (*)(
     const std::uint8_t* message, std::size_t message_size,
     const std::uint8_t* signature, const std::uint8_t* public_key) noexcept;
@@ -35,10 +33,6 @@ struct SignatureDecision {
     bool accepted;
 };
 
-// Verifies the exact manifest byte sequence; no parsing, normalization,
-// canonicalization, file access, or module execution is performed here.
-// Trust is established only by a key present in the caller-supplied allowlist.
-// A null callback or any failed check is rejected.
 SignatureDecision verify_detached_manifest_signature(
     std::string_view key_id,
     const std::uint8_t* manifest_bytes,
@@ -47,5 +41,11 @@ SignatureDecision verify_detached_manifest_signature(
     const TrustedSigningKey* trusted_keys,
     std::size_t trusted_key_count,
     Ed25519VerifyCallback verifier) noexcept;
+
+#if defined(VH_HAS_OPENSSL_ED25519)
+bool ed25519_verify_openssl(
+    const std::uint8_t* message, std::size_t message_size,
+    const std::uint8_t* signature, const std::uint8_t* public_key) noexcept;
+#endif
 
 } // namespace vh
