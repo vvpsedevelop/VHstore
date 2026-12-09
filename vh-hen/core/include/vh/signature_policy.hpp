@@ -13,6 +13,8 @@ inline constexpr std::size_t kEd25519SignatureBytes = 64u;
 struct TrustedSigningKey {
     std::string_view key_id;
     std::array<std::uint8_t, kEd25519PublicKeyBytes> public_key;
+    bool revoked{false};
+    bool enabled{true};
 };
 
 using Ed25519VerifyCallback = bool (*)(
@@ -22,6 +24,8 @@ using Ed25519VerifyCallback = bool (*)(
 enum class SignatureStatus {
     Verified,
     UnknownKey,
+    KeyRevoked,
+    KeyDisabled,
     InvalidInput,
     MissingVerifier,
     InvalidSignature
