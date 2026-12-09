@@ -37,3 +37,7 @@ jobs:
         run: |
           bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload"
           python3 vh-hen/runtime/v0.1/test_payload.py "$RUNNER_TEMP/vh-hen-payload/vh_payload.bin"
+      - name: Test runtime HTTP request routing
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -I vh-hen/runtime/v0.1 vh-hen/runtime/v0.1/vh_http_tests.c -o "$RUNNER_TEMP/vh-http-tests"
+          "$RUNNER_TEMP/vh-http-tests"
