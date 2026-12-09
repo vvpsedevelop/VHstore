@@ -1,4 +1,5 @@
 #include "vh/signature_policy.hpp"
+#include "vh/signed_manifest.hpp"
 
 #include <openssl/evp.h>
 
@@ -6,6 +7,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <string_view>
 
 namespace {
@@ -83,6 +85,48 @@ int main() {
         expect(!bad_signature.accepted &&
                bad_signature.status == SignatureStatus::InvalidSignature,
                "modified signature is rejected");
+
+        const std::string manifest =
+            "VH-MANIFEST/1\\n"
+            "id=sample_diag\\n"
+            "version=1.2.0\\n"
+            "firmware_min=14.00\\n"
+            "firmware_max=14.02\\n"
+            "sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\\n"
+            "abi_major=1\\n"
+            "abi_minor=0\\n"
+            "capabilities=1\\n"
+            "auto_start=0\\n";
+        std::array<std::uint8_t, kEd25519SignatureBytes> manifest_signature{};
+        std::size_t manifest_signature_size = manifest_signature.size();
+        EVP_MD_CTX* manifest_sign_context = EVP_MD_CTX_new();
+        const bool manifest_sign_initialized = manifest_sign_context != nullptr &&
+            EVP_DigestSignInit(manifest_sign_context, nullptr, nullptr, nullptr,
+                               private_key) == 1;
+        const bool manifest_signed = manifest_sign_initialized &&
+            EVP_DigestSign(manifest_sign_context, manifest_signature.data(),
+                           &manifest_signature_size,
+                           reinterpret_cast<const std::uint8_t*>(manifest.data()),
+                           manifest.size()) == 1 &&
+            manifest_signature_size == manifest_signature.size();
+        expect(manifest_signed, "sign exact VH-MANIFEST/1 bytes");
+        if (manifest_signed) {
+            const auto parsed = verify_and_parse_signed_manifest(
+                manifest, "vh-ci-test", manifest_signature, trusted, 1u,
+                ed25519_verify_openssl);
+            expect(parsed.accepted && parsed.manifest.id == "sample_diag",
+                   "real Ed25519 verifies and parses signed manifest");
+
+            auto modified = manifest;
+            modified[modified.find("version=1.2.0") + 8u] = '9';
+            const auto rejected = verify_and_parse_signed_manifest(
+                modified, "vh-ci-test", manifest_signature, trusted, 1u,
+                ed25519_verify_openssl);
+            expect(!rejected.accepted &&
+                   rejected.status == SignedManifestStatus::SignatureRejected,
+                   "real Ed25519 rejects modified signed manifest bytes");
+        }
+        EVP_MD_CTX_free(manifest_sign_context);
     }
 
     EVP_MD_CTX_free(signing_context);
