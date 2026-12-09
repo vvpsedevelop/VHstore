@@ -14,6 +14,7 @@ add_library(vh_safety_core
     src/feature_gate.cpp
     src/runtime.cpp
     src/module_manifest.cpp
+    src/sha256.cpp
 )
 target_include_directories(vh_safety_core PUBLIC include)
 target_compile_options(vh_safety_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
