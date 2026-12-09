@@ -4,10 +4,12 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 
 | Area | Feature | Status |
 |---|---|---|
-| Foundation | Project structure and safety policy | Documented |
-| Foundation | Firmware identification and exact version gate | Planned |
-| Foundation | Reproducible payload build pipeline | Planned |
-| Core | 14.02 userland/kernel chain integration | Blocked: requires independent validation |
+| Foundation | Safety policy and project structure | Documented |
+| Foundation | Browser diagnostics page | Implemented; host tests pass |
+| Foundation | C++ firmware parser and exact target gate | Implemented; desktop tests pending CI |
+| Foundation | Fail-closed feature policy | Implemented; desktop tests pending CI |
+| Foundation | Reproducible native build pipeline | In progress |
+| Core | 14.02 userland/kernel chain integration | Not integrated; research required |
 | Core | Homebrew Enabler runtime | Not implemented |
 | System | Debug Settings | Not implemented |
 | Storage | External HDD support | Not implemented |
@@ -24,8 +26,8 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 
 ## Development order
 
-1. Establish a reproducible toolchain and firmware-identification tests.
-2. Review the 14.02 exploit chain and validate prerequisites without writing to persistent system storage.
+1. Maintain reproducible host-side builds and automated tests.
+2. Establish a reviewed 14.02 exploit-chain research record and validate prerequisites without writing to persistent system storage.
 3. Implement a minimal, reversible proof-of-concept only after the chain is independently validated.
 4. Add core HEN behavior and test stability.
 5. Add optional services individually, disabled by default.
