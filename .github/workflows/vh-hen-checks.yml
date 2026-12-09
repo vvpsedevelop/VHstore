@@ -21,5 +21,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate VH HEN diagnostics
-        run: python -m unittest discover -s vh-hen/tests -v
+      - name: Validate diagnostics markup and policy
+        run: python -m unittest discover -s vh-hen/tests -p 'test_*.py' -v
+      - name: Run diagnostics behavior tests
+        run: node --test vh-hen/tests/diagnostics.test.js
