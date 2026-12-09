@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+#define VH_HTTP_MAX_REQUEST_LINE 256U
+
 typedef enum vh_http_route {
     VH_HTTP_BAD_REQUEST = 0,
     VH_HTTP_STATUS = 1,
@@ -19,16 +21,25 @@ static int vh_http_equal(const char *left, size_t left_length,
     return 1;
 }
 
-/* Parse only the bounded HTTP request line. No dynamic allocation. */
+/*
+ * Parse one bounded HTTP/1.x request line.
+ * Reject controls, tabs, repeated separators, and overlong lines.
+ * Headers and request bodies are intentionally not interpreted.
+ */
 static vh_http_route vh_http_route_request(const char *request, size_t length) {
     if (request == NULL || length < 4U) return VH_HTTP_BAD_REQUEST;
 
     size_t line_end = 0;
     while (line_end + 1U < length &&
            !(request[line_end] == '\r' && request[line_end + 1U] == '\n')) {
+        const unsigned char ch = (unsigned char)request[line_end];
+        if (ch < 0x20U || ch == 0x7fU) return VH_HTTP_BAD_REQUEST;
         ++line_end;
     }
-    if (line_end + 1U >= length) return VH_HTTP_BAD_REQUEST;
+    if (line_end + 1U >= length || line_end == 0U ||
+        line_end > VH_HTTP_MAX_REQUEST_LINE) {
+        return VH_HTTP_BAD_REQUEST;
+    }
 
     size_t first_space = 0;
     while (first_space < line_end && request[first_space] != ' ') ++first_space;
@@ -36,8 +47,14 @@ static vh_http_route vh_http_route_request(const char *request, size_t length) {
 
     size_t second_space = first_space + 1U;
     while (second_space < line_end && request[second_space] != ' ') ++second_space;
-    if (second_space == first_space + 1U || second_space >= line_end) {
+    if (second_space == first_space + 1U || second_space >= line_end ||
+        second_space + 1U >= line_end) {
         return VH_HTTP_BAD_REQUEST;
+    }
+
+    /* The request line must contain exactly two single-space separators. */
+    for (size_t i = second_space + 1U; i < line_end; ++i) {
+        if (request[i] == ' ') return VH_HTTP_BAD_REQUEST;
     }
 
     const size_t version_start = second_space + 1U;
