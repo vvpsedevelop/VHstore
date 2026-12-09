@@ -14,6 +14,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | C-compatible payload ABI v1 draft | Drafted; C11 header test |
 | Foundation | SHA-256 digest and bounded stream hashing | Implemented; desktop CI |
 | Foundation | Detached-signature policy interface | Implemented; fail-closed tests |
+| Foundation | In-memory signing-key disable/revocation gates | Implemented; policy tests in CI |
 | Foundation | OpenSSL EVP Ed25519 host verifier | Implemented; real sign/verify/tamper tests in CI |
 | Foundation | Verify exact signed bytes before parsing manifest | Implemented; integration tests in CI |
 | Foundation | Verify module digest, firmware, ABI and local review policy | Implemented; host integration tests in CI |
