@@ -61,4 +61,4 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 9. Add optional services individually, disabled by default.
 10. Publish a release only after physical-console validation.
 
-GoldHEN feature names are a target reference, not a promise of compatibility or feature parity.
+The project uses its own VH HEN naming and feature definitions. Compatibility and feature parity are not implied by planned items.
