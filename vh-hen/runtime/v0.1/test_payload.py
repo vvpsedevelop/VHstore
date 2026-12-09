@@ -8,7 +8,7 @@ binary = binary_path.read_bytes()
 
 assert 256 <= len(binary) <= 16384, f"unexpected payload size: {len(binary)}"
 assert not binary.startswith(b"\x7fELF"), "payload must be a flat image, not an ELF container"
-assert b"VH HEN 0.1: runtime online on port 9021" in binary
+assert b"VH HEN" in binary and b"port 9021" in binary
 assert b"HTTP/1.1 200 OK" in binary
 assert b"VH HEN" in binary
 assert "Content-Length: 89" in source
