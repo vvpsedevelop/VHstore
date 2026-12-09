@@ -5,25 +5,31 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 ## Implemented policy layer
 
 - strict firmware version parsing and exact initial-target matching for firmware 14.02;
-- a central feature catalog for diagnostics, FTP, remote package install, BinLoader, Klog, plugin loading, and kernel patches;
-- fail-closed handling for unknown feature identifiers;
-- runtime features disabled by default;
-- persistent-storage writes blocked without a separate consent flag;
-- unreviewed runtime implementations remain blocked even after opt-in;
-- a pure runtime lifecycle state machine with explicit stop and cleanup-confirmed reset paths;
-- module metadata validation for identifiers, version strings, SHA-256 digest *format*, firmware range, ABI compatibility, known capability bits, review flag, trusted-signer flag, and prohibition of auto-start;
-- a draft C-compatible payload ABI with a narrow host callback table, explicit status codes, and a C11 header smoke test;
-- an incremental, fixed-buffer SHA-256 context with bounded memory, idempotent finalization, post-finalize update rejection, constant-time digest comparison, and standard known-answer tests across arbitrary chunk boundaries;
-- a caller-supplied stream hashing adapter with a fixed 4 KiB maximum buffer, configurable smaller chunks, hard byte limit, explicit read-error handling, and no filesystem/path access;
-- a fail-closed detached-signature policy interface that resolves signer IDs only against a caller-supplied trusted-key allowlist and rejects missing verifier backends, unknown keys, duplicate key IDs, malformed input, and failed verification.
+- a central feature catalog with fail-closed handling for unknown feature identifiers;
+- runtime features disabled by default and persistent writes blocked without separate consent;
+- a pure runtime lifecycle state machine;
+- module metadata validation for identifiers, versions, digest format, firmware range, ABI, capabilities, review state, and auto-start prohibition;
+- a draft C-compatible payload ABI and C11 header smoke test;
+- incremental SHA-256 with bounded memory and standard known-answer tests;
+- bounded callback stream hashing with a fixed 4 KiB maximum buffer and byte limit;
+- detached-signature policy with a trusted-key allowlist and fail-closed rejection;
+- optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found.
+
+## Ed25519 backend
+
+The optional `ed25519_verify_openssl` adapter uses OpenSSL's EVP Ed25519 verification API. It accepts a 32-byte raw public key, a 64-byte detached signature, and the exact message bytes. It does not parse manifests, read files, provision keys, or execute modules.
+
+The CI workflow installs OpenSSL development headers and runs an actual Ed25519 test using a deterministic, ephemeral test-only private seed. Tests verify a valid signature and reject a one-byte message change and a modified signature. The test seed is not a release key and must never be reused for signing releases.
+
+OpenSSL is optional for generic host builds. If it is absent, the backend is not compiled and the signature policy rejects calls with a missing verifier. No OpenSSL library is currently integrated into a PS4 build; availability on a desktop does not establish PS4 ABI compatibility.
 
 ## Important validation boundaries
 
-The manifest validator checks metadata only. Its signer/review booleans are policy inputs, not cryptographic proof. The SHA-256 context and stream adapter hash caller-supplied chunks without buffering the complete input. The adapter accepts only a callback; it does not open files, resolve paths, or access PS4 storage. No platform filesystem reader is connected.
+The manifest validator checks metadata only. Its signer/review booleans are policy inputs, not cryptographic proof. The SHA-256 and stream adapters process caller-supplied bytes; no filesystem reader or PS4 storage access is connected.
 
-The detached-signature policy layer is only an integration boundary. It accepts a verifier callback and exact manifest bytes; it does not implement Ed25519, parse manifests, provision production keys, or load modules. Its unit tests use a deliberately fake callback to test control flow only. They are **not** cryptographic tests. No production verifier backend or trusted-key allowlist is shipped. See [the signed-manifest contract](../SIGNED-MANIFEST.md).
+A valid Ed25519 signature proves that the corresponding private key signed the exact bytes. It does not prove that code is safe, reviewed, compatible, or authorized to execute. No production trusted-key allowlist, release-signing process, strict manifest parser, package format, or dynamic module loader exists.
 
-No dynamic module loader exists. The catalog and lifecycle state machine describe policy only. They do not implement any listed service, execute a payload, or communicate with a PS4.
+The feature catalog and lifecycle state machine are policy only. They do not implement services, execute a payload, or communicate with a PS4.
 
 ## Build and test (desktop)
 
@@ -33,6 +39,12 @@ cmake --build build --config Release
 ctest --test-dir build --output-on-failure
 ```
 
-A passing desktop test validates only this policy library. It does not demonstrate PS4 compatibility, validate an exploit chain, or make any feature safe to run on a console.
+To require the OpenSSL backend:
+
+```sh
+cmake -S . -B build -DVH_ENABLE_OPENSSL_ED25519=ON
+```
+
+A passing desktop test validates only the host library. It does not demonstrate PS4 compatibility, validate an exploit chain, or make any feature safe to run on a console.
 
 See [VH Payload ABI v1 draft](../ABI-V1.md). The ABI is a contract only; no loader or module entrypoint invocation exists.
