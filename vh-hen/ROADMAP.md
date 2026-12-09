@@ -31,7 +31,8 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Research | 14.02 exploit-chain provenance and prerequisite record | Documented; no code integrated |
 | Core | VH payload ABI specification | Drafted; review pending |
 | Core | 14.02 userland/kernel chain integration | Not integrated; review and independent validation required |
-| Core | Homebrew Enabler runtime | Not implemented |
+| Core | VH-authored userland bootstrap and status service | v0.1.0-alpha source/build; hardware validation pending |
+| Core | Complete Homebrew Enabler runtime | Not implemented |
 | System | Debug Settings | Not implemented |
 | Storage | External HDD support | Not implemented |
 | Storage | Remote Package Install | Not implemented |
