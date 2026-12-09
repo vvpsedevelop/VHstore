@@ -63,6 +63,14 @@ int main() {
     changed.replace(changed.find("version=1.2.0"), 12, "version=1.2.0\r");
     expect(vh::parse_module_manifest(changed).error ==
            vh::ManifestParseError::InvalidLineEnding, "reject CRLF and embedded CR");
+    changed = valid;
+    changed.insert(changed.find("version=") + 8u, 1u, static_cast<char>(0x7f));
+    expect(vh::parse_module_manifest(changed).error ==
+           vh::ManifestParseError::InvalidLineEnding, "reject non-ASCII bytes");
+    changed = valid;
+    changed.insert(changed.find("version=") + 8u, 1u, static_cast<char>(0x01));
+    expect(vh::parse_module_manifest(changed).error ==
+           vh::ManifestParseError::InvalidLineEnding, "reject control bytes");
     const std::string too_large(vh::kMaxManifestBytes + 1u, 'x');
     expect(vh::parse_module_manifest(too_large).error == vh::ManifestParseError::TooLarge,
            "enforce manifest byte limit");
