@@ -15,10 +15,12 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | SHA-256 digest and bounded stream hashing | Implemented; desktop CI |
 | Foundation | Detached-signature policy interface | Implemented; fail-closed tests |
 | Foundation | OpenSSL EVP Ed25519 host verifier | Implemented; real sign/verify/tamper tests in CI |
+| Foundation | Verify exact signed bytes before parsing manifest | Implemented; integration tests in CI |
 | Foundation | Signed-manifest byte/trust contract | Drafted; review pending |
 | Foundation | Production trusted-key provisioning, rotation, revocation | Not implemented |
 | Foundation | Signed package envelope and key/signature transport | Not implemented |
-| Foundation | Strict manifest parser and package format | Not implemented |
+| Foundation | Strict fixed-order manifest parser | Implemented; CI |
+| Foundation | Signed package envelope and package reader | Not implemented |
 | Foundation | PS4 Ed25519 backend | Not implemented |
 | Foundation | Platform filesystem reader | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
@@ -47,7 +49,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 3. Review and freeze the C-compatible VH payload ABI v1 draft.
 4. Define production key provisioning, rotation, revocation, and recovery before
    any release verification is enabled.
-5. Define a signed package envelope and explicit key-ID/signature transport.
+5. Specify and review a signed package envelope and key-ID/signature transport.
 6. Add a narrowly scoped, reviewed platform byte-stream source.
 7. Validate any platform cryptographic backend and ABI independently; desktop
    OpenSSL tests do not establish PS4 compatibility.
