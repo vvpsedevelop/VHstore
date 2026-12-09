@@ -11,7 +11,9 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | Runtime lifecycle state machine | Implemented; desktop CI |
 | Foundation | Module manifest metadata validator | Implemented; desktop CI |
 | Foundation | C-compatible payload ABI v1 draft | Drafted; C11 header test pending |
-| Foundation | Cryptographic file/signature verifier | Not implemented |
+| Foundation | SHA-256 digest primitive | Implemented; known-answer tests in desktop CI |
+| Foundation | Streaming file hash integration | Not implemented |
+| Foundation | Cryptographic signature verifier | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
 | Foundation | Reproducible native build pipeline | In progress |
 | Research | 14.02 exploit-chain provenance and prerequisite record | Documented; no code integrated |
@@ -36,7 +38,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 1. Maintain reproducible host-side builds and automated tests.
 2. Complete source and license review for the 14.02 exploit-chain research record.
 3. Review and freeze the C-compatible VH payload ABI v1 draft.
-4. Implement a cryptographic verifier and signed-manifest format before any module-loading work.
+4. Integrate streaming file hashing, then add a vetted signature-verification backend and signed-manifest format before any module-loading work.
 5. Implement VH-authored runtime components only after prerequisites and recovery behavior are independently validated.
 6. Add optional services individually, disabled by default.
 7. Add plugin support only after integrity verification and crash isolation are designed.
