@@ -1,5 +1,6 @@
 #include "vh/feature_gate.hpp"
 #include "vh/firmware.hpp"
+#include "vh/runtime.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -19,6 +20,7 @@ void expect(bool condition, std::string_view name) {
 int main() {
     using vh::Feature;
     using vh::FirmwareVersion;
+    using vh::RuntimeState;
 
     const auto target = FirmwareVersion::parse("14.2");
     expect(target.has_value(), "parse target version");
@@ -74,6 +76,54 @@ int main() {
 
     expect(vh::feature_descriptor(Feature::Count) == nullptr,
            "count sentinel is not a valid feature");
+
+    const auto denied_prepare =
+        vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Prepared, false, false);
+    expect(!denied_prepare.allowed && denied_prepare.next == RuntimeState::Dormant,
+           "denied feature cannot enter prepared state");
+
+    const auto prepare =
+        vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Prepared, true, false);
+    expect(prepare.allowed && prepare.next == RuntimeState::Prepared,
+           "allowed feature can prepare");
+
+    const auto activate =
+        vh::transition_runtime(RuntimeState::Prepared, RuntimeState::Active, true, false);
+    expect(activate.allowed && activate.next == RuntimeState::Active,
+           "prepared feature can activate only with gate");
+
+    const auto stop =
+        vh::transition_runtime(RuntimeState::Active, RuntimeState::Stopping, false, false);
+    expect(stop.allowed && stop.next == RuntimeState::Stopping,
+           "stop remains available when feature gate is closed");
+
+    const auto stopped =
+        vh::transition_runtime(RuntimeState::Stopping, RuntimeState::Stopped, false, false);
+    expect(stopped.allowed && stopped.next == RuntimeState::Stopped,
+           "stopping can complete");
+
+    const auto no_cleanup =
+        vh::transition_runtime(RuntimeState::Stopped, RuntimeState::Dormant, false, false);
+    expect(!no_cleanup.allowed && no_cleanup.next == RuntimeState::Stopped,
+           "restart denied until cleanup is confirmed");
+
+    const auto cleanup =
+        vh::transition_runtime(RuntimeState::Stopped, RuntimeState::Dormant, false, true);
+    expect(cleanup.allowed && cleanup.next == RuntimeState::Dormant,
+           "confirmed cleanup permits reset");
+
+    const auto duplicate =
+        vh::transition_runtime(RuntimeState::Active, RuntimeState::Active, true, false);
+    expect(!duplicate.allowed, "duplicate transition rejected");
+
+    const auto invalid =
+        vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Active, true, false);
+    expect(!invalid.allowed, "invalid state jump rejected");
+
+    const auto failure =
+        vh::transition_runtime(RuntimeState::Active, RuntimeState::Failed, false, false);
+    expect(failure.allowed && failure.next == RuntimeState::Failed,
+           "runtime failure can be recorded");
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";
