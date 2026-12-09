@@ -2,14 +2,15 @@
 
 VH HEN is an independent homebrew-enabler research project for PlayStation 4. The initial target is firmware **14.02**.
 
-> **Development status: safe browser diagnostics + host-buildable policy core. No installable VH HEN payload or PKG is published.**
+> **Development status: safe browser diagnostics + host-buildable C++ policy and lifecycle core. No installable VH HEN payload or PKG is published.**
 
 This repository does not currently contain a working VH HEN jailbreak payload, kernel exploit implementation, or firmware installer. Do not install files from this project on a console.
 
 ## Current deliverables
 
 - [VH HEN Diagnostics](diagnostics.html): read-only browser and firmware checks. No exploit execution, package installation, kernel patching, or persistent console writes.
-- [VH HEN safety core](core/README.md): desktop-buildable C++ policy library for strict firmware parsing and fail-closed feature gating. It is not a PS4 binary.
+- [VH HEN safety core](core/README.md): desktop-buildable C++ library with strict firmware parsing, a central feature catalog, fail-closed feature gating, and a pure runtime lifecycle state machine. It is not a PS4 binary.
+- [14.02 research record](RESEARCH-14.02.md): pinned public research references, provenance, license boundaries, and validation requirements.
 
 User-agent detection is best-effort; verify firmware in **Settings → System → System Information**.
 
@@ -25,9 +26,9 @@ User-agent detection is best-effort; verify firmware in **Settings → System �
 
 ## Firmware 14.02 research
 
-Public references list Slopkit as a WebKit userland entry point and Afterglow as a kernel stage for 14.02. These are research references, not code integrated into VH. An exploit chain and a HEN payload are separate components.
+Public research documents Wobkot as a PS4 WebKit userland project and Afterglow as a kernel-stage project supporting 14.02. They are not integrated into VH. Their source, license, firmware-specific behavior, and failure modes require review before any future use. An exploit chain and a HEN payload are separate components.
 
-See [COMPATIBILITY.md](COMPATIBILITY.md) before making any compatibility claim.
+See [COMPATIBILITY.md](COMPATIBILITY.md) and [RESEARCH-14.02.md](RESEARCH-14.02.md) before making any compatibility claim.
 
 ## Planned architecture
 
