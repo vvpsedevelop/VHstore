@@ -11,14 +11,13 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | Runtime lifecycle state machine | Implemented; desktop CI |
 | Foundation | Module manifest metadata validator | Implemented; desktop CI |
 | Foundation | C-compatible payload ABI v1 draft | Drafted; C11 header test |
-| Foundation | SHA-256 digest primitive | Implemented; known-answer tests in desktop CI |
-| Foundation | Incremental SHA-256 chunk API | Implemented; host tests pass |
-| Foundation | Bounded callback stream hashing adapter | Implemented; host tests pass |
-| Foundation | Detached-signature policy interface | Implemented; fake-callback control-flow tests only |
+| Foundation | SHA-256 digest and bounded stream hashing | Implemented; desktop CI |
+| Foundation | Detached-signature policy interface | Implemented; fail-closed tests |
+| Foundation | OpenSSL EVP Ed25519 host verifier | Implemented; real sign/verify/tamper tests in CI |
 | Foundation | Signed-manifest byte/trust contract | Drafted; review pending |
-| Foundation | Production Ed25519 verification backend | Not implemented |
-| Foundation | Production trusted-key provisioning and rotation | Not implemented |
+| Foundation | Production trusted-key provisioning, rotation, revocation | Not implemented |
 | Foundation | Strict manifest parser and package format | Not implemented |
+| Foundation | PS4 Ed25519 backend | Not implemented |
 | Foundation | Platform filesystem reader | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
 | Foundation | Reproducible native build pipeline | In progress |
@@ -44,12 +43,16 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 1. Maintain reproducible host-side builds and automated tests.
 2. Complete source and license review for the 14.02 exploit-chain research record.
 3. Review and freeze the C-compatible VH payload ABI v1 draft.
-4. Review the signed-manifest contract and select a maintained, audited Ed25519 backend with a compatible license; do not write custom signature cryptography.
-5. Define production key provisioning, rotation, revocation, and recovery before enabling verification in any release.
-6. Add a narrowly scoped, reviewed platform byte-stream source; keep parsing, signature verification, digest validation, and policy checks bound to the same exact bytes.
-7. Implement VH-authored runtime components only after prerequisites and recovery behavior are independently validated.
-8. Add optional services individually, disabled by default.
-9. Add plugin support only after integrity verification and crash isolation are designed.
+4. Define production key provisioning, rotation, revocation, and recovery before
+   any release verification is enabled.
+5. Specify and implement a strict manifest parser that consumes the exact bytes
+   covered by the detached signature.
+6. Add a narrowly scoped, reviewed platform byte-stream source.
+7. Validate any platform cryptographic backend and ABI independently; desktop
+   OpenSSL tests do not establish PS4 compatibility.
+8. Implement VH-authored runtime components only after prerequisites and
+   recovery behavior are independently validated.
+9. Add optional services individually, disabled by default.
 10. Publish a release only after physical-console validation.
 
 GoldHEN feature names are a target reference, not a promise of compatibility or feature parity.
