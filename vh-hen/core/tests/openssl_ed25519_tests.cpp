@@ -1,10 +1,12 @@
 #include "vh/signature_policy.hpp"
 #include "vh/signed_manifest.hpp"
 #include "vh/signed_module.hpp"
+#include "vh/signed_module_stream.hpp"
 #include "vh/sha256.hpp"
 
 #include <openssl/evp.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -20,6 +22,26 @@ void expect(bool condition, std::string_view name) {
         ++failures;
     }
 }
+
+struct MemoryReader {
+    std::string_view bytes;
+    std::size_t offset{0u};
+};
+
+vh::StreamReadResult read_memory(void* opaque, std::uint8_t* buffer,
+                                 std::size_t capacity, std::size_t* bytes_read) {
+    auto& reader = *static_cast<MemoryReader*>(opaque);
+    *bytes_read = 0u;
+    if (reader.offset == reader.bytes.size()) return vh::StreamReadResult::EndOfStream;
+    const auto count = std::min(capacity, reader.bytes.size() - reader.offset);
+    for (std::size_t i = 0; i < count; ++i)
+        buffer[i] = static_cast<std::uint8_t>(static_cast<unsigned char>(
+            reader.bytes[reader.offset + i]));
+    reader.offset += count;
+    *bytes_read = count;
+    return vh::StreamReadResult::Data;
+}
+
 }
 
 int main() {
@@ -163,6 +185,15 @@ int main() {
             expect(verified_module.accepted &&
                    verified_module.status == SignedModuleStatus::Verified,
                    "real Ed25519, module SHA-256, firmware and ABI validation pass");
+
+            MemoryReader module_reader{module_bytes};
+            const auto streamed_module = verify_signed_module_stream(
+                module_manifest, "vh-ci-test", module_signature, trusted, 1u,
+                ed25519_verify_openssl, FirmwareVersion{14, 2}, 1u, 0u, true,
+                read_memory, &module_reader, 1024u, 7u);
+            expect(streamed_module.accepted &&
+                   streamed_module.status == SignedModuleStreamStatus::Verified,
+                   "real Ed25519 plus bounded stream digest verification passes");
 
             const auto substituted_module = verify_signed_module_bytes(
                 module_manifest, module_bytes + " changed", "vh-ci-test",
