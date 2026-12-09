@@ -14,11 +14,16 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - incremental SHA-256 with bounded memory and standard known-answer tests;
 - bounded callback stream hashing with a fixed 4 KiB maximum buffer and byte limit;
 - detached-signature policy with a trusted-key allowlist and fail-closed rejection;
-- optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found.
+- optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found;
+- a signed-manifest pipeline that verifies the exact raw bytes before parsing those same bytes, with size bounds and fail-closed outcomes.
 
 ## Manifest parser boundary
 
 `parse_module_manifest` accepts a caller-owned byte view and returns string-view fields into that same buffer. The buffer must remain alive while those views are used. It parses metadata only; it does not verify a signature, read files, establish signer/reviewer trust, validate module semantics, or execute code. Any future verifier and parser caller must use the same exact byte sequence. See [the signed-manifest contract](../SIGNED-MANIFEST.md).
+
+## Signed-manifest pipeline
+
+`verify_and_parse_signed_manifest` rejects input over 1024 bytes, verifies the detached signature against the exact caller-supplied byte sequence and trusted-key allowlist, and only then parses that same byte sequence. A failed signature never reaches the parser. The returned parsed fields borrow the original input buffer. This function does not load packages, hash module binaries, authorize execution, or establish a production key store. Its integration tests use a test verifier; the OpenSSL test also exercises a real Ed25519 signature over a valid manifest.
 
 ## Ed25519 backend
 
