@@ -34,7 +34,7 @@ ManifestParseResult parse_module_manifest(std::string_view bytes) noexcept {
     if (bytes.size() > kMaxManifestBytes) return failure(ManifestParseError::TooLarge);
     if (bytes.back() != '\n') return failure(ManifestParseError::InvalidLineEnding);
     for (const unsigned char ch : bytes) {
-        if (ch == '\r' || ch == '\0' || ch == '\t')
+        if (ch != '\n' && (ch < 0x20u || ch > 0x7eu))
             return failure(ManifestParseError::InvalidLineEnding);
     }
 
