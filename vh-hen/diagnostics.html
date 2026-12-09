@@ -89,13 +89,13 @@ var storage=false;try{var k="vh_diag_probe";localStorage.setItem(k,"ok");storage
 add("Local Storage",storage,storage?"Тестовая запись удалена":"Недоступно или запрещено");
 add("Online status",navigator.onLine===true,navigator.onLine?"Браузер сообщает о сети":"Сеть не подтверждена");
 var box=$("checks");box.textContent="";checks.forEach(function(t){row(box,t.label,(t.ok?"AVAILABLE · ":"UNAVAILABLE · ")+t.detail,t.ok?"state":"warn")});
-var dev=$("device");dev.textContent="";
+var dev=$("device");if(dev){dev.textContent="";
 row(dev,"Платформа",navigator.platform||"Не сообщается");
 row(dev,"Языки",navigator.languages?navigator.languages.join(", "):(navigator.language||"Не сообщается"));
 row(dev,"Экран",screen.width+" × "+screen.height+" · "+(window.devicePixelRatio||1)+" DPR");
 row(dev,"Ядра CPU (если доступно)",navigator.hardwareConcurrency||"Не сообщается");
 row(dev,"Память (если доступно)",navigator.deviceMemory?navigator.deviceMemory+" GB":"Не сообщается");
-row(dev,"Состояние сети",navigator.onLine?"Online":"Offline",navigator.onLine?"state":"warn");
+row(dev,"Состояние сети",navigator.onLine?"Online":"Offline",navigator.onLine?"state":"warn");}
 var fw=$("firmware").value.trim(),valid=/^14\.02$/.test(fw);
 $("result").textContent=valid?"Номер совпадает с целью 14.02":"Версия не подтверждена";
 $("result").className="value "+(valid?"state":"warn");
