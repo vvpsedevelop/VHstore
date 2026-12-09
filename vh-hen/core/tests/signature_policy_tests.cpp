@@ -10,7 +10,7 @@ namespace {
 int failures = 0;
 void expect(bool condition, std::string_view name) {
     if (!condition) {
-        std::cerr << "FAIL: " << name << '\\n';
+        std::cerr << "FAIL: " << name << '\n';
         ++failures;
     }
 }
@@ -92,9 +92,9 @@ int main() {
            "missing trusted allowlist rejected");
 
     if (failures != 0) {
-        std::cerr << failures << " signature policy test(s) failed\\n";
+        std::cerr << failures << " signature policy test(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "All signature policy tests passed (fake verifier; no crypto validation)\\n";
+    std::cout << "All signature policy tests passed (fake verifier; no crypto validation)\n";
     return EXIT_SUCCESS;
 }
