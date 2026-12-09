@@ -1,5 +1,6 @@
 #include "vh/feature_gate.hpp"
 #include "vh/firmware.hpp"
+#include "vh/module_manifest.hpp"
 #include "vh/runtime.hpp"
 
 #include <cstdlib>
@@ -124,6 +125,71 @@ int main() {
         vh::transition_runtime(RuntimeState::Active, RuntimeState::Failed, false, false);
     expect(failure.allowed && failure.next == RuntimeState::Failed,
            "runtime failure can be recorded");
+
+    if (target) {
+        constexpr std::string_view digest =
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        const vh::ModuleManifest good{
+            "sample_diag", "1.2.0", "14.00", "14.02", digest,
+            vh::kModuleAbiMajor, vh::kModuleAbiMinor,
+            static_cast<std::uint32_t>(vh::ModuleCapability::ReadOnlyDiagnostics),
+            true, true, false
+        };
+        expect(vh::validate_module_manifest(good, *target,
+               vh::kModuleAbiMajor, vh::kModuleAbiMinor).accepted,
+               "accept reviewed trusted metadata within firmware range");
+
+        auto bad = good;
+        bad.id = "../payload";
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject path-like module identifier");
+
+        bad = good;
+        bad.sha256 = "not-a-hash";
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject malformed digest");
+
+        bad = good;
+        bad.auto_start = true;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject automatic startup");
+
+        bad = good;
+        bad.signed_by_trusted_key = false;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject untrusted signer");
+
+        bad = good;
+        bad.reviewed = false;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject unreviewed module");
+
+        bad = good;
+        bad.abi_major = 2;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject incompatible ABI major");
+
+        bad = good;
+        bad.abi_minor = 1;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject newer ABI minor");
+
+        bad = good;
+        bad.capabilities = 1u << 31;
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject unknown capability bits");
+
+        bad = good;
+        bad.firmware_min = "14.03";
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject module outside firmware range");
+
+        bad = good;
+        bad.firmware_min = "14.02";
+        bad.firmware_max = "14.00";
+        expect(!vh::validate_module_manifest(bad, *target, 1, 0).accepted,
+               "reject inverted firmware range");
+    }
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";
