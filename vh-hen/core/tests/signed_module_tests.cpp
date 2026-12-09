@@ -1,4 +1,5 @@
 #include "vh/signed_module.hpp"
+#include "vh/sha256.hpp"
 
 #include <array>
 #include <cstdint>
