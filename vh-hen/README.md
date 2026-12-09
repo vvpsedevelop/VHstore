@@ -9,7 +9,8 @@ This repository does not currently contain a working VH HEN jailbreak payload, k
 ## Current deliverables
 
 - [VH HEN Diagnostics](diagnostics.html): read-only browser and firmware checks. No exploit execution, package installation, kernel patching, or persistent console writes.
-- [VH HEN safety core](core/README.md): desktop-buildable C++ library with strict firmware parsing, fail-closed feature gating, signed-manifest/module verification, and bounded stream hashing. It is not a PS4 binary.
+- [VH HEN Runtime 0.1.0-alpha](runtime/v0.1/README.md): first VH-authored raw PS4 userland payload component, with a UID check, system notification, and HTTP status service on port 9021. It is not a complete HEN and has not been tested on physical hardware.
+- [VH HEN safety core](core/README.md): desktop-buildable C++ policy and verification library; not a PS4 binary.
 - [Current implementation status](STATUS.md): implemented components, missing runtime pieces, and release blockers.
 - [14.02 research record](RESEARCH-14.02.md): pinned public research references, provenance, license boundaries, and validation requirements.
 
