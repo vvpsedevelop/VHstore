@@ -16,11 +16,10 @@ void expect(bool condition, const char* label) {
 bool accept_only_exact_test_manifest(
     const std::uint8_t* message, std::size_t size,
     const std::uint8_t* signature, const std::uint8_t* public_key) noexcept {
-    static constexpr char prefix[] = "VH-MANIFEST/1\n";
-    if (!message || !signature || !public_key || size < sizeof(prefix) - 1u)
-        return false;
-    for (std::size_t i = 0; i < sizeof(prefix) - 1u; ++i)
-        if (message[i] != static_cast<std::uint8_t>(prefix[i])) return false;
+    if (!message || !signature || !public_key || expected_message == nullptr ||
+        size != expected_message->size()) return false;
+    for (std::size_t i = 0; i < size; ++i)
+        if (message[i] != static_cast<std::uint8_t>((*expected_message)[i])) return false;
     return signature[0] == 0x5au && public_key[0] == 0x2au;
 }
 
