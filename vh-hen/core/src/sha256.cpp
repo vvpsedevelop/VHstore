@@ -63,7 +63,9 @@ void Sha256Context::transform(const std::uint8_t* block) noexcept {
 }
 
 bool Sha256Context::update(std::string_view chunk) noexcept {
-    if (finalized_ || chunk.size() > std::numeric_limits<std::uint64_t>::max() - total_bytes_)
+    constexpr std::uint64_t max_bytes = std::numeric_limits<std::uint64_t>::max() / 8u;
+    if (finalized_ || total_bytes_ > max_bytes ||
+        chunk.size() > max_bytes - total_bytes_)
         return false;
     total_bytes_ += static_cast<std::uint64_t>(chunk.size());
     std::size_t offset = 0;
