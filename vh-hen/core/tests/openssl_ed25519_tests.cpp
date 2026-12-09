@@ -1,5 +1,7 @@
 #include "vh/signature_policy.hpp"
 #include "vh/signed_manifest.hpp"
+#include "vh/signed_module.hpp"
+#include "vh/sha256.hpp"
 
 #include <openssl/evp.h>
 
@@ -127,6 +129,50 @@ int main() {
                    "real Ed25519 rejects modified signed manifest bytes");
         }
         EVP_MD_CTX_free(manifest_sign_context);
+
+        const std::string module_bytes = "VH host test module bytes";
+        const std::string module_manifest =
+            "VH-MANIFEST/1\\n"
+            "id=sample_diag\\n"
+            "version=1.2.0\\n"
+            "firmware_min=14.00\\n"
+            "firmware_max=14.02\\n"
+            "sha256=" + sha256_hex(module_bytes) + "\\n"
+            "abi_major=1\\n"
+            "abi_minor=0\\n"
+            "capabilities=1\\n"
+            "auto_start=0\\n";
+        std::array<std::uint8_t, kEd25519SignatureBytes> module_signature{};
+        std::size_t module_signature_size = module_signature.size();
+        EVP_MD_CTX* module_sign_context = EVP_MD_CTX_new();
+        const bool module_sign_initialized = module_sign_context != nullptr &&
+            EVP_DigestSignInit(module_sign_context, nullptr, nullptr, nullptr,
+                               private_key) == 1;
+        const bool module_signed = module_sign_initialized &&
+            EVP_DigestSign(module_sign_context, module_signature.data(),
+                           &module_signature_size,
+                           reinterpret_cast<const std::uint8_t*>(module_manifest.data()),
+                           module_manifest.size()) == 1 &&
+            module_signature_size == module_signature.size();
+        expect(module_signed, "sign manifest containing actual module digest");
+        if (module_signed) {
+            const auto verified_module = verify_signed_module_bytes(
+                module_manifest, module_bytes, "vh-ci-test", module_signature,
+                trusted, 1u, ed25519_verify_openssl, FirmwareVersion{14, 2},
+                1u, 0u, true);
+            expect(verified_module.accepted &&
+                   verified_module.status == SignedModuleStatus::Verified,
+                   "real Ed25519, module SHA-256, firmware and ABI validation pass");
+
+            const auto substituted_module = verify_signed_module_bytes(
+                module_manifest, module_bytes + " changed", "vh-ci-test",
+                module_signature, trusted, 1u, ed25519_verify_openssl,
+                FirmwareVersion{14, 2}, 1u, 0u, true);
+            expect(!substituted_module.accepted &&
+                   substituted_module.status == SignedModuleStatus::DigestMismatch,
+                   "module substitution fails signed SHA-256 integrity check");
+        }
+        EVP_MD_CTX_free(module_sign_context);
     }
 
     EVP_MD_CTX_free(signing_context);
