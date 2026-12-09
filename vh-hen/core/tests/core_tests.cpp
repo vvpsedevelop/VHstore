@@ -3,6 +3,10 @@
 #include "vh/module_manifest.hpp"
 #include "vh/runtime.hpp"
 #include "vh/sha256.hpp"
+#include "vh/stream_hash.hpp"
+
+#include <algorithm>
+#include <cstdint>
 
 #include <cstdlib>
 #include <iostream>
@@ -227,6 +231,44 @@ int main() {
                "digest comparison rejects malformed input");
         expect(!vh::sha256_matches_hex(first, "ca7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
                "digest comparison rejects mismatch");
+    }
+
+
+    {
+        struct MemoryStream { std::string_view bytes; std::size_t offset{0u}; bool fail{false}; };
+        const auto read_memory = [](void* opaque, std::uint8_t* buffer,
+                                    std::size_t capacity, std::size_t* count) {
+            auto& stream = *static_cast<MemoryStream*>(opaque);
+            *count = 0u;
+            if (stream.fail) return vh::StreamReadResult::Error;
+            if (stream.offset == stream.bytes.size()) return vh::StreamReadResult::EndOfStream;
+            const auto amount = std::min(capacity, stream.bytes.size() - stream.offset);
+            for (std::size_t i = 0; i < amount; ++i)
+                buffer[i] = static_cast<std::uint8_t>(static_cast<unsigned char>(stream.bytes[stream.offset + i]));
+            stream.offset += amount; *count = amount;
+            return vh::StreamReadResult::Data;
+        };
+        MemoryStream exact{"streamed content"};
+        const auto streamed = vh::sha256_stream(read_memory, &exact, 64u, 3u);
+        expect(streamed.status == vh::StreamHashStatus::Ok, "stream accepts bounded input");
+        expect(streamed.bytes_hashed == exact.bytes.size(), "stream reports exact byte count");
+        expect(streamed.sha256 == vh::sha256_hex(exact.bytes), "stream hash matches direct hash");
+        MemoryStream oversized{"123456789"};
+        expect(vh::sha256_stream(read_memory, &oversized, 8u, 4u).status == vh::StreamHashStatus::TooLarge,
+               "stream rejects data beyond hard limit");
+        MemoryStream empty{""};
+        const auto empty_result = vh::sha256_stream(read_memory, &empty, 0u, 8u);
+        expect(empty_result.status == vh::StreamHashStatus::Ok &&
+               empty_result.sha256 == vh::sha256_hex(""), "empty stream allowed at zero limit");
+        MemoryStream failed{"data", 0u, true};
+        expect(vh::sha256_stream(read_memory, &failed, 32u, 16u).status == vh::StreamHashStatus::ReadError,
+               "stream propagates reader errors");
+        expect(vh::sha256_stream(nullptr, nullptr, 10u).status == vh::StreamHashStatus::InvalidArgument,
+               "stream rejects null reader");
+        expect(vh::sha256_stream(read_memory, &empty, 10u, 0u).status == vh::StreamHashStatus::InvalidArgument,
+               "stream rejects zero chunk size");
+        expect(vh::sha256_stream(read_memory, &empty, 10u, 4097u).status == vh::StreamHashStatus::InvalidArgument,
+               "stream rejects oversized chunk size");
     }
 
     if (failures != 0) {
