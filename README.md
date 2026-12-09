@@ -25,3 +25,11 @@ https://github.com/patnawa/GoldhenPS4/releases
 
 Official GoldHEN project:
 https://github.com/GoldHEN/GoldHEN
+## VH HEN research
+
+VH HEN is a separate research scaffold targeting PS4 firmware 14.02. It is **not an installable jailbreak or payload**. Read the safety policy and compatibility notes before any testing:
+
+- [VH HEN project](vh-hen/README.md)
+- [Firmware compatibility](vh-hen/COMPATIBILITY.md)
+- [Safety policy](vh-hen/SAFETY.md)
+- [Feature roadmap](vh-hen/ROADMAP.md)
