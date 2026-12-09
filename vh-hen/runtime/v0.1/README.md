@@ -9,7 +9,7 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 - Starts a small HTTP status endpoint on TCP port **9021**.
 - Responds to `GET /status` with a JSON status document identifying the VH HEN runtime and its version.
 - Returns explicit `400`, `404`, and `405` responses for malformed requests, unknown paths, and unsupported methods.
-- Uses a bounded, allocation-free request-line parser; only the exact `/status` route is exposed.
+- Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only the exact `GET /status` route is exposed.
 
 The status endpoint is deliberately the first service. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
 
