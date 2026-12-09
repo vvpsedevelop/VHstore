@@ -27,6 +27,7 @@ int main() {
     using vh::Feature;
     using vh::FirmwareVersion;
     using vh::RuntimeState;
+    using vh::TransitionCode;
 
     const auto target = FirmwareVersion::parse("14.2");
     expect(target.has_value(), "parse target version");
@@ -85,7 +86,8 @@ int main() {
 
     const auto denied_prepare =
         vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Prepared, false, false);
-    expect(!denied_prepare.allowed && denied_prepare.next == RuntimeState::Dormant,
+    expect(!denied_prepare.allowed && denied_prepare.next == RuntimeState::Dormant &&
+           denied_prepare.code == TransitionCode::FeatureGateDenied,
            "denied feature cannot enter prepared state");
 
     const auto prepare =
@@ -110,7 +112,8 @@ int main() {
 
     const auto no_cleanup =
         vh::transition_runtime(RuntimeState::Stopped, RuntimeState::Dormant, false, false);
-    expect(!no_cleanup.allowed && no_cleanup.next == RuntimeState::Stopped,
+    expect(!no_cleanup.allowed && no_cleanup.next == RuntimeState::Stopped &&
+           no_cleanup.code == TransitionCode::CleanupRequired,
            "restart denied until cleanup is confirmed");
 
     const auto cleanup =
@@ -120,22 +123,26 @@ int main() {
 
     const auto duplicate =
         vh::transition_runtime(RuntimeState::Active, RuntimeState::Active, true, false);
-    expect(!duplicate.allowed, "duplicate transition rejected");
+    expect(!duplicate.allowed && duplicate.code == TransitionCode::DuplicateTransition,
+           "duplicate transition rejected with stable code");
 
     const auto invalid =
         vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Active, true, false);
-    expect(!invalid.allowed, "invalid state jump rejected");
+    expect(!invalid.allowed && invalid.code == TransitionCode::InvalidTransition,
+           "invalid state jump rejected with stable code");
 
     const auto unknown_current = vh::transition_runtime(
         static_cast<RuntimeState>(999), RuntimeState::Prepared, true, false);
     expect(!unknown_current.allowed &&
-           unknown_current.reason == "unknown runtime state",
+           unknown_current.reason == "unknown runtime state" &&
+           unknown_current.code == TransitionCode::UnknownState,
            "unknown current runtime state fails closed");
 
     const auto unknown_requested = vh::transition_runtime(
         RuntimeState::Dormant, static_cast<RuntimeState>(999), true, true);
     expect(!unknown_requested.allowed &&
-           unknown_requested.next == RuntimeState::Dormant,
+           unknown_requested.next == RuntimeState::Dormant &&
+           unknown_requested.code == TransitionCode::UnknownState,
            "unknown requested runtime state fails closed");
 
     const auto failed_without_cleanup = vh::transition_runtime(
