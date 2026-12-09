@@ -9,7 +9,6 @@
 namespace {
 int failures = 0;
 const std::string* expected_message = nullptr;
-const std::string* expected_module = nullptr;
 
 void expect(bool condition, const char* label) {
     if (!condition) { std::cerr << "FAIL: " << label << '\n'; ++failures; }
@@ -47,7 +46,6 @@ int main() {
     std::array<std::uint8_t, kEd25519SignatureBytes> signature{};
     signature[0] = 0x5au;
     expected_message = &manifest;
-    expected_module = &module;
 
     const auto good = verify_signed_module_bytes(
         manifest, module, key.key_id, signature, &key, 1u,
