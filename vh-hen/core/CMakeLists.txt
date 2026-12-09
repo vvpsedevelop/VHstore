@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(VH_ENABLE_OPENSSL_ED25519 "Enable the audited OpenSSL Ed25519 verifier when available" ON)
+
 add_library(vh_safety_core
     src/firmware.cpp
     src/feature_gate.cpp
@@ -21,6 +23,18 @@ add_library(vh_safety_core
 target_include_directories(vh_safety_core PUBLIC include)
 target_compile_options(vh_safety_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+if(VH_ENABLE_OPENSSL_ED25519)
+    find_package(OpenSSL 1.1.1 QUIET COMPONENTS Crypto)
+    if(OpenSSL_FOUND)
+        target_sources(vh_safety_core PRIVATE src/openssl_ed25519.cpp)
+        target_link_libraries(vh_safety_core PUBLIC OpenSSL::Crypto)
+        target_compile_definitions(vh_safety_core PUBLIC VH_HAS_OPENSSL_ED25519=1)
+        message(STATUS "VH Ed25519 verifier: OpenSSL ${OPENSSL_VERSION}")
+    else()
+        message(STATUS "OpenSSL Crypto not found; Ed25519 verification backend remains unavailable")
+    endif()
+endif()
+
 add_executable(vh_core_tests tests/core_tests.cpp)
 target_link_libraries(vh_core_tests PRIVATE vh_safety_core)
 target_compile_options(vh_core_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -29,6 +43,12 @@ add_executable(vh_signature_policy_tests tests/signature_policy_tests.cpp)
 target_link_libraries(vh_signature_policy_tests PRIVATE vh_safety_core)
 target_compile_options(vh_signature_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+if(OpenSSL_FOUND AND VH_ENABLE_OPENSSL_ED25519)
+    add_executable(vh_openssl_ed25519_tests tests/openssl_ed25519_tests.cpp)
+    target_link_libraries(vh_openssl_ed25519_tests PRIVATE vh_safety_core OpenSSL::Crypto)
+    target_compile_options(vh_openssl_ed25519_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
 add_executable(vh_abi_header_smoke tests/abi_header_smoke.c)
 target_include_directories(vh_abi_header_smoke PRIVATE include)
 target_compile_options(vh_abi_header_smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -36,4 +56,7 @@ target_compile_options(vh_abi_header_smoke PRIVATE -Wall -Wextra -Wpedantic -Wer
 enable_testing()
 add_test(NAME vh_core_tests COMMAND vh_core_tests)
 add_test(NAME vh_signature_policy_tests COMMAND vh_signature_policy_tests)
+if(OpenSSL_FOUND AND VH_ENABLE_OPENSSL_ED25519)
+    add_test(NAME vh_openssl_ed25519_tests COMMAND vh_openssl_ed25519_tests)
+endif()
 add_test(NAME vh_abi_header_smoke COMMAND vh_abi_header_smoke)
