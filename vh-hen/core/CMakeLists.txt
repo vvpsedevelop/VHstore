@@ -19,6 +19,7 @@ add_library(vh_safety_core
     src/manifest_parser.cpp
     src/signed_manifest.cpp
     src/signed_module.cpp
+    src/signed_module_stream.cpp
     src/sha256.cpp
     src/stream_hash.cpp
     src/signature_policy.cpp
@@ -45,6 +46,10 @@ target_compile_options(vh_core_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_executable(vh_manifest_parser_tests tests/manifest_parser_tests.cpp)
 target_link_libraries(vh_manifest_parser_tests PRIVATE vh_safety_core)
 target_compile_options(vh_manifest_parser_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+add_executable(vh_signed_module_stream_tests tests/signed_module_stream_tests.cpp)
+target_link_libraries(vh_signed_module_stream_tests PRIVATE vh_safety_core)
+target_compile_options(vh_signed_module_stream_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
 add_executable(vh_signed_module_tests tests/signed_module_tests.cpp)
 target_link_libraries(vh_signed_module_tests PRIVATE vh_safety_core)
@@ -74,6 +79,7 @@ add_test(NAME vh_signature_policy_tests COMMAND vh_signature_policy_tests)
 add_test(NAME vh_manifest_parser_tests COMMAND vh_manifest_parser_tests)
 add_test(NAME vh_signed_manifest_tests COMMAND vh_signed_manifest_tests)
 add_test(NAME vh_signed_module_tests COMMAND vh_signed_module_tests)
+add_test(NAME vh_signed_module_stream_tests COMMAND vh_signed_module_stream_tests)
 if(OpenSSL_FOUND AND VH_ENABLE_OPENSSL_ED25519)
     add_test(NAME vh_openssl_ed25519_tests COMMAND vh_openssl_ed25519_tests)
 endif()
