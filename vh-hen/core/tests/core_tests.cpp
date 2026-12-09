@@ -202,6 +202,33 @@ int main() {
            "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
            "SHA-256 multi-block known vector");
 
+    {
+        vh::Sha256Context split;
+        expect(split.update("a"), "incremental SHA accepts first chunk");
+        expect(split.update(""), "incremental SHA accepts empty chunk");
+        expect(split.update("b"), "incremental SHA accepts second chunk");
+        expect(split.update("c"), "incremental SHA accepts third chunk");
+        const auto first = split.finalize();
+        expect(first == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+               "incremental SHA matches abc across chunk boundaries");
+        expect(split.finalize() == first, "SHA finalization is idempotent");
+        expect(!split.update("late"), "SHA rejects updates after finalization");
+
+        vh::Sha256Context bytewise;
+        constexpr std::string_view message = "The quick brown fox jumps over the lazy dog";
+        for (const char c : message)
+            expect(bytewise.update(std::string_view(&c, 1u)), "one-byte SHA chunk accepted");
+        expect(bytewise.finalize() ==
+               "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+               "one-byte chunks match multi-block known vector");
+        expect(vh::sha256_matches_hex(first, "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"),
+               "digest comparison accepts uppercase hex");
+        expect(!vh::sha256_matches_hex(first, "not-a-digest"),
+               "digest comparison rejects malformed input");
+        expect(!vh::sha256_matches_hex(first, "ca7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+               "digest comparison rejects mismatch");
+    }
+
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";
         return EXIT_FAILURE;
