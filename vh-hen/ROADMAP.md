@@ -16,11 +16,12 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | Detached-signature policy interface | Implemented; fail-closed tests |
 | Foundation | OpenSSL EVP Ed25519 host verifier | Implemented; real sign/verify/tamper tests in CI |
 | Foundation | Verify exact signed bytes before parsing manifest | Implemented; integration tests in CI |
+| Foundation | Verify module digest, firmware, ABI and local review policy | Implemented; host integration tests in CI |
 | Foundation | Signed-manifest byte/trust contract | Drafted; review pending |
 | Foundation | Production trusted-key provisioning, rotation, revocation | Not implemented |
 | Foundation | Signed package envelope and key/signature transport | Not implemented |
 | Foundation | Strict fixed-order manifest parser | Implemented; CI |
-| Foundation | Signed package envelope and package reader | Not implemented |
+| Foundation | Signed package container/envelope and package reader | Not implemented |
 | Foundation | PS4 Ed25519 backend | Not implemented |
 | Foundation | Platform filesystem reader | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
