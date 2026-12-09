@@ -1,0 +1,29 @@
+# VH HEN Runtime 0.1.0-alpha
+
+This is the first VH-authored PS4 userland payload component. It is a flat x86-64 FreeBSD-targeted image intended for the PS4 browser exploit host to map and start as a thread after the exploit has completed its privilege transition.
+
+## Included service
+
+- Verifies that the current process reports UID 0 before starting.
+- Sends a PS4 system notification for startup and failure states.
+- Starts a small HTTP status endpoint on TCP port **9021**.
+- Responds with a JSON status document identifying the VH HEN runtime and its version.
+
+The status endpoint is deliberately the first service. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
+
+## Build
+
+Requires Clang, LLD, GNU binutils (readelf, objcopy) and Bash.
+
+\`\`\`sh
+./build.sh ./out
+\`\`\`
+
+The output \`vh_payload.bin\` is a raw position-independent image with entry point at offset zero. The build fails if ELF relocations remain or the image size is outside the expected bounds.
+
+## Runtime limits
+
+- This payload is not a complete HEN and does not provide FTP, package installation, Debug Settings, plugin loading, or other HEN services.
+- The listener runs in the PS4 browser process. Keep the browser open while testing; closing it ends this first-session runtime.
+- The payload has not yet been validated on physical PS4 hardware. Host compilation and static checks do not prove syscall or ABI compatibility.
+- The exploit host is a separately attributed upstream component. VH-authored runtime code remains in this directory.
