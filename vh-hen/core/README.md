@@ -16,7 +16,8 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - detached-signature policy with a trusted-key allowlist and fail-closed rejection;
 - optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found;
 - a signed-manifest pipeline that verifies the exact raw bytes before parsing those same bytes, with size bounds and fail-closed outcomes;
-- a caller-buffer signed-module verifier that checks the signed manifest, module SHA-256, firmware range, ABI, and a separately supplied local-review decision.
+- a caller-buffer signed-module verifier that checks the signed manifest, module SHA-256, firmware range, ABI, and a separately supplied local-review decision;
+- a streaming signed-module verifier using a fixed 4 KiB maximum buffer, caller-provided read callback, and hard byte limit.
 
 ## Manifest parser boundary
 
@@ -29,6 +30,10 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 ## Signed module verification
 
 `verify_signed_module_bytes` composes the signature/parser pipeline with the metadata policy and SHA-256 digest check. It verifies the exact manifest bytes, validates the caller-supplied module byte view against the digest in that signed manifest, checks firmware and ABI compatibility, and requires an explicit `reviewed_by_local_policy` input. That review input must come from an independent local review process; it is not read from or trusted to the manifest. The function never reads console storage, unpacks a package, maps code, or executes anything. Its CI tests include a real OpenSSL Ed25519 signature and a module-byte substitution test.
+
+## Bounded stream verification
+
+`verify_signed_module_stream` applies the same signed-manifest and metadata gates, then hashes module bytes through the existing callback stream adapter. The hashing buffer is capped at 4 KiB and the caller must set a hard maximum byte count. Read errors, oversize input, empty streams, invalid callback parameters, and digest mismatches fail closed. The caller owns the stream source; no path resolution or console filesystem integration is present.
 
 ## Ed25519 backend
 
