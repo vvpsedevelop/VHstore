@@ -11,7 +11,7 @@
 - Fail-closed feature policy and runtime lifecycle state machine.
 - Bounded fixed-order manifest parser.
 - SHA-256 and bounded callback-based stream hashing.
-- Detached Ed25519 signature policy with caller-supplied trusted keys.
+- Detached Ed25519 signature policy with caller-supplied trusted keys and explicit in-memory disabled/revoked key states.
 - Explicit in-memory signing-key enabled/revoked checks.
 - Signed-manifest verification before parsing the exact same bytes.
 - Signed-module validation for digest, firmware, ABI, and separate local review.
