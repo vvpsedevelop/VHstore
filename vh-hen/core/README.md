@@ -15,7 +15,8 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - bounded callback stream hashing with a fixed 4 KiB maximum buffer and byte limit;
 - detached-signature policy with a trusted-key allowlist and fail-closed rejection;
 - optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found;
-- a signed-manifest pipeline that verifies the exact raw bytes before parsing those same bytes, with size bounds and fail-closed outcomes.
+- a signed-manifest pipeline that verifies the exact raw bytes before parsing those same bytes, with size bounds and fail-closed outcomes;
+- a caller-buffer signed-module verifier that checks the signed manifest, module SHA-256, firmware range, ABI, and a separately supplied local-review decision.
 
 ## Manifest parser boundary
 
@@ -24,6 +25,10 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 ## Signed-manifest pipeline
 
 `verify_and_parse_signed_manifest` rejects input over 1024 bytes, verifies the detached signature against the exact caller-supplied byte sequence and trusted-key allowlist, and only then parses that same byte sequence. A failed signature never reaches the parser. The returned parsed fields borrow the original input buffer. This function does not load packages, hash module binaries, authorize execution, or establish a production key store. Its integration tests use a test verifier; the OpenSSL test also exercises a real Ed25519 signature over a valid manifest.
+
+## Signed module verification
+
+`verify_signed_module_bytes` composes the signature/parser pipeline with the metadata policy and SHA-256 digest check. It verifies the exact manifest bytes, validates the caller-supplied module byte view against the digest in that signed manifest, checks firmware and ABI compatibility, and requires an explicit `reviewed_by_local_policy` input. That review input must come from an independent local review process; it is not read from or trusted to the manifest. The function never reads console storage, unpacks a package, maps code, or executes anything. Its CI tests include a real OpenSSL Ed25519 signature and a module-byte substitution test.
 
 ## Ed25519 backend
 
@@ -37,7 +42,7 @@ OpenSSL is optional for generic host builds. If it is absent, the backend is not
 
 The manifest validator checks metadata only. Its signer/review booleans are policy inputs, not cryptographic proof. The SHA-256 and stream adapters process caller-supplied bytes; no filesystem reader or PS4 storage access is connected.
 
-A valid Ed25519 signature proves that the corresponding private key signed the exact bytes. It does not prove that code is safe, reviewed, compatible, or authorized to execute. No production trusted-key allowlist, release-signing process, signed package envelope, PS4 crypto backend, or dynamic module loader exists.
+A valid Ed25519 signature proves that the corresponding private key signed the exact bytes. It does not prove that code is safe, reviewed, compatible, or authorized to execute. No production trusted-key allowlist, release-signing process, package container/reader, PS4 crypto backend, or dynamic module loader exists.
 
 The feature catalog and lifecycle state machine are policy only. They do not implement services, execute a payload, or communicate with a PS4.
 
