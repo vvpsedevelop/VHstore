@@ -27,7 +27,7 @@ ceremony, package reader, or PS4 crypto integration.
 ## VH-MANIFEST/1 format
 
 The parser accepts at most 1024 bytes, LF line endings, one final LF, exactly
-ten lines, and the exact field order below. It rejects duplicate, reordered,
+ten lines, printable ASCII field content, and the exact field order below. It rejects duplicate, reordered,
 missing, unknown, empty, or additional fields; CR, NUL, and tab bytes;
 unsupported headers; non-decimal or non-canonical integers; and 32-bit
 integer overflow.
