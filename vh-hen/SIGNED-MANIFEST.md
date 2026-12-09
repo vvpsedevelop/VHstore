@@ -78,7 +78,7 @@ This is a host test, not a release-signing setup or production key ceremony.
 
 The host library also exposes `verify_signed_module_bytes`. It verifies the exact manifest bytes, parses the same bytes, checks the caller-supplied module byte view against the SHA-256 digest in the signed manifest, and validates firmware range, ABI, capability bits, and a separately supplied local-review decision. The local-review input is an external policy assertion, never a manifest field. CI exercises this pipeline using a real ephemeral Ed25519 test key and rejects module-byte substitution.
 
-This API accepts bytes already supplied by its caller. It is not a package reader and does not access PS4 storage, unpack an archive, install, map, or execute a module.
+The caller-buffer API accepts bytes already supplied by its caller. A second API, `verify_signed_module_stream`, accepts a caller-provided read callback and hashes with a fixed 4 KiB maximum buffer and a hard byte limit. Neither API is a package reader or accesses PS4 storage, unpacks an archive, installs, maps, or executes a module.
 
 ## Remaining gaps
 
