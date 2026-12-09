@@ -14,7 +14,11 @@ assert "port 9021" in source
 assert b"HTTP/1.1 200 OK" in binary
 assert b"VH HEN" in binary
 assert "Content-Length: 89" in source
-body = b'{"name":"VH HEN","version":"0.1.0-alpha","state":"active","uid":0,"services":["status"]}\n'
+assert "vh_http_route_request" in source
+assert "vh_not_found_response" in source
+assert "vh_method_response" in source
+assert "vh_bad_request_response" in source
+body = b'{"name":"VH HEN","version":"0.1.1-alpha","state":"active","uid":0,"services":["status"]}\n'
 assert len(body) == 89, f"HTTP body length mismatch: {len(body)}"
 assert "SYS_getuid 24" in source
 assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 106" in source
