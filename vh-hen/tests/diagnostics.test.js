@@ -47,7 +47,7 @@ test("treats a PS4 14.02 user-agent only as an untrusted hint", () => {
   const { elements, handlers } = boot();
   assert.equal(elements.get("detected").textContent, "14.02 · ненадёжный признак");
   assert.match(elements.get("result").textContent, /не подтверждена/i);
-  assert.match(elements.get("report").textContent, /Firmware UA hint: 14\\.02 \\(untrusted\\)/);
+  assert.ok(elements.get("report").textContent.includes("Firmware UA hint: 14.02 (untrusted)"));
   assert.match(elements.get("report").textContent, /Research target string match: no/);
   elements.get("firmware").value = "14.02";
   handlers.get("check:click")();
