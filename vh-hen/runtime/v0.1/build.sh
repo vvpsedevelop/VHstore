@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="$1"
-if [ -z "$OUT" ]; then OUT="$HERE/out"; fi
+OUT="$HERE/out"
+if [ "$#" -gt 0 ]; then OUT="$1"; fi
 mkdir -p "$OUT"
 clang -target x86_64-unknown-freebsd -O2 -c "$HERE/vh_payload.c" -o "$OUT/vh_payload.o" -ffreestanding -fPIC -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables -mno-red-zone -Wall -Wextra -Werror
 ld.lld -m elf_x86_64 -T "$HERE/linker.ld" -o "$OUT/vh_payload.elf" "$OUT/vh_payload.o"
