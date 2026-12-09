@@ -55,8 +55,8 @@ be inferred from it.
 
 1. Resolve the key identifier only against a locally provisioned, reviewed
    allowlist.
-2. Reject unknown keys, duplicate key identifiers, malformed inputs, missing
-   verifier backends, and failed signatures.
+2. Reject unknown keys, duplicate key identifiers, revoked or disabled keys,
+   malformed inputs, missing verifier backends, and failed signatures.
 3. Never accept a key supplied only by the package being checked.
 4. Do not provide a permissive fallback or test-key fallback.
 5. Key rotation and revocation must be explicit, versioned, and auditable.
@@ -65,8 +65,8 @@ be inferred from it.
 
 ## Implemented verification
 
-The generic policy resolves a key ID against the caller-supplied allowlist
-and invokes a verifier callback. When OpenSSL Crypto is available at build
+The generic policy resolves a key ID against the caller-supplied allowlist,
+rejects duplicate, revoked, or disabled key records, and invokes a verifier callback. When OpenSSL Crypto is available at build
 time, `ed25519_verify_openssl` uses the OpenSSL EVP Ed25519 API.
 
 CI signs test bytes using an ephemeral deterministic test-only private seed,
@@ -82,7 +82,7 @@ The caller-buffer API accepts bytes already supplied by its caller. A second API
 
 ## Remaining gaps
 
-- No production trusted public keys or key provisioning/rotation/revocation.
+- No production trusted public keys or persistent key provisioning/rotation/revocation service.
 - No signed package container/envelope or key-ID/signature transport format.
 - No cryptographic integration for a PS4 target.
 - No package reader, module loader, or module execution authorization.
