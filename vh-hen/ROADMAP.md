@@ -7,10 +7,11 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | Safety policy and project structure | Documented |
 | Foundation | Browser diagnostics page | Implemented; host tests pass |
 | Foundation | C++ firmware parser and exact target gate | Implemented; desktop CI |
-| Foundation | Central feature catalog and fail-closed policy | Implemented; desktop CI pending |
+| Foundation | Central feature catalog and fail-closed policy | Implemented; desktop CI |
+| Foundation | Runtime lifecycle state machine | Implemented; desktop CI pending |
 | Foundation | Reproducible native build pipeline | In progress |
-| Research | 14.02 exploit-chain provenance and prerequisite record | In progress; no code integrated |
-| Core | 14.02 userland/kernel chain integration | Not integrated; research and independent validation required |
+| Research | 14.02 exploit-chain provenance and prerequisite record | Documented; no code integrated |
+| Core | 14.02 userland/kernel chain integration | Not integrated; review and independent validation required |
 | Core | Homebrew Enabler runtime | Not implemented |
 | System | Debug Settings | Not implemented |
 | Storage | External HDD support | Not implemented |
@@ -28,12 +29,11 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 ## Development order
 
 1. Maintain reproducible host-side builds and automated tests.
-2. Establish a reviewed 14.02 exploit-chain research record, including source provenance, licenses, prerequisites, and known limitations.
-3. Validate prerequisites without writing to persistent system storage.
-4. Implement a minimal, reversible proof-of-concept only after the chain is independently validated.
-5. Add core HEN behavior and test stability.
-6. Add optional services individually, disabled by default.
-7. Add plugin support only after integrity verification and crash isolation are designed.
-8. Publish a release only after physical-console validation.
+2. Complete source and license review for the 14.02 exploit-chain research record.
+3. Define the VH payload ABI, service boundaries, and cleanup contract.
+4. Implement VH-authored runtime components only after prerequisites and recovery behavior are independently validated.
+5. Add optional services individually, disabled by default.
+6. Add plugin support only after integrity verification and crash isolation are designed.
+7. Publish a release only after physical-console validation.
 
 GoldHEN feature names are a target reference, not a promise of compatibility or feature parity.
