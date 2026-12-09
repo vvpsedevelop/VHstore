@@ -8,6 +8,7 @@
 
 namespace {
 int failures = 0;
+const std::string* expected_message = nullptr;
 void expect(bool condition, const char* label) {
     if (!condition) { std::cerr << "FAIL: " << label << '\n'; ++failures; }
 }
@@ -49,6 +50,7 @@ int main() {
     std::array<std::uint8_t, kEd25519SignatureBytes> signature{};
     signature[0] = 0x5au;
 
+    expected_message = &manifest;
     const auto good = verify_and_parse_signed_manifest(
         manifest, key.key_id, signature, &key, 1u, accept_only_exact_test_manifest);
     expect(good.accepted && good.status == SignedManifestStatus::Verified,
@@ -62,13 +64,22 @@ int main() {
            bad_signature.status == SignedManifestStatus::SignatureRejected,
            "reject before parsing when signature fails");
 
+    auto tampered = manifest;
+    tampered.replace(tampered.find("version=1.2.0") + 8u, 1u, "9");
+    const auto changed_bytes = verify_and_parse_signed_manifest(
+        tampered, key.key_id, signature, &key, 1u, accept_only_exact_test_manifest);
+    expect(!changed_bytes.accepted &&
+           changed_bytes.status == SignedManifestStatus::SignatureRejected,
+           "one-byte mutation is rejected by verifier");
+
     auto malformed = manifest;
-    malformed.replace(0, 13, "VH-MANIFEST/2");
+    malformed.replace(malformed.find("version="), 7u, "versioX");
+    expected_message = &malformed;
     const auto invalid = verify_and_parse_signed_manifest(
         malformed, key.key_id, signature, &key, 1u, accept_only_exact_test_manifest);
     expect(!invalid.accepted &&
-           invalid.status == SignedManifestStatus::SignatureRejected,
-           "changed bytes are not accepted by verifier");
+           invalid.status == SignedManifestStatus::MalformedManifest,
+           "validly signed but malformed syntax is rejected after verification");
 
     const std::string oversized(kMaxManifestBytes + 1u, 'x');
     const auto too_large = verify_and_parse_signed_manifest(
