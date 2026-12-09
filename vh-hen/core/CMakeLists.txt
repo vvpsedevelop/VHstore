@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(vh_hen_safety_core VERSION 0.3.0 LANGUAGES CXX)
+project(vh_hen_safety_core VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,7 @@ add_library(vh_safety_core
     src/firmware.cpp
     src/feature_gate.cpp
     src/runtime.cpp
+    src/module_manifest.cpp
 )
 target_include_directories(vh_safety_core PUBLIC include)
 target_compile_options(vh_safety_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
