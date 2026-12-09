@@ -21,8 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install OpenSSL development headers
-        run: sudo apt-get update && sudo apt-get install --yes libssl-dev
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install --yes libssl-dev clang lld binutils
       - name: Validate diagnostics markup and policy
         run: python -m unittest discover -s vh-hen/tests -p 'test_*.py' -v
       - name: Run diagnostics behavior tests
@@ -33,3 +33,7 @@ jobs:
         run: cmake --build build/vh-hen --parallel 2
       - name: Run native safety-core tests
         run: ctest --test-dir build/vh-hen --output-on-failure
+      - name: Build VH HEN 0.1 runtime payload
+        run: |
+          bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload"
+          python3 vh-hen/runtime/v0.1/test_payload.py "$RUNNER_TEMP/vh-hen-payload/vh_payload.bin"
