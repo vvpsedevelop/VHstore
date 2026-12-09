@@ -58,6 +58,22 @@ int main() {
     expect(!unknown.accepted && unknown.status == SignatureStatus::UnknownKey,
            "unknown signing key rejected");
 
+    auto revoked_key = keys[0];
+    revoked_key.revoked = true;
+    const auto revoked = verify_detached_manifest_signature(
+        "vh-test-key", message, sizeof(message), signature,
+        &revoked_key, 1u, fake_accept);
+    expect(!revoked.accepted && revoked.status == SignatureStatus::KeyRevoked,
+           "revoked signing key rejected before verifier call");
+
+    auto disabled_key = keys[0];
+    disabled_key.enabled = false;
+    const auto disabled = verify_detached_manifest_signature(
+        "vh-test-key", message, sizeof(message), signature,
+        &disabled_key, 1u, fake_accept);
+    expect(!disabled.accepted && disabled.status == SignatureStatus::KeyDisabled,
+           "disabled signing key rejected before verifier call");
+
     const auto invalid_signature = verify_detached_manifest_signature(
         "vh-test-key", message, sizeof(message), signature, keys, 1u, fake_reject);
     expect(!invalid_signature.accepted &&
