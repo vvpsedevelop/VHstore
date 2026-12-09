@@ -55,7 +55,7 @@ class DiagnosticsPageTests(unittest.TestCase):
             self.assertIn(phrase, self.html)
 
     def test_firmware_gate_is_exact(self):
-        self.assertRegex(self.html, r"/\^14\\\.02\$/")
+        self.assertIn(r"/^14\.02$/", self.html)
         self.assertIn("navigator.userAgent", self.html)
 
     def test_no_dynamic_code_execution_primitives(self):
