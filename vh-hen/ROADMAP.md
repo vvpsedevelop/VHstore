@@ -10,12 +10,16 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | Central feature catalog and fail-closed policy | Implemented; desktop CI |
 | Foundation | Runtime lifecycle state machine | Implemented; desktop CI |
 | Foundation | Module manifest metadata validator | Implemented; desktop CI |
-| Foundation | C-compatible payload ABI v1 draft | Drafted; C11 header test pending |
+| Foundation | C-compatible payload ABI v1 draft | Drafted; C11 header test |
 | Foundation | SHA-256 digest primitive | Implemented; known-answer tests in desktop CI |
 | Foundation | Incremental SHA-256 chunk API | Implemented; host tests pass |
 | Foundation | Bounded callback stream hashing adapter | Implemented; host tests pass |
+| Foundation | Detached-signature policy interface | Implemented; fake-callback control-flow tests only |
+| Foundation | Signed-manifest byte/trust contract | Drafted; review pending |
+| Foundation | Production Ed25519 verification backend | Not implemented |
+| Foundation | Production trusted-key provisioning and rotation | Not implemented |
+| Foundation | Strict manifest parser and package format | Not implemented |
 | Foundation | Platform filesystem reader | Not implemented |
-| Foundation | Cryptographic signature verifier | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
 | Foundation | Reproducible native build pipeline | In progress |
 | Research | 14.02 exploit-chain provenance and prerequisite record | Documented; no code integrated |
@@ -40,10 +44,12 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 1. Maintain reproducible host-side builds and automated tests.
 2. Complete source and license review for the 14.02 exploit-chain research record.
 3. Review and freeze the C-compatible VH payload ABI v1 draft.
-4. Add a narrowly scoped, reviewed platform byte-stream source; then add a vetted signature-verification backend and signed-manifest format before any module-loading work.
-5. Implement VH-authored runtime components only after prerequisites and recovery behavior are independently validated.
-6. Add optional services individually, disabled by default.
-7. Add plugin support only after integrity verification and crash isolation are designed.
-8. Publish a release only after physical-console validation.
+4. Review the signed-manifest contract and select a maintained, audited Ed25519 backend with a compatible license; do not write custom signature cryptography.
+5. Define production key provisioning, rotation, revocation, and recovery before enabling verification in any release.
+6. Add a narrowly scoped, reviewed platform byte-stream source; keep parsing, signature verification, digest validation, and policy checks bound to the same exact bytes.
+7. Implement VH-authored runtime components only after prerequisites and recovery behavior are independently validated.
+8. Add optional services individually, disabled by default.
+9. Add plugin support only after integrity verification and crash isolation are designed.
+10. Publish a release only after physical-console validation.
 
 GoldHEN feature names are a target reference, not a promise of compatibility or feature parity.
