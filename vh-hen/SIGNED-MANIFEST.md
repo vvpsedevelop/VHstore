@@ -3,10 +3,10 @@
 ## Status
 
 This document defines a narrow verification boundary only. It is **not** a
-cryptographic implementation, package format, loader, or release-signing
-system. VH currently ships no Ed25519 backend and no production trusted-key
-allowlist. Verification must remain unavailable until both are reviewed and
-integrated.
+package format, loader, or release-signing system. The host-side policy
+interface and optional OpenSSL Ed25519 adapter are implemented. There is no
+production trusted-key allowlist, release key, manifest parser, or PS4 crypto
+integration.
 
 ## Signature input
 
@@ -21,36 +21,41 @@ integrated.
 - The detached signature covers the complete manifest byte sequence. Any
   change to one byte must invalidate the signature.
 
-The manifest parser and the cryptographic verifier are separate stages. A
-future parser must reject duplicate fields, unknown critical fields, invalid
-encodings, oversized input, and ambiguous representations before policy
-evaluation. The byte sequence verified must be exactly the byte sequence
-parsed; implementations must not verify one representation and parse another.
+A future parser must reject duplicate fields, unknown critical fields,
+invalid encodings, oversized input, and ambiguous representations. The byte
+sequence verified must be exactly the byte sequence parsed.
 
 ## Trust rules
 
-1. Resolve the manifest's key identifier only against a locally provisioned,
-   reviewed allowlist.
+1. Resolve the key identifier only against a locally provisioned, reviewed
+   allowlist.
 2. Reject unknown keys, duplicate key identifiers, malformed inputs, missing
    verifier backends, and failed signatures.
 3. Never accept a key supplied only by the package being checked.
-4. Do not provide a permissive fallback, test-key fallback, or "continue
-   anyway" path.
+4. Do not provide a permissive fallback or test-key fallback.
 5. Key rotation and revocation must be explicit, versioned, and auditable.
-6. A valid signature proves that the corresponding private key signed the
-   exact bytes. It does not prove that the code is safe, reviewed, compatible,
-   or authorized to execute.
+6. A valid signature proves only that the corresponding private key signed
+   the exact bytes; it does not prove code safety or authorize execution.
 
-## Current implementation boundary
+## Implemented verification
 
-`signature_policy.hpp/.cpp` implements allowlist selection and fail-closed
-callback dispatch. The callback is an integration seam, **not** a cryptographic
-backend. The unit tests use a deliberately fake test callback to test control
-flow only; they do not validate Ed25519. No private keys, production public
-keys, package files, platform storage access, or module execution are included.
+The generic policy resolves a key ID against the caller-supplied allowlist
+and invokes a verifier callback. When OpenSSL Crypto is available at build
+time, `ed25519_verify_openssl` uses the OpenSSL EVP Ed25519 API.
+
+CI signs test bytes using an ephemeral deterministic test-only private seed,
+then verifies the signature through the real OpenSSL backend. It also checks
+that a one-byte message modification and a modified signature are rejected.
+This validates the host adapter against the test vectors generated at runtime;
+it is not a release-signing setup or a production key ceremony.
+
+## Remaining gaps
+
+- No production trusted public keys or key provisioning/rotation/revocation.
+- No strict manifest parser or canonical package format.
+- No cryptographic integration for a PS4 target.
+- No package reader, module loader, or module execution authorization.
 
 The existing module metadata validator still receives signer/review booleans
-as policy inputs. Those booleans are not cryptographic evidence and must not be
-treated as proof of signature validity. A later integration must derive
-signature trust from this verification boundary rather than caller-provided
-flags.
+as policy inputs. Those booleans are not cryptographic evidence and must not
+be treated as proof of signature validity.
