@@ -23,7 +23,7 @@ These components are desktop-side policy and verification code. They do not comm
 
 ## Not implemented
 
-- First VH-authored userland payload v0.1.0-alpha exists: UID gate, PS4 notification, and HTTP status endpoint on TCP 9021. It is host-built only and has not been run on a console.
+- First VH-authored userland payload v0.1.1-alpha exists: UID gate, PS4 notification, and HTTP status endpoint on TCP 9021. The endpoint routes only `GET /status`, returns explicit 400/404/405 responses, and has a host-tested bounded request-line parser. The payload remains host-built only and has not been run on a console. It is host-built only and has not been run on a console.
 - No integrated browser-to-kernel exploit chain or complete VH HEN runtime.
 - No VH-authored kernel exploit or kernel patch set.
 - No PS4-compatible Ed25519 backend or verified PS4 ABI.
