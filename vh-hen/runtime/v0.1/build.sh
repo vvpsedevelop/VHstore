@@ -13,4 +13,3 @@ objcopy -O binary "$OUT/vh_payload.elf" "$OUT/vh_payload.bin"
 size="$(wc -c < "$OUT/vh_payload.bin")"
 if [ "$size" -lt 256 ] || [ "$size" -gt 16384 ]; then echo "Unexpected payload size: $size bytes" >&2; exit 1; fi
 echo "VH HEN payload built: $size bytes"
-strings "$OUT/vh_payload.bin" | tail -n 12
