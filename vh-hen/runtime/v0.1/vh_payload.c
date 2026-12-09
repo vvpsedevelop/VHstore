@@ -13,6 +13,7 @@ typedef long i64;
 #define SYS_socket 97
 #define SYS_bind 104
 #define SYS_listen 106
+#define VH_EINTR 4
 static inline i64 vh_syscall6(i64 n,i64 a1,i64 a2,i64 a3,i64 a4,i64 a5,i64 a6) {
  register i64 r10 __asm__("r10")=a4; register i64 r8 __asm__("r8")=a5; register i64 r9 __asm__("r9")=a6;
  i64 result; unsigned char error;
@@ -31,7 +32,14 @@ static void vh_notify(const char *message){
  if(fd>=0){vh_syscall3(SYS_write,fd,(i64)&request,(i64)sizeof(request));vh_syscall3(SYS_close,fd,0,0);}
 }
 static i64 vh_write_all(i64 fd,const char *data,u64 length){
- u64 offset=0;while(offset<length){i64 n=vh_syscall3(SYS_write,fd,(i64)(data+offset),(i64)(length-offset));if(n<=0)return n;offset+=(u64)n;}return(i64)offset;
+ u64 offset=0;
+ while(offset<length){
+  i64 n=vh_syscall3(SYS_write,fd,(i64)(data+offset),(i64)(length-offset));
+  if(n==-VH_EINTR)continue;
+  if(n<=0||(u64)n>length-offset)return n;
+  offset+=(u64)n;
+ }
+ return(i64)offset;
 }
 static const char vh_status_response[]=
  "HTTP/1.1 200 OK\r\n"
