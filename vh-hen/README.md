@@ -9,7 +9,8 @@ This repository does not currently contain a working VH HEN jailbreak payload, k
 ## Current deliverables
 
 - [VH HEN Diagnostics](diagnostics.html): read-only browser and firmware checks. No exploit execution, package installation, kernel patching, or persistent console writes.
-- [VH HEN safety core](core/README.md): desktop-buildable C++ library with strict firmware parsing, a central feature catalog, fail-closed feature gating, and a pure runtime lifecycle state machine. It is not a PS4 binary.
+- [VH HEN safety core](core/README.md): desktop-buildable C++ library with strict firmware parsing, fail-closed feature gating, signed-manifest/module verification, and bounded stream hashing. It is not a PS4 binary.
+- [Current implementation status](STATUS.md): implemented components, missing runtime pieces, and release blockers.
 - [14.02 research record](RESEARCH-14.02.md): pinned public research references, provenance, license boundaries, and validation requirements.
 
 User-agent detection is best-effort; verify firmware in **Settings → System → System Information**.
