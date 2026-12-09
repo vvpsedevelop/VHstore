@@ -35,8 +35,8 @@ int main(void) {
     memcpy(boundary, "GET ", 4U);
     boundary[sizeof(boundary) - 10U] = ' ';
     memcpy(boundary + sizeof(boundary) - 9U, "HTTP/1.1", 8U);
-    boundary[sizeof(boundary) - 2U] = '\\r';
-    boundary[sizeof(boundary) - 1U] = '\\n';
+    boundary[sizeof(boundary) - 2U] = '\r';
+    boundary[sizeof(boundary) - 1U] = '\n';
     assert(vh_http_route_request(boundary, sizeof(boundary)) == VH_HTTP_NOT_FOUND);
 
     char oversized[VH_HTTP_MAX_REQUEST_LINE + 4U];
