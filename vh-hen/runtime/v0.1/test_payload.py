@@ -23,3 +23,7 @@ assert len(body) == 89, f"HTTP body length mismatch: {len(body)}"
 assert "SYS_getuid 24" in source
 assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 106" in source
 print(f"VH HEN payload checks passed ({len(binary)} bytes)")
+
+assert "#define VH_EINTR 4" in source
+assert "if(n==-VH_EINTR)continue;" in source
+assert "if(n<=0||(u64)n>length-offset)return n;" in source
