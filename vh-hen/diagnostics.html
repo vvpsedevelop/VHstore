@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090a">
+<title>VH HEN — Diagnostics</title>
+<style>
+:root{color-scheme:dark;--bg:#08090a;--line:#292b30;--fg:#f4f4f5;--muted:#92949b;--green:#91d6aa;--amber:#e8c477}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#24272a 0,transparent 42%),var(--bg);color:var(--fg);font:15px/1.55 Arial,Helvetica,sans-serif;padding:26px 16px 40px}main{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 32px}.brand{font-size:13px;letter-spacing:2px;font-weight:800}.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 10px;letter-spacing:1px}h1{font-size:clamp(30px,7vw,46px);letter-spacing:-1.8px;line-height:1.05;margin:0 0 10px}p{color:var(--muted);margin:0 0 22px}.panel{background:linear-gradient(145deg,#151719,#101113);border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}.section{font-size:11px;color:#b6b8be;letter-spacing:1.6px;font-weight:800;margin:0 0 14px}.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #25272a}.row:first-of-type{border-top:0}.name{font-size:13px}.value{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}.state{color:var(--green)}.warn{color:var(--amber)}input{width:100%;height:48px;border:1px solid #34373c;border-radius:10px;background:#090a0b;color:var(--fg);padding:0 13px;font-size:16px;outline:none}input:focus{border-color:#a1a1aa}button{height:48px;border:1px solid #f4f4f5;border-radius:10px;background:#f4f4f5;color:#08090a;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:0 18px;cursor:pointer}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.secondary{background:#181a1d;color:#eee;border-color:#36393e}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bfc1c7;font:11px/1.6 ui-monospace,monospace;background:#090a0b;border:1px solid #25272a;border-radius:10px;padding:13px;margin:12px 0 0}.note{font-size:12px;color:var(--amber);background:#241e12;border:1px solid #514126;border-radius:10px;padding:13px;margin-top:16px}footer{text-align:center;color:#686b72;font-size:10px;letter-spacing:1.2px;margin-top:30px}
+</style></head>
+<body><main>
+<header class="top"><div class="brand">VH <span style="color:#8c9097">HEN</span></div><div class="tag">SAFE DIAGNOSTICS · 14.02</div></header>
+<h1>System check</h1><p>Безопасная предварительная диагностика браузера. Ничего не устанавливает и не запускает эксплойты.</p>
+<section class="panel"><div class="section">FIRMWARE</div>
+<div class="row"><span class="name">Версия из браузера</span><span class="value" id="detected">Проверка…</span></div>
+<label class="name" for="firmware">Если версия не определилась, введи её вручную</label><div style="margin-top:9px"><input id="firmware" inputmode="decimal" autocomplete="off" placeholder="Например, 14.02"></div>
+<div class="actions"><button id="check">ПРОВЕРИТЬ</button><button class="secondary" id="reset">СБРОСИТЬ</button></div>
+<div class="row" style="margin-top:10px"><span class="name">Результат проверки</span><span class="value warn" id="result">Не проверено</span></div></section>
+<section class="panel"><div class="section">BROWSER CAPABILITIES</div><div id="checks"></div></section>
+<section class="panel"><div class="section">DIAGNOSTIC REPORT</div><div class="value" style="text-align:left">Отчёт можно скопировать и отправить разработчику. Он содержит строку User-Agent браузера.</div><pre id="report">Нажми «ПРОВЕРИТЬ», чтобы сформировать отчёт.</pre><div class="actions"><button class="secondary" id="copy">КОПИРОВАТЬ ОТЧЁТ</button></div></section>
+<div class="note">Важно: эта страница не подтверждает наличие jailbreak и не проверяет уязвимости. Для точной версии используй «Настройки → Система → Информация о системе».</div>
+<footer>VH MODS · RESEARCH BUILD · NO EXPLOIT CODE</footer></main>
+<script>
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)},ua=navigator.userAgent||"";
+var match=ua.match(/PlayStation\s*4\s*[/; ]\s*([0-9]+\.[0-9]+)/i)||ua.match(/PS4.*?([0-9]+\.[0-9]+)/i),auto=match?match[1]:"";
+$("detected").textContent=auto||"Не определена";if(auto)$("firmware").value=auto;
+var tests=[];
+function add(label,ok,detail){tests.push({label:label,ok:!!ok,detail:detail||(ok?"Доступно":"Недоступно")})}
+function run(){tests=[];
+add("JavaScript",true,"Выполняется");add("Fetch API",typeof window.fetch==="function");add("Promise",typeof window.Promise==="function");add("TextEncoder",typeof window.TextEncoder==="function");add("WebAssembly",typeof window.WebAssembly==="object");
+var storage=false;try{var k="vh_diag_"+Date.now();localStorage.setItem(k,"1");storage=localStorage.getItem(k)==="1";localStorage.removeItem(k)}catch(e){}
+add("Local Storage",storage,storage?"Тестовая запись/чтение прошла":"Недоступно или запрещено");add("Online",navigator.onLine===true,navigator.onLine===true?"Браузер сообщает о сети":"Сеть не подтверждена");
+$("checks").innerHTML="";tests.forEach(function(t){var row=document.createElement("div");row.className="row";var n=document.createElement("span");n.className="name";n.textContent=t.label;var v=document.createElement("span");v.className="value "+(t.ok?"state":"warn");v.textContent=(t.ok?"OK · ":"CHECK · ")+t.detail;row.appendChild(n);row.appendChild(v);$("checks").appendChild(row)});
+var fw=$("firmware").value.trim(),valid=/^14\.02$/.test(fw);$("result").textContent=valid?"14.02 введена — совпадает с целью":"Версия не подтверждена";$("result").className="value "+(valid?"state":"warn");
+$("report").textContent=["VH HEN DIAGNOSTICS","Build: research / read-only","Firmware from UA: "+(auto||"unknown"),"Firmware entered: "+(fw||"not provided"),"Exact target match: "+(valid?"yes":"no"),"User-Agent: "+ua,"Online: "+navigator.onLine,"","Browser checks:"].concat(tests.map(function(t){return(t.ok?"[OK] ":"[CHECK] ")+t.label+": "+t.detail}),["","No exploit executed. No package installed. No kernel or persistent system changes made."]).join("\n")}
+$("check").addEventListener("click",run);$("reset").addEventListener("click",function(){$("firmware").value="";$("result").textContent="Не проверено";$("result").className="value warn";$("report").textContent="Нажми «ПРОВЕРИТЬ», чтобы сформировать отчёт."});
+$("copy").addEventListener("click",function(){var s=$("report").textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){$("copy").textContent="СКОПИРОВАНО"}).catch(function(){$("copy").textContent="НЕ УДАЛОСЬ СКОПИРОВАТЬ"})}else{$("copy").textContent="КОПИРОВАНИЕ НЕ ПОДДЕРЖИВАЕТСЯ"}});run()})();
+</script></body></html>
