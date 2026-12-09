@@ -25,3 +25,9 @@ jobs:
         run: python -m unittest discover -s vh-hen/tests -p 'test_*.py' -v
       - name: Run diagnostics behavior tests
         run: node --test vh-hen/tests/diagnostics.test.js
+      - name: Configure native safety core
+        run: cmake -S vh-hen/core -B build/vh-hen -DCMAKE_BUILD_TYPE=Release
+      - name: Build native safety core
+        run: cmake --build build/vh-hen --parallel 2
+      - name: Run native safety-core tests
+        run: ctest --test-dir build/vh-hen --output-on-failure
