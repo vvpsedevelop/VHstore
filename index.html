@@ -50,7 +50,7 @@ document.querySelectorAll("[data-setting]").forEach(function(el){el.addEventList
 document.getElementById("language").addEventListener("change",save);
 document.getElementById("reset").addEventListener("click",function(){try{localStorage.removeItem("vh.settings")}catch(e){}load();event("Settings restored to defaults")});
 document.getElementById("clear").addEventListener("click",function(){log.textContent="[VH] Log cleared";event("Log cleared")});
-document.getElementById("details").addEventListener("click",function(){location.href="vh-hen/STATUS.md"});
+document.getElementById("details").addEventListener("click",function(){location.href="https://github.com/vvpsedevelop/VHstore/blob/main/vh-hen/STATUS.md"});
 load();
 try{var s=JSON.parse(localStorage.getItem("vh.settings")||"{}");if(s.autoDiag!==false)event("Browser diagnostics page available; no exploit is run")}catch(e){}
 if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.style.scrollBehavior="auto";
