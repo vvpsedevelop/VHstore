@@ -126,6 +126,24 @@ int main() {
         vh::transition_runtime(RuntimeState::Dormant, RuntimeState::Active, true, false);
     expect(!invalid.allowed, "invalid state jump rejected");
 
+    const auto unknown_current = vh::transition_runtime(
+        static_cast<RuntimeState>(999), RuntimeState::Prepared, true, false);
+    expect(!unknown_current.allowed &&
+           unknown_current.reason == "unknown runtime state",
+           "unknown current runtime state fails closed");
+
+    const auto unknown_requested = vh::transition_runtime(
+        RuntimeState::Dormant, static_cast<RuntimeState>(999), true, true);
+    expect(!unknown_requested.allowed &&
+           unknown_requested.next == RuntimeState::Dormant,
+           "unknown requested runtime state fails closed");
+
+    const auto failed_without_cleanup = vh::transition_runtime(
+        RuntimeState::Failed, RuntimeState::Dormant, false, false);
+    expect(!failed_without_cleanup.allowed &&
+           failed_without_cleanup.next == RuntimeState::Failed,
+           "failed runtime cannot reset without confirmed cleanup");
+
     const auto failure =
         vh::transition_runtime(RuntimeState::Active, RuntimeState::Failed, false, false);
     expect(failure.allowed && failure.next == RuntimeState::Failed,
