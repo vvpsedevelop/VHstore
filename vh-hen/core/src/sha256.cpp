@@ -1,10 +1,7 @@
 #include "vh/sha256.hpp"
 
 #include <array>
-#include <cstdint>
-#include <iomanip>
-#include <sstream>
-#include <vector>
+#include <limits>
 
 namespace vh {
 namespace {
@@ -21,56 +18,116 @@ constexpr std::array<std::uint32_t, 64> k = {
 constexpr std::uint32_t rotr(std::uint32_t x, unsigned n) noexcept {
     return (x >> n) | (x << (32u - n));
 }
+constexpr char hex_digit(unsigned value) noexcept {
+    return "0123456789abcdef"[value & 0x0fu];
+}
+int hex_value(char c) noexcept {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+}
+
+Sha256Context::Sha256Context() noexcept
+    : state_{0x6a09e667u,0xbb67ae85u,0x3c6ef372u,0xa54ff53au,
+             0x510e527fu,0x9b05688cu,0x1f83d9abu,0x5be0cd19u} {}
+
+void Sha256Context::transform(const std::uint8_t* block) noexcept {
+    std::array<std::uint32_t, 64> w{};
+    for (std::size_t i = 0; i < 16u; ++i) {
+        const std::size_t p = i * 4u;
+        w[i] = (static_cast<std::uint32_t>(block[p]) << 24u) |
+               (static_cast<std::uint32_t>(block[p + 1u]) << 16u) |
+               (static_cast<std::uint32_t>(block[p + 2u]) << 8u) |
+               static_cast<std::uint32_t>(block[p + 3u]);
+    }
+    for (std::size_t i = 16u; i < 64u; ++i) {
+        const auto s0 = rotr(w[i-15u],7u) ^ rotr(w[i-15u],18u) ^ (w[i-15u] >> 3u);
+        const auto s1 = rotr(w[i-2u],17u) ^ rotr(w[i-2u],19u) ^ (w[i-2u] >> 10u);
+        w[i] = w[i-16u] + s0 + w[i-7u] + s1;
+    }
+    auto a=state_[0], b=state_[1], c=state_[2], d=state_[3];
+    auto e=state_[4], f=state_[5], g=state_[6], h=state_[7];
+    for (std::size_t i = 0; i < 64u; ++i) {
+        const auto s1 = rotr(e,6u) ^ rotr(e,11u) ^ rotr(e,25u);
+        const auto ch = (e & f) ^ ((~e) & g);
+        const auto t1 = h + s1 + ch + k[i] + w[i];
+        const auto s0 = rotr(a,2u) ^ rotr(a,13u) ^ rotr(a,22u);
+        const auto maj = (a & b) ^ (a & c) ^ (b & c);
+        const auto t2 = s0 + maj;
+        h=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+t2;
+    }
+    state_[0]+=a; state_[1]+=b; state_[2]+=c; state_[3]+=d;
+    state_[4]+=e; state_[5]+=f; state_[6]+=g; state_[7]+=h;
+}
+
+bool Sha256Context::update(std::string_view chunk) noexcept {
+    if (finalized_ || chunk.size() > std::numeric_limits<std::uint64_t>::max() - total_bytes_)
+        return false;
+    total_bytes_ += static_cast<std::uint64_t>(chunk.size());
+    std::size_t offset = 0;
+    if (buffered_ != 0u) {
+        const auto take = (chunk.size() < 64u - buffered_) ? chunk.size() : 64u - buffered_;
+        for (std::size_t i = 0; i < take; ++i)
+            buffer_[buffered_ + i] = static_cast<std::uint8_t>(static_cast<unsigned char>(chunk[i]));
+        buffered_ += take;
+        offset += take;
+        if (buffered_ == 64u) {
+            transform(buffer_.data());
+            buffered_ = 0u;
+        }
+    }
+    while (chunk.size() - offset >= 64u) {
+        std::array<std::uint8_t, 64> block{};
+        for (std::size_t i = 0; i < 64u; ++i)
+            block[i] = static_cast<std::uint8_t>(static_cast<unsigned char>(chunk[offset + i]));
+        transform(block.data());
+        offset += 64u;
+    }
+    while (offset < chunk.size())
+        buffer_[buffered_++] = static_cast<std::uint8_t>(static_cast<unsigned char>(chunk[offset++]));
+    return true;
+}
+
+std::string Sha256Context::finalize() {
+    if (finalized_) return digest_;
+    const std::uint64_t bit_length = total_bytes_ * 8u;
+    buffer_[buffered_++] = 0x80u;
+    if (buffered_ > 56u) {
+        while (buffered_ < 64u) buffer_[buffered_++] = 0u;
+        transform(buffer_.data());
+        buffered_ = 0u;
+    }
+    while (buffered_ < 56u) buffer_[buffered_++] = 0u;
+    for (int shift = 56; shift >= 0; shift -= 8)
+        buffer_[buffered_++] = static_cast<std::uint8_t>((bit_length >> shift) & 0xffu);
+    transform(buffer_.data());
+
+    digest_.reserve(64u);
+    for (const auto word : state_) {
+        for (int shift = 28; shift >= 0; shift -= 4)
+            digest_.push_back(hex_digit(word >> static_cast<unsigned>(shift)));
+    }
+    finalized_ = true;
+    return digest_;
 }
 
 std::string sha256_hex(std::string_view data) {
-    std::vector<std::uint8_t> message;
-    message.reserve(data.size() + 72u);
-    for (const unsigned char byte : data) message.push_back(byte);
-    const std::uint64_t bit_length = static_cast<std::uint64_t>(message.size()) * 8u;
-    message.push_back(0x80u);
-    while ((message.size() % 64u) != 56u) message.push_back(0u);
-    for (int shift = 56; shift >= 0; shift -= 8)
-        message.push_back(static_cast<std::uint8_t>((bit_length >> shift) & 0xffu));
+    Sha256Context context;
+    (void)context.update(data);
+    return context.finalize();
+}
 
-    std::array<std::uint32_t, 8> h = {
-        0x6a09e667u,0xbb67ae85u,0x3c6ef372u,0xa54ff53au,
-        0x510e527fu,0x9b05688cu,0x1f83d9abu,0x5be0cd19u
-    };
-
-    for (std::size_t offset = 0; offset < message.size(); offset += 64u) {
-        std::array<std::uint32_t, 64> w{};
-        for (std::size_t i = 0; i < 16u; ++i) {
-            const std::size_t p = offset + i * 4u;
-            w[i] = (static_cast<std::uint32_t>(message[p]) << 24u) |
-                   (static_cast<std::uint32_t>(message[p + 1u]) << 16u) |
-                   (static_cast<std::uint32_t>(message[p + 2u]) << 8u) |
-                   static_cast<std::uint32_t>(message[p + 3u]);
-        }
-        for (std::size_t i = 16u; i < 64u; ++i) {
-            const auto s0 = rotr(w[i-15u],7u) ^ rotr(w[i-15u],18u) ^ (w[i-15u] >> 3u);
-            const auto s1 = rotr(w[i-2u],17u) ^ rotr(w[i-2u],19u) ^ (w[i-2u] >> 10u);
-            w[i] = w[i-16u] + s0 + w[i-7u] + s1;
-        }
-
-        auto a=h[0], b=h[1], c=h[2], d=h[3], e=h[4], f=h[5], g=h[6], hh=h[7];
-        for (std::size_t i = 0; i < 64u; ++i) {
-            const auto s1 = rotr(e,6u) ^ rotr(e,11u) ^ rotr(e,25u);
-            const auto ch = (e & f) ^ ((~e) & g);
-            const auto temp1 = hh + s1 + ch + k[i] + w[i];
-            const auto s0 = rotr(a,2u) ^ rotr(a,13u) ^ rotr(a,22u);
-            const auto maj = (a & b) ^ (a & c) ^ (b & c);
-            const auto temp2 = s0 + maj;
-            hh=g; g=f; f=e; e=d+temp1; d=c; c=b; b=a; a=temp1+temp2;
-        }
-        h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=d;
-        h[4]+=e; h[5]+=f; h[6]+=g; h[7]+=hh;
+bool sha256_matches_hex(std::string_view actual, std::string_view expected) noexcept {
+    if (actual.size() != 64u || expected.size() != 64u) return false;
+    unsigned difference = 0u;
+    for (std::size_t i = 0; i < 64u; ++i) {
+        const int a = hex_value(actual[i]);
+        const int b = hex_value(expected[i]);
+        difference |= static_cast<unsigned>((a < 0 || b < 0) ? 1 : (a ^ b));
     }
-
-    std::ostringstream out;
-    out << std::hex << std::setfill('0');
-    for (const auto word : h) out << std::setw(8) << word;
-    return out.str();
+    return difference == 0u;
 }
 
 } // namespace vh
