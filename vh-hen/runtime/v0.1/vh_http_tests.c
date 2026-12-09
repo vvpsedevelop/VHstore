@@ -33,8 +33,8 @@ int main(void) {
     char boundary[VH_HTTP_MAX_REQUEST_LINE + 2U];
     memset(boundary, 'x', sizeof(boundary));
     memcpy(boundary, "GET ", 4U);
-    boundary[sizeof(boundary) - 10U] = ' ';
-    memcpy(boundary + sizeof(boundary) - 9U, "HTTP/1.1", 8U);
+    boundary[sizeof(boundary) - 11U] = ' ';
+    memcpy(boundary + sizeof(boundary) - 10U, "HTTP/1.1", 8U);
     boundary[sizeof(boundary) - 2U] = '\r';
     boundary[sizeof(boundary) - 1U] = '\n';
     assert(vh_http_route_request(boundary, sizeof(boundary)) == VH_HTTP_NOT_FOUND);
