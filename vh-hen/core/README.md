@@ -12,11 +12,12 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - unreviewed runtime implementations remain blocked even after opt-in;
 - a pure runtime lifecycle state machine with explicit stop and cleanup-confirmed reset paths;
 - module metadata validation for identifiers, version strings, SHA-256 digest *format*, firmware range, ABI compatibility, known capability bits, review flag, trusted-signer flag, and prohibition of auto-start;
-- a draft C-compatible payload ABI with a narrow host callback table, explicit status codes, and a C11 header smoke test.
+- a draft C-compatible payload ABI with a narrow host callback table, explicit status codes, and a C11 header smoke test;
+- a SHA-256 implementation with standard known-answer tests for empty input, `abc`, and a multi-block message.
 
 ## Important module-validation boundary
 
-The manifest validator checks metadata only. It does **not** compute or verify a file hash, validate a cryptographic signature, load a module, or execute code. The signer/review fields are policy inputs supplied by a future trusted verifier; they are not proof by themselves. No dynamic module loader exists.
+The manifest validator checks metadata only. The SHA-256 utility can compute a digest over bytes supplied by a caller, but no filesystem reader currently streams module files into it. VH does **not** validate cryptographic signatures, load modules, or execute code. The signer/review fields are policy inputs supplied by a future trusted verifier; they are not proof by themselves. No dynamic module loader exists.
 
 The catalog and lifecycle state machine describe policy only. They do not implement any listed service, execute a payload, or communicate with a PS4.
 
