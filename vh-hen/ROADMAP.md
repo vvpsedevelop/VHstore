@@ -17,6 +17,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | OpenSSL EVP Ed25519 host verifier | Implemented; real sign/verify/tamper tests in CI |
 | Foundation | Verify exact signed bytes before parsing manifest | Implemented; integration tests in CI |
 | Foundation | Verify module digest, firmware, ABI and local review policy | Implemented; host integration tests in CI |
+| Foundation | Bounded streaming signed-module verification | Implemented; callback, size-limit and failure tests in CI |
 | Foundation | Signed-manifest byte/trust contract | Drafted; review pending |
 | Foundation | Production trusted-key provisioning, rotation, revocation | Not implemented |
 | Foundation | Signed package envelope and key/signature transport | Not implemented |
