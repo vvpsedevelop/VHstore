@@ -9,11 +9,16 @@ This is a **host-buildable policy library**, not a PS4 payload or jailbreak.
 - runtime features disabled by default and persistent writes blocked without separate consent;
 - a pure runtime lifecycle state machine;
 - module metadata validation for identifiers, versions, digest format, firmware range, ABI, capabilities, review state, and auto-start prohibition;
+- a bounded fixed-order `VH-MANIFEST/1` parser (1024-byte limit, strict LF format, duplicate/reordered/unknown-field rejection, canonical decimal integers);
 - a draft C-compatible payload ABI and C11 header smoke test;
 - incremental SHA-256 with bounded memory and standard known-answer tests;
 - bounded callback stream hashing with a fixed 4 KiB maximum buffer and byte limit;
 - detached-signature policy with a trusted-key allowlist and fail-closed rejection;
 - optional real Ed25519 verification through OpenSSL EVP when OpenSSL Crypto is found.
+
+## Manifest parser boundary
+
+`parse_module_manifest` accepts a caller-owned byte view and returns string-view fields into that same buffer. The buffer must remain alive while those views are used. It parses metadata only; it does not verify a signature, read files, establish signer/reviewer trust, validate module semantics, or execute code. Any future verifier and parser caller must use the same exact byte sequence. See [the signed-manifest contract](../SIGNED-MANIFEST.md).
 
 ## Ed25519 backend
 
@@ -27,7 +32,7 @@ OpenSSL is optional for generic host builds. If it is absent, the backend is not
 
 The manifest validator checks metadata only. Its signer/review booleans are policy inputs, not cryptographic proof. The SHA-256 and stream adapters process caller-supplied bytes; no filesystem reader or PS4 storage access is connected.
 
-A valid Ed25519 signature proves that the corresponding private key signed the exact bytes. It does not prove that code is safe, reviewed, compatible, or authorized to execute. No production trusted-key allowlist, release-signing process, strict manifest parser, package format, or dynamic module loader exists.
+A valid Ed25519 signature proves that the corresponding private key signed the exact bytes. It does not prove that code is safe, reviewed, compatible, or authorized to execute. No production trusted-key allowlist, release-signing process, signed package envelope, PS4 crypto backend, or dynamic module loader exists.
 
 The feature catalog and lifecycle state machine are policy only. They do not implement services, execute a payload, or communicate with a PS4.
 
