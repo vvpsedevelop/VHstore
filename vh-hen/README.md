@@ -2,9 +2,13 @@
 
 VH HEN is an independent homebrew-enabler research project for PlayStation 4. The initial target is firmware **14.02**.
 
-> **Development status: research scaffold only. No installable payload or PKG is published.**
+> **Development status: research scaffold + safe browser diagnostics. No installable VH HEN payload or PKG is published.**
 >
-> This repository does not currently contain a working jailbreak, kernel exploit, GoldHEN replacement, or firmware installer. Do not install files from this project on a console.
+> This repository does not currently contain a working VH HEN jailbreak payload, kernel exploit implementation, or firmware installer. Do not install files from this project on a console.
+
+## Current deliverable
+
+Open [VH HEN Diagnostics](diagnostics.html) from a PS4 or desktop browser. It performs read-only browser and firmware checks, shows the reported browser user-agent, and produces a diagnostic report. It does not run an exploit, patch the kernel, install packages, or modify persistent console storage. User-agent detection is best-effort; verify firmware in **Settings → System → System Information**.
 
 ## Project rules
 
@@ -18,21 +22,21 @@ VH HEN is an independent homebrew-enabler research project for PlayStation 4. Th
 
 ## Firmware 14.02 research
 
-The public PS4 exploit references list 14.02 with a WebKit userland entry point and the Afterglow kernel stage. This is not interchangeable with older exploit chains. Public PS4HEN v2.2.0 compatibility material lists support only through firmware 13.00, so it cannot be treated as a ready-made 14.02 base.
+Public references list Slopkit as a WebKit userland entry point and Afterglow as a kernel stage for 14.02. These are research references, not code integrated into VH. An exploit chain and a HEN payload are separate components.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) before making any compatibility claim.
 
 ## Planned architecture
 
-- **VH Loader** — version and prerequisite checks; no exploit execution until the exact 14.02 chain is independently validated.
-- **VH Core** — the HEN payload and narrowly scoped runtime patches.
+- **VH Loader** — exact version and prerequisite checks.
+- **VH Core** — independently developed HEN payload and narrowly scoped runtime changes.
 - **VH Services** — individually opt-in services such as FTP, package installation, and logging.
 - **VH Plugins** — explicit allow-list, integrity checks, and per-plugin opt-in.
 - **VH Manager** — settings and status UI; never reports success unless the underlying service confirms it.
 
 ## Build and release policy
 
-The current repository state is documentation and project scaffolding only. No PKG should be generated or advertised as installable until the payload source, build toolchain, static checks, and physical-console test matrix are in place.
+No PKG should be generated or advertised as installable until the payload source, build toolchain, static checks, and physical-console test matrix are in place.
 
 ## Safety
 
