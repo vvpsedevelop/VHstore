@@ -68,3 +68,7 @@ cmake -S . -B build -DVH_ENABLE_OPENSSL_ED25519=ON
 A passing desktop test validates only the host library. It does not demonstrate PS4 compatibility, validate an exploit chain, or make any feature safe to run on a console.
 
 See [VH Payload ABI v1 draft](../ABI-V1.md). The ABI is a contract only; no loader or module entrypoint invocation exists.
+
+## Runtime lifecycle hardening
+
+The pure lifecycle transition function rejects unknown enum values before evaluating transitions. This prevents invalid or forward-version state values from being treated as valid runtime states. Tests cover unknown current/requested states and require explicit cleanup confirmation before resetting a failed/stopped state. The `cleanup_confirmed` argument remains a caller assertion; this library does not perform or verify cleanup itself.
