@@ -74,10 +74,16 @@ then verifies the signature through the real OpenSSL backend. It also checks
 that a one-byte message modification and a modified signature are rejected.
 This is a host test, not a release-signing setup or production key ceremony.
 
+## Signed module validation
+
+The host library also exposes `verify_signed_module_bytes`. It verifies the exact manifest bytes, parses the same bytes, checks the caller-supplied module byte view against the SHA-256 digest in the signed manifest, and validates firmware range, ABI, capability bits, and a separately supplied local-review decision. The local-review input is an external policy assertion, never a manifest field. CI exercises this pipeline using a real ephemeral Ed25519 test key and rejects module-byte substitution.
+
+This API accepts bytes already supplied by its caller. It is not a package reader and does not access PS4 storage, unpack an archive, install, map, or execute a module.
+
 ## Remaining gaps
 
 - No production trusted public keys or key provisioning/rotation/revocation.
-- No signed package envelope or key-ID/signature transport format.
+- No signed package container/envelope or key-ID/signature transport format.
 - No cryptographic integration for a PS4 target.
 - No package reader, module loader, or module execution authorization.
 
