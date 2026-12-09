@@ -40,6 +40,6 @@ SignedModuleResult verify_signed_module_bytes(
     const FirmwareVersion& firmware,
     std::uint32_t host_abi_major,
     std::uint32_t host_abi_minor,
-    bool reviewed_by_local_policy) noexcept;
+    bool reviewed_by_local_policy);
 
 } // namespace vh
