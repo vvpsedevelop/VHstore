@@ -2,13 +2,16 @@
 
 VH HEN is an independent homebrew-enabler research project for PlayStation 4. The initial target is firmware **14.02**.
 
-> **Development status: research scaffold + safe browser diagnostics. No installable VH HEN payload or PKG is published.**
->
-> This repository does not currently contain a working VH HEN jailbreak payload, kernel exploit implementation, or firmware installer. Do not install files from this project on a console.
+> **Development status: safe browser diagnostics + host-buildable policy core. No installable VH HEN payload or PKG is published.**
 
-## Current deliverable
+This repository does not currently contain a working VH HEN jailbreak payload, kernel exploit implementation, or firmware installer. Do not install files from this project on a console.
 
-Open [VH HEN Diagnostics](diagnostics.html) from a PS4 or desktop browser. It performs read-only browser and firmware checks, shows the reported browser user-agent, and produces a diagnostic report. It does not run an exploit, patch the kernel, install packages, or modify persistent console storage. User-agent detection is best-effort; verify firmware in **Settings → System → System Information**.
+## Current deliverables
+
+- [VH HEN Diagnostics](diagnostics.html): read-only browser and firmware checks. No exploit execution, package installation, kernel patching, or persistent console writes.
+- [VH HEN safety core](core/README.md): desktop-buildable C++ policy library for strict firmware parsing and fail-closed feature gating. It is not a PS4 binary.
+
+User-agent detection is best-effort; verify firmware in **Settings → System → System Information**.
 
 ## Project rules
 
