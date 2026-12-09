@@ -1,3 +1,6 @@
+import ast
+import re
+
 import pathlib
 import sys
 
@@ -27,3 +30,29 @@ print(f"VH HEN payload checks passed ({len(binary)} bytes)")
 assert "#define VH_EINTR 4" in source
 assert "if(n==-VH_EINTR)continue;" in source
 assert "if(n<=0||(u64)n>length-offset)return n;" in source
+
+
+# Keep every hard-coded HTTP Content-Length synchronized with its actual body.
+for response_name in (
+    "vh_status_response",
+    "vh_not_found_response",
+    "vh_method_response",
+    "vh_bad_request_response",
+):
+    match = re.search(
+        rf"static const char {response_name}\\[\\] =(?P<parts>.*?);",
+        source,
+        flags=re.DOTALL,
+    )
+    assert match, f"missing response constant: {response_name}"
+    literals = re.findall(r'"(?:\\\\.|[^"\\\\])*"', match.group("parts"))
+    response = "".join(ast.literal_eval(item) for item in literals)
+    headers, separator, body_text = response.partition("\\r\\n\\r\\n")
+    assert separator, f"missing header/body separator: {response_name}"
+    length_match = re.search(r"(?im)^Content-Length: (\\d+)\\r?$", headers)
+    assert length_match, f"missing Content-Length: {response_name}"
+    actual_length = len(body_text.encode("utf-8"))
+    declared_length = int(length_match.group(1))
+    assert declared_length == actual_length, (
+        f"{response_name}: Content-Length {declared_length} != body bytes {actual_length}"
+    )
