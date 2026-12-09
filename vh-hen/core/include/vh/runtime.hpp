@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string_view>
 
 namespace vh {
@@ -13,9 +14,19 @@ enum class RuntimeState {
     Failed
 };
 
+enum class TransitionCode : std::uint8_t {
+    Allowed = 0,
+    UnknownState = 1,
+    DuplicateTransition = 2,
+    FeatureGateDenied = 3,
+    CleanupRequired = 4,
+    InvalidTransition = 5
+};
+
 struct TransitionDecision {
     bool allowed;
     RuntimeState next;
+    TransitionCode code;
     std::string_view reason;
 };
 
