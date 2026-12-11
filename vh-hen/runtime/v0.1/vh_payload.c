@@ -48,6 +48,9 @@ static i64 vh_write_all(i64 fd,const char *data,u64 length){
 static long vh_socket_read(void *context,char *buffer,size_t capacity){
  return (long)vh_syscall3(SYS_read,(i64)context,(i64)buffer,(i64)capacity);
 }
+static long vh_socket_write(void *context,const char *buffer,size_t length){
+ return (long)vh_syscall3(SYS_write,(i64)context,(i64)buffer,(i64)length);
+}
 static const char vh_home_response[]="HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 2597\r\n\r\n<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>VH HEN</title><style>*{box-sizing:border-box}body{margin:0;background:#09090b;color:#f4f4f5;font:16px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.wrap{width:100%;max-width:560px}.mark{font-size:12px;letter-spacing:.24em;color:#a1a1aa}.panel{margin-top:18px;border:1px solid #27272a;border-radius:18px;background:#121214;padding:24px}.title{font-size:30px;font-weight:700;letter-spacing:-.04em}.muted{color:#a1a1aa;font-size:13px}.status{margin:22px 0;padding:14px;border:1px solid #27272a;border-radius:12px;display:flex;justify-content:space-between;gap:12px}.dot{color:#a3e635}input{width:100%;margin:10px 0;padding:14px;background:#09090b;border:1px solid #3f3f46;border-radius:10px;color:#fff;font:inherit}button{width:100%;padding:14px;border:0;border-radius:10px;background:#f4f4f5;color:#09090b;font-weight:700;font-size:15px}#result{min-height:20px;margin-top:12px;color:#a1a1aa;font-size:13px}</style></head><body><main class=\"wrap\"><div class=\"mark\">VH PROJECTS / LOCAL MANAGER</div><section class=\"panel\"><div class=\"title\">VH HEN</div><div class=\"muted\">First-session runtime / local control panel</div><div class=\"status\"><span>Runtime status</span><strong id=\"state\">Checking...</strong></div><div class=\"muted\">PS4 system notification</div><input id=\"message\" maxlength=\"120\" placeholder=\"Enter a short message\" value=\"VH HEN is running\"><button id=\"send\">Send notification</button><div id=\"result\"></div></section><p class=\"muted\">Local-only interface / port 9021 / no firmware changes</p></main><script>(function(){function status(){var x=new XMLHttpRequest();x.open(\"GET\",\"/status\",true);x.onreadystatechange=function(){if(x.readyState===4){var el=document.getElementById(\"state\");if(x.status===200){try{var d=JSON.parse(x.responseText);el.textContent=d.version+\" / \"+d.state;el.className=\"dot\";}catch(e){el.textContent=\"Invalid response\";}}else{el.textContent=\"Unavailable\";}}};x.send();}document.getElementById(\"send\").onclick=function(){var m=document.getElementById(\"message\").value;if(!m){document.getElementById(\"result\").textContent=\"Enter a message first.\";return;}var x=new XMLHttpRequest();x.open(\"GET\",\"/notify?message=\"+encodeURIComponent(m),true);x.onreadystatechange=function(){if(x.readyState===4){document.getElementById(\"result\").textContent=x.status===202?\"Notification sent.\":\"Notification failed (\"+x.status+\").\";}};x.send();};status();})();</script></body></html>";
 static const char vh_status_response[]=
  "HTTP/1.1 200 OK\r\n"
@@ -64,34 +67,6 @@ static const char vh_notify_response[]="HTTP/1.1 202 Accepted\r\nContent-Type: a
 static const char vh_notify_failed_response[]="HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 13\r\n\r\n{\"ok\":false}\n";
 static const char vh_bad_request_response[]=
  "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 24\r\n\r\n{\"error\":\"bad_request\"}\n";
-/* Rebuild Content-Length from the actual compiled response body. This avoids
- * stale hand-counted lengths truncating the local manager or JSON responses. */
-static i64 vh_write_response(i64 fd, const char *response, u64 total_length) {
- const char *separator=0;
- const char *length_field=0;
- for(u64 i=0;i+3U<total_length;++i){
-  if(!separator&&response[i]=='\r'&&response[i+1U]=='\n'&&response[i+2U]=='\r'&&response[i+3U]=='\n')separator=response+i+4U;
-  if(!length_field&&i+15U<total_length){
-   static const char key[]="Content-Length: ";
-   u32 j=0;while(j<sizeof(key)-1U&&response[i+j]==key[j])++j;
-   if(j==sizeof(key)-1U)length_field=response+i;
-  }
- }
- if(!separator||!length_field||length_field>=separator)return -1;
- const char *digits=length_field+16U;
- const char *line_end=digits;
- while(line_end<separator&&*line_end>='0'&&*line_end<='9')++line_end;
- if(line_end==digits||line_end>=separator||line_end[0]!='\r'||line_end[1]!='\n')return -1;
- u64 body_length=total_length-(u64)(separator-response);
- i64 written=vh_write_all(fd,response,(u64)(digits-response));
- if(written!=(i64)(digits-response))return -1;
- char number[21];u32 used=0;
- do{number[used++]=(char)('0'+(body_length%10U));body_length/=10U;}while(body_length&&used<sizeof(number));
- while(used){char c=number[--used];if(vh_write_all(fd,&c,1U)!=1)return -1;}
- written=vh_write_all(fd,line_end,(u64)(separator-line_end));
- if(written!=(i64)(separator-line_end))return -1;
- return vh_write_all(fd,separator,total_length-(u64)(separator-response));
-}
 static void vh_send_route(i64 client, vh_http_route route, const char *request, size_t request_length) {
  const char *response=vh_bad_request_response;
  u64 length=sizeof(vh_bad_request_response)-1U;
@@ -100,7 +75,7 @@ static void vh_send_route(i64 client, vh_http_route route, const char *request, 
  else if(route==VH_HTTP_NOT_FOUND){response=vh_not_found_response;length=sizeof(vh_not_found_response)-1U;}
  else if(route==VH_HTTP_METHOD_NOT_ALLOWED){response=vh_method_response;length=sizeof(vh_method_response)-1U;}
  else if(route==VH_HTTP_NOTIFY){char message[160];if(vh_http_decode_notification(request,request_length,message,sizeof(message))&&vh_notify(message)){response=vh_notify_response;length=sizeof(vh_notify_response)-1U;}else{response=vh_notify_failed_response;length=sizeof(vh_notify_failed_response)-1U;}}
- vh_write_response(client,response,length);
+ vh_http_write_response(vh_socket_write,(void *)client,response,(size_t)length,VH_EINTR);
 }
 __attribute__((used,noinline,section(".text.vh_payload_entry")))
 void *vh_payload_entry(void *unused){
