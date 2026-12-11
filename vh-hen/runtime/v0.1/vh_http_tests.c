@@ -19,6 +19,13 @@ int main(void) {
     expect_route("GET\t/status HTTP/1.1\r\n", VH_HTTP_BAD_REQUEST);
     expect_route("GET /status HTTP/1.1\n", VH_HTTP_BAD_REQUEST);
     expect_route("GET /status HTTP/1.1\r\n", VH_HTTP_STATUS);
+    expect_route(" get /status HTTP/1.1\r\n", VH_HTTP_BAD_REQUEST);
+    expect_route("get /status HTTP/1.1\r\n", VH_HTTP_METHOD_NOT_ALLOWED);
+    expect_route("GET /status HTTP/1.1 \r\n", VH_HTTP_BAD_REQUEST);
+    expect_route("GET /status HTTP/1.1\r\nignored", VH_HTTP_STATUS);
+    expect_route("GET /status\x7f HTTP/1.1\r\n", VH_HTTP_BAD_REQUEST);
+    expect_route("GET /status\x01 HTTP/1.1\r\n", VH_HTTP_BAD_REQUEST);
+    expect_route("DELETE /status HTTP/1.1\r\n", VH_HTTP_METHOD_NOT_ALLOWED);
     assert(vh_http_route_request(NULL, 0U) == VH_HTTP_BAD_REQUEST);
     assert(vh_http_route_request("GET /status HTTP/1.1\r\n", 0U) == VH_HTTP_BAD_REQUEST);
     assert(vh_http_route_request(NULL, 32U) == VH_HTTP_BAD_REQUEST);
