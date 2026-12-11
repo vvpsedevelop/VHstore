@@ -103,13 +103,13 @@ int main(void) {
     assert(vh_http_decode_notification(control_notify, strlen(control_notify), message, sizeof(message)) == 0);
 
     /* Encoded bytes must remain printable ASCII and may not add query fields. */
-    const char *nul_notify = "GET /notify?message=%00 HTTP/1.1\\r\\n";
-    const char *del_notify = "GET /notify?message=%7f HTTP/1.1\\r\\n";
-    const char *utf8_notify = "GET /notify?message=%C3%A9 HTTP/1.1\\r\\n";
-    const char *encoded_amp_notify = "GET /notify?message=hello%26x HTTP/1.1\\r\\n";
-    const char *encoded_hash_notify = "GET /notify?message=hello%23x HTTP/1.1\\r\\n";
-    const char *truncated_escape_notify = "GET /notify?message=abc% HTTP/1.1\\r\\n";
-    const char *lower_hex_notify = "GET /notify?message=%2f HTTP/1.1\\r\\n";
+    const char *nul_notify = "GET /notify?message=%00 HTTP/1.1\r\n";
+    const char *del_notify = "GET /notify?message=%7f HTTP/1.1\r\n";
+    const char *utf8_notify = "GET /notify?message=%C3%A9 HTTP/1.1\r\n";
+    const char *encoded_amp_notify = "GET /notify?message=hello%26x HTTP/1.1\r\n";
+    const char *encoded_hash_notify = "GET /notify?message=hello%23x HTTP/1.1\r\n";
+    const char *truncated_escape_notify = "GET /notify?message=abc% HTTP/1.1\r\n";
+    const char *lower_hex_notify = "GET /notify?message=%2f HTTP/1.1\r\n";
     assert(vh_http_decode_notification(nul_notify, strlen(nul_notify), message, sizeof(message)) == 0);
     assert(vh_http_decode_notification(del_notify, strlen(del_notify), message, sizeof(message)) == 0);
     assert(vh_http_decode_notification(utf8_notify, strlen(utf8_notify), message, sizeof(message)) == 0);
