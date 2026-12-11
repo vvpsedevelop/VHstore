@@ -101,6 +101,25 @@ int main(void) {
     assert(vh_http_decode_notification(extra_notify, strlen(extra_notify), message, sizeof(message)) == 0);
     const char *control_notify = "GET /notify?message=%0A HTTP/1.1\r\n";
     assert(vh_http_decode_notification(control_notify, strlen(control_notify), message, sizeof(message)) == 0);
+
+    /* Encoded bytes must remain printable ASCII and may not add query fields. */
+    const char *nul_notify = "GET /notify?message=%00 HTTP/1.1\\r\\n";
+    const char *del_notify = "GET /notify?message=%7f HTTP/1.1\\r\\n";
+    const char *utf8_notify = "GET /notify?message=%C3%A9 HTTP/1.1\\r\\n";
+    const char *encoded_amp_notify = "GET /notify?message=hello%26x HTTP/1.1\\r\\n";
+    const char *encoded_hash_notify = "GET /notify?message=hello%23x HTTP/1.1\\r\\n";
+    const char *truncated_escape_notify = "GET /notify?message=abc% HTTP/1.1\\r\\n";
+    const char *lower_hex_notify = "GET /notify?message=%2f HTTP/1.1\\r\\n";
+    assert(vh_http_decode_notification(nul_notify, strlen(nul_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(del_notify, strlen(del_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(utf8_notify, strlen(utf8_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(encoded_amp_notify, strlen(encoded_amp_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(encoded_hash_notify, strlen(encoded_hash_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(truncated_escape_notify, strlen(truncated_escape_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(lower_hex_notify, strlen(lower_hex_notify), message, sizeof(message)) == 1);
+    assert(strcmp(message, "/") == 0);
+    assert(vh_http_decode_notification(notify, strlen(notify), message, 8U) == 1);
+    assert(vh_http_decode_notification(notify, strlen(notify), message, 7U) == 0);
     const char *complete = "GET /status HTTP/1.1\r\n";
     for (size_t i = 0U; i < strlen(complete) - 2U; ++i) {
         assert(vh_http_route_request(complete, i) == VH_HTTP_BAD_REQUEST);
