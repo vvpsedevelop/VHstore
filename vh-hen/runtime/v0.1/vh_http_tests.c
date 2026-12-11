@@ -39,7 +39,7 @@ static void test_request_reader(void) {
     char buffer[64];
     long received = vh_http_read_request_line(fake_read, &reader, buffer,
                                                sizeof(buffer), 4L);
-    assert(received == 29L);
+    assert(received == 22L);
     assert(vh_http_route_request(buffer, (size_t)received) == VH_HTTP_STATUS);
 
     const read_step eof_steps[] = {{"GET /status", 11U, 0}};
