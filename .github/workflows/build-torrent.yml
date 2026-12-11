@@ -67,6 +67,8 @@ jobs:
           python3 patch_upstream.py
           grep -q "require_safe_path_component(m.name)" src/metainfo.cpp
           grep -q "BEP 12: one successful tracker per tier" src/tracker.cpp
+          grep -q "is_pkg_payload" src/main.cpp
+          grep -q "PKG download complete" src/main.cpp
           grep -q "libSceFios2.prx" Makefile
 
       - name: Run upstream host integration tests
