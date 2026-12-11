@@ -218,13 +218,8 @@ if "static bool is_pkg_payload" not in main_src:
         raise SystemExit("patch failed: main.cpp helper insertion point missing")
     main_src = main_src.replace(helper_anchor, helper + helper_anchor, 1)
 
-old_meta = '''    const bt::Metainfo& meta = session->metainfo();
-    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\n",
-'''
-new_meta = '''    const bt::Metainfo& meta = session->metainfo();
-    const bool pkg_payload = is_pkg_payload(meta);
-    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\n",
-'''
+old_meta = '    const bt::Metainfo& meta = session->metainfo();'
+new_meta = old_meta + '\n    const bool pkg_payload = is_pkg_payload(meta);'
 if old_meta in main_src:
     main_src = main_src.replace(old_meta, new_meta, 1)
 elif new_meta not in main_src:
