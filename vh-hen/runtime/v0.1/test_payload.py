@@ -53,7 +53,7 @@ for response_name in (
     "vh_bad_request_response",
 ):
     match = re.search(
-        rf'static const char {response_name}\[\]\s*=\s*(?P<parts>(?:"(?:\\\\.|[^"\\\\])*"\\s*)+);',
+        rf'static const char {response_name}\[\]\s*=\s*(?P<parts>(?:"(?:\\.|[^"\\])*"\s*)+);',
         source,
         flags=re.DOTALL,
     )
