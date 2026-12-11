@@ -23,6 +23,14 @@ static inline i64 vh_syscall6(i64 n,i64 a1,i64 a2,i64 a3,i64 a4,i64 a5,i64 a6) {
 static inline i64 vh_syscall3(i64 n,i64 a1,i64 a2,i64 a3){return vh_syscall6(n,a1,a2,a3,0,0,0);}
 struct vh_sockaddr_in {u8 length;u8 family;unsigned short port_be;u32 address_be;u8 zero[8];} __attribute__((packed));
 struct vh_notification {u32 type,request_id,priority,message_id,target_id,user_id,unknown1,unknown2,app_id,error_number,unknown3;u8 use_icon;u8 message[1024];u8 icon_uri[1024];u8 unknown[1024];} __attribute__((packed));
+/* These assertions lock the source-declared layouts; they do not validate
+ * that the guessed PS4 device ABI matches a retail console. */
+_Static_assert(sizeof(struct vh_sockaddr_in) == 16U, "sockaddr_in layout changed");
+_Static_assert(offsetof(struct vh_sockaddr_in, port_be) == 2U, "sockaddr port offset changed");
+_Static_assert(offsetof(struct vh_sockaddr_in, address_be) == 4U, "sockaddr address offset changed");
+_Static_assert(sizeof(struct vh_notification) == 3117U, "notification layout changed");
+_Static_assert(offsetof(struct vh_notification, message) == 45U, "notification message offset changed");
+_Static_assert(offsetof(struct vh_notification, icon_uri) == 1069U, "notification icon offset changed");
 static void vh_copy(u8 *dst,const char *src,u32 limit){u32 i=0;while(i<limit&&src[i]){dst[i]=(u8)src[i];++i;}}
 static i64 vh_write_all(i64 fd,const char *data,u64 length);
 static int vh_notify(const char *message){
