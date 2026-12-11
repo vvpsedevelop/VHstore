@@ -1,8 +1,8 @@
-# VH HEN Runtime 0.1.1-alpha
+# VH HEN Runtime 0.1.2-alpha
 
 This is the first VH-authored PS4 userland payload component. It is a flat x86-64 FreeBSD-targeted image intended for the PS4 browser exploit host to map and start as a thread after the exploit has completed its privilege transition.
 
-## Included services
+## Runtime behaviors
 
 - Serves a self-contained dark local manager page at `http://127.0.0.1:9021/`. The page reads runtime status and sends user-entered notifications through the same-origin notification route; it uses no external assets or network services.
 - The `/status` JSON response reports both `status` and `notify` services.
