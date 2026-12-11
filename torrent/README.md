@@ -80,3 +80,8 @@ A successful PKG build still requires on-console validation before it is called 
 ## Planned engine upgrade
 
 The direct-transfer engine upgrade contract is tracked in [ENGINE_UPGRADE.md](ENGINE_UPGRADE.md). It covers tracker tiers, UDP trackers (BEP 15), DHT (BEP 5), PEX (BEP 11), adaptive peer scheduling, verified resume, and a real local malware scanner with per-download isolation. These are requirements, not claims that the current upstream client already supports them. Each feature must pass host tests and PS4 14.02 hardware validation before release.
+
+
+## PKG payload downloads
+
+A `.pkg` file can be downloaded when it is included as a payload in a supported `.torrent` (single-file or multi-file). The client writes it as an ordinary file under the selected download directory, verifies torrent pieces against the torrent's SHA-1 hashes, and displays a PKG-specific completion notice. It does not install or execute the package. A standalone `.pkg` file is not itself a torrent; direct HTTP downloads and magnet/DHT discovery are separate features and are not claimed here.
