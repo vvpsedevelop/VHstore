@@ -136,6 +136,27 @@ static void test_response_writer(void) {
                                   sizeof(no_length) - 1U, 4L) == -1L);
     assert(writer.used == 0U);
 
+    const char prefixed_length[] =
+        "HTTP/1.1 200 OK\r\nX-Content-Length: 4\r\n\r\nbody";
+    writer.used = 0U;
+    writer.fail = 0;
+    assert(vh_http_write_response(fake_write, &writer, prefixed_length,
+                                  sizeof(prefixed_length) - 1U, 4L) == -1L);
+    assert(writer.used == 0U);
+
+    const char duplicate_length[] =
+        "HTTP/1.1 200 OK\r\nContent-Length: 4\r\n"
+        "Content-Length: 4\r\n\r\nbody";
+    assert(vh_http_write_response(fake_write, &writer, duplicate_length,
+                                  sizeof(duplicate_length) - 1U, 4L) == -1L);
+    assert(writer.used == 0U);
+
+    const char malformed_length[] =
+        "HTTP/1.1 200 OK\r\nContent-Length: 4x\r\n\r\nbody";
+    assert(vh_http_write_response(fake_write, &writer, malformed_length,
+                                  sizeof(malformed_length) - 1U, 4L) == -1L);
+    assert(writer.used == 0U);
+
     writer.used = 0U;
     writer.fail = 1;
     assert(vh_http_write_response(fake_write, &writer, response,
