@@ -78,7 +78,7 @@ static i64 vh_write_response(i64 fd, const char *response, u64 total_length) {
   }
  }
  if(!separator||!length_field||length_field>=separator)return -1;
- const char *digits=length_field+15U;
+ const char *digits=length_field+16U;
  const char *line_end=digits;
  while(line_end<separator&&*line_end>='0'&&*line_end<='9')++line_end;
  if(line_end==digits||line_end>=separator||line_end[0]!='\\r'||line_end[1]!='\\n')return -1;
