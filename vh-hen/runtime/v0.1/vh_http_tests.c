@@ -61,8 +61,64 @@ static void test_request_reader(void) {
                                      0U, 4L) == -1L);
 }
 
+
+typedef struct fake_writer {
+    char buffer[256];
+    size_t used;
+    size_t max_chunk;
+    int interrupt_once;
+    int fail;
+} fake_writer;
+
+static long fake_write(void *context, const char *buffer, size_t length) {
+    fake_writer *writer = (fake_writer *)context;
+    if (writer->interrupt_once) {
+        writer->interrupt_once = 0;
+        return -4L;
+    }
+    if (writer->fail) return 0L;
+    size_t amount = length < writer->max_chunk ? length : writer->max_chunk;
+    if (amount > sizeof(writer->buffer) - writer->used) return -1L;
+    memcpy(writer->buffer + writer->used, buffer, amount);
+    writer->used += amount;
+    return (long)amount;
+}
+
+static void test_response_writer(void) {
+    const char response[] =
+        "HTTP/1.1 200 OK\\r\\n"
+        "Content-Type: text/plain\\r\\n"
+        "Content-Length: 999\\r\\n"
+        "Connection: close\\r\\n\\r\\n"
+        "payload";
+    const char expected[] =
+        "HTTP/1.1 200 OK\\r\\n"
+        "Content-Type: text/plain\\r\\n"
+        "Content-Length: 7\\r\\n"
+        "Connection: close\\r\\n\\r\\n"
+        "payload";
+    fake_writer writer = {{0}, 0U, 3U, 1, 0};
+    assert(vh_http_write_response(fake_write, &writer, response,
+                                  sizeof(response) - 1U, 4L) ==
+           (long)(sizeof(response) - 1U));
+    assert(writer.used == sizeof(expected) - 1U);
+    assert(memcmp(writer.buffer, expected, sizeof(expected) - 1U) == 0);
+
+    const char no_length[] = "HTTP/1.1 200 OK\\r\\n\\r\\nbody";
+    writer.used = 0U;
+    assert(vh_http_write_response(fake_write, &writer, no_length,
+                                  sizeof(no_length) - 1U, 4L) == -1L);
+    assert(writer.used == 0U);
+
+    writer.used = 0U;
+    writer.fail = 1;
+    assert(vh_http_write_response(fake_write, &writer, response,
+                                  sizeof(response) - 1U, 4L) == -1L);
+    assert(vh_http_write_all(NULL, &writer, "x", 1U, 4L) == -1L);
+}
 int main(void) {
     test_request_reader();
+    test_response_writer();
     expect_route("GET /status HTTP/1.1\r\nHost: localhost\r\n\r\n", VH_HTTP_STATUS);
     expect_route("GET /status HTTP/1.0\r\n\r\n", VH_HTTP_STATUS);
     expect_route("GET / HTTP/1.1\r\n\r\n", VH_HTTP_HOME);
