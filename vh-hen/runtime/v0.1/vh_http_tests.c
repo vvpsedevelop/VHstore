@@ -32,14 +32,14 @@ static void test_request_reader(void) {
     const read_step fragmented[] = {
         {NULL, 0U, -4},
         {"GET /sta", 8U, 0},
-        {"tus HTTP/1.1\\r", 14U, 0},
+        {"tus HTTP/1.1\\r", 13U, 0},
         {"\\nignored", 8U, 0}
     };
     fake_reader reader = {fragmented, sizeof(fragmented) / sizeof(fragmented[0]), 0U};
     char buffer[64];
     long received = vh_http_read_request_line(fake_read, &reader, buffer,
                                                sizeof(buffer), 4L);
-    assert(received == 30L);
+    assert(received == 29L);
     assert(vh_http_route_request(buffer, (size_t)received) == VH_HTTP_STATUS);
 
     const read_step eof_steps[] = {{"GET /status", 11U, 0}};
