@@ -90,19 +90,14 @@ old_conditional = """\t@if [ -f "$(PKG_ROOT)/sce_sys/about/right.sprx" ]; then \
 """
 mk = mk.replace(old_conditional, "")
 
-old_root = """\t@echo '\t\t<dir targ_name="about" />' >> $@
-\t@echo '\t</dir>' >> $@
-\t@echo '\t</rootdir>' >> $@
-"""
-new_root = """\t@echo '\t\t<dir targ_name="about" />' >> $@
-\t@echo '\t</dir>' >> $@
-\t@echo '\t<dir targ_name="sce_module" />' >> $@
-\t@echo '\t</rootdir>' >> $@
-"""
-if old_root in mk:
-    mk = mk.replace(old_root, new_root, 1)
-elif new_root not in mk:
-    raise SystemExit("patch failed: GP4 rootdir insertion point not found")
+# Insert sce_module into GP4 rootdir using the stable closing marker.
+root_marker = "@echo '\\t</rootdir>' >> $@"
+root_entry = "@echo '\\t<dir targ_name=\"sce_module\" />' >> $@\\n\\t" + root_marker
+if root_entry not in mk:
+    if root_marker not in mk:
+        raise SystemExit("patch failed: GP4 rootdir closing marker not found")
+    mk = mk.replace(root_marker, root_entry, 1)
+
 
 makefile.write_text(mk, encoding="utf-8")
 print("Bundled required OpenOrbis runtime PRXs and updated GP4 package layout.")
