@@ -53,8 +53,8 @@ static const char vh_status_response[]=
  "Content-Type: application/json; charset=utf-8\r\n"
  "Cache-Control: no-store\r\n"
  "Connection: close\r\n"
- "Content-Length: 89\r\n\r\n"
- "{\"name\":\"VH HEN\",\"version\":\"0.1.1-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\"]}\n";
+ "Content-Length: 98\r\n\r\n"
+ "{\"name\":\"VH HEN\",\"version\":\"0.1.1-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\",\"notify\"]}\n";
 static const char vh_not_found_response[]=
  "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 22\r\n\r\n{\"error\":\"not_found\"}\n";
 static const char vh_method_response[]=
