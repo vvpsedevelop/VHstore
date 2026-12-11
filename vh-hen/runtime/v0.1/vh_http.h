@@ -20,7 +20,7 @@ static long vh_http_read_request_line(vh_http_read_fn read_fn, void *context,
         if ((size_t)count > capacity - used) return -1;
         used += (size_t)count;
         for (size_t i = 1U; i < used; ++i) {
-            if (buffer[i - 1U] == '\r' && buffer[i] == '\n') return (long)used;
+            if (buffer[i - 1U] == '\r' && buffer[i] == '\n') return (long)(i + 1U);
         }
     }
     return -1;
