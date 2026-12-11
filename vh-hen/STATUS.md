@@ -1,7 +1,7 @@
 # VH HEN status
 
 **Project state:** research prototype and desktop safety core.  
-**Target under research:** PS4 system software 14.02.  
+**Target under research:** PS4 system software 14.02 (research target only; not confirmation of the user's console firmware).  
 **Release state:** not a jailbreak release; no installable VH HEN package exists.
 
 ## Implemented and host-tested
