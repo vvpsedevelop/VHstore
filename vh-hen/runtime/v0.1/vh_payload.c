@@ -70,7 +70,7 @@ static i64 vh_write_response(i64 fd, const char *response, u64 total_length) {
  const char *separator=0;
  const char *length_field=0;
  for(u64 i=0;i+3U<total_length;++i){
-  if(!separator&&response[i]=='\\r'&&response[i+1U]=='\\n'&&response[i+2U]=='\\r'&&response[i+3U]=='\\n')separator=response+i+4U;
+  if(!separator&&response[i]=='\r'&&response[i+1U]=='\n'&&response[i+2U]=='\r'&&response[i+3U]=='\n')separator=response+i+4U;
   if(!length_field&&i+15U<total_length){
    static const char key[]="Content-Length: ";
    u32 j=0;while(j<sizeof(key)-1U&&response[i+j]==key[j])++j;
@@ -81,7 +81,7 @@ static i64 vh_write_response(i64 fd, const char *response, u64 total_length) {
  const char *digits=length_field+16U;
  const char *line_end=digits;
  while(line_end<separator&&*line_end>='0'&&*line_end<='9')++line_end;
- if(line_end==digits||line_end>=separator||line_end[0]!='\\r'||line_end[1]!='\\n')return -1;
+ if(line_end==digits||line_end>=separator||line_end[0]!='\r'||line_end[1]!='\n')return -1;
  u64 body_length=total_length-(u64)(separator-response);
  i64 written=vh_write_all(fd,response,(u64)(digits-response));
  if(written!=(i64)(digits-response))return -1;
