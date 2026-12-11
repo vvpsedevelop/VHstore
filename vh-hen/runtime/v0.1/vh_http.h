@@ -7,6 +7,80 @@
 
 typedef long (*vh_http_read_fn)(void *context, char *buffer, size_t capacity);
 
+typedef long (*vh_http_write_fn)(void *context, const char *buffer, size_t length);
+
+/* Write the complete buffer, tolerating short writes and EINTR. */
+static long vh_http_write_all(vh_http_write_fn write_fn, void *context,
+                              const char *buffer, size_t length,
+                              long interrupted_error) {
+    if (write_fn == NULL || (buffer == NULL && length != 0U)) return -1L;
+    size_t used = 0U;
+    while (used < length) {
+        long count = write_fn(context, buffer + used, length - used);
+        if (count == -interrupted_error) continue;
+        if (count <= 0L || (size_t)count > length - used) return -1L;
+        used += (size_t)count;
+    }
+    return (long)used;
+}
+
+/* Replace a static decimal Content-Length with the exact response body size. */
+static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
+                                   const char *response, size_t length,
+                                   long interrupted_error) {
+    if (write_fn == NULL || response == NULL) return -1L;
+    size_t separator = length;
+    size_t length_field = length;
+    for (size_t i = 0U; i < length; ++i) {
+        if (separator == length && length - i >= 4U &&
+            response[i] == '\\r' && response[i + 1U] == '\\n' &&
+            response[i + 2U] == '\\r' && response[i + 3U] == '\\n') {
+            separator = i + 4U;
+        }
+        static const char key[] = "Content-Length: ";
+        if (length_field == length && length - i >= sizeof(key) - 1U) {
+            size_t j = 0U;
+            while (j < sizeof(key) - 1U && response[i + j] == key[j]) ++j;
+            if (j == sizeof(key) - 1U) length_field = i;
+        }
+    }
+    if (separator == length || length_field == length || length_field >= separator)
+        return -1L;
+
+    size_t digits = length_field + sizeof("Content-Length: ") - 1U;
+    size_t line_end = digits;
+    while (line_end < separator && response[line_end] >= '0' &&
+           response[line_end] <= '9') ++line_end;
+    if (line_end == digits || line_end + 1U >= separator ||
+        response[line_end] != '\\r' || response[line_end + 1U] != '\\n')
+        return -1L;
+
+    size_t body_length = length - separator;
+    long written = vh_http_write_all(write_fn, context, response, digits,
+                                     interrupted_error);
+    if (written != (long)digits) return -1L;
+
+    char reversed[3U * sizeof(size_t) + 1U];
+    size_t count = 0U;
+    do {
+        reversed[count++] = (char)('0' + (body_length % 10U));
+        body_length /= 10U;
+    } while (body_length != 0U && count < sizeof(reversed));
+
+    while (count != 0U) {
+        const char digit = reversed[--count];
+        if (vh_http_write_all(write_fn, context, &digit, 1U,
+                              interrupted_error) != 1L) return -1L;
+    }
+    written = vh_http_write_all(write_fn, context, response + line_end,
+                                separator - line_end, interrupted_error);
+    if (written != (long)(separator - line_end)) return -1L;
+    written = vh_http_write_all(write_fn, context, response + separator,
+                                length - separator, interrupted_error);
+    if (written != (long)(length - separator)) return -1L;
+    return (long)length;
+}
+
 /* Bounded, injectable request-line reader. Retries EINTR and stops at CRLF. */
 static long vh_http_read_request_line(vh_http_read_fn read_fn, void *context,
                                       char *buffer, size_t capacity,
