@@ -2,7 +2,7 @@
 
 ## Current release boundary
 
-VH HEN is a research project. The current repository contains a browser diagnostics page and a desktop C++ policy library. It does not contain a PS4 exploit payload, kernel patch set, HEN runtime, installer, or installable PKG.
+VH HEN is a research project. The current repository contains a browser diagnostics page and a desktop C++ policy library. It does not contain a PS4 exploit payload, kernel patch set, complete HEN runtime, installer, or installable PKG. A limited VH-authored userland status/notification payload source exists, but it has not been validated on PS4 hardware.
 
 Do not install or execute project artifacts on a console unless a future release explicitly documents a tested payload, exact supported firmware, cryptographic hashes, prerequisites, recovery steps, and physical-console test results.
 
