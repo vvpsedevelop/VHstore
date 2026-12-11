@@ -27,7 +27,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Foundation | PS4 Ed25519 backend | Not implemented |
 | Foundation | Platform filesystem reader | Not implemented |
 | Foundation | Dynamic module loader | Not implemented |
-| Foundation | Reproducible native build pipeline | In progress |
+| Foundation | Reproducible host payload build | Double-build byte comparison added in CI; PS4 toolchain and hardware validation pending |
 | Research | 14.02 exploit-chain provenance and prerequisite record | Documented; no code integrated |
 | Core | VH payload ABI specification | Drafted; review pending |
 | Core | 14.02 userland/kernel chain integration | Not integrated; review and independent validation required |
