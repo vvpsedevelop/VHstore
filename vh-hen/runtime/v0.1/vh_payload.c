@@ -16,8 +16,8 @@ typedef long i64;
 #define VH_EINTR 4
 static inline i64 vh_syscall6(i64 n,i64 a1,i64 a2,i64 a3,i64 a4,i64 a5,i64 a6) {
  register i64 r10 __asm__("r10")=a4; register i64 r8 __asm__("r8")=a5; register i64 r9 __asm__("r9")=a6;
- i64 result; unsigned char error;
- __asm__ volatile("syscall; setc %1":"=a"(result),"=qm"(error):"a"(n),"D"(a1),"S"(a2),"d"(a3),"r"(r10),"r"(r8),"r"(r9):"rcx","r11","memory");
+ i64 result=n; unsigned char error;
+ __asm__ volatile("syscall; setc %1":"+a"(result),"=qm"(error):"D"(a1),"S"(a2),"d"(a3),"r"(r10),"r"(r8),"r"(r9):"rcx","r11","cc","memory");
  return error ? -result : result;
 }
 static inline i64 vh_syscall3(i64 n,i64 a1,i64 a2,i64 a3){return vh_syscall6(n,a1,a2,a3,0,0,0);}
