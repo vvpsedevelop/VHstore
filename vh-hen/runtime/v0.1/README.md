@@ -9,11 +9,12 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 - Starts a small HTTP status endpoint on TCP port **9021**, bound only to IPv4 loopback (`127.0.0.1`) so it is not exposed to the local network.
 - Responds to `GET /status` with a JSON status document identifying the VH HEN runtime and its version.
 - Returns explicit `400`, `404`, and `405` responses for malformed requests, unknown paths, and unsupported methods.
+- Exposes an opt-in loopback-only `GET /notify?message=...` route that sends a bounded ASCII message through the PS4 notification device and reports whether the device write succeeded. Percent escapes are validated; control bytes, extra query parameters, empty messages, and oversized messages are rejected.
 - Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only the exact `GET /status` route is exposed.
 - Uses a shared, injectable bounded request-line reader that accumulates fragmented TCP reads, stops at the first `CRLF`, retries `EINTR`, and rejects exhausted buffers. Host tests exercise fragmented input, interruption, EOF, and capacity boundaries.
 - Completes partial response writes and retries writes interrupted with `EINTR`; other write failures stop the response.
 
-The status endpoint is deliberately the first service. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
+The status and notification endpoints are deliberately limited first services. The notification device structure and syscall ABI still require physical-console validation. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
 
 ## Build
 
