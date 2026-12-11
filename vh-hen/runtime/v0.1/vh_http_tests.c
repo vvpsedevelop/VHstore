@@ -95,6 +95,12 @@ int main(void) {
     const char *bad_notify = "GET /notify?message=%Q0 HTTP/1.1\r\n";
     assert(vh_http_decode_notification(bad_notify, strlen(bad_notify), message, sizeof(message)) == 0);
     assert(vh_http_decode_notification(notify, strlen(notify), message, 4U) == 0);
+    const char *empty_notify = "GET /notify?message= HTTP/1.1\\r\\n";
+    assert(vh_http_decode_notification(empty_notify, strlen(empty_notify), message, sizeof(message)) == 0);
+    const char *extra_notify = "GET /notify?message=hello&x=y HTTP/1.1\\r\\n";
+    assert(vh_http_decode_notification(extra_notify, strlen(extra_notify), message, sizeof(message)) == 0);
+    const char *control_notify = "GET /notify?message=%0A HTTP/1.1\\r\\n";
+    assert(vh_http_decode_notification(control_notify, strlen(control_notify), message, sizeof(message)) == 0);
     const char *complete = "GET /status HTTP/1.1\r\n";
     for (size_t i = 0U; i < strlen(complete) - 2U; ++i) {
         assert(vh_http_route_request(complete, i) == VH_HTTP_BAD_REQUEST);
