@@ -225,20 +225,8 @@ if old_meta in main_src:
 elif new_meta not in main_src:
     raise SystemExit("patch failed: main.cpp metainfo insertion point missing")
 
-old_notify = '''    bt::ui::notify("Starting: " + meta.name);
-    bt::ui::render_status(
-        "Connecting to tracker...",
-        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\n"
-        "Saving to: " + download_dir
-    );
-'''
-new_notify = '''    bt::ui::notify(pkg_payload ? "PKG payload found: " + meta.name : "Starting: " + meta.name);
-    bt::ui::render_status(
-        pkg_payload ? "PKG package detected — downloading data only..." : "Connecting to tracker...",
-        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\n"
-        "Saving to: " + download_dir + (pkg_payload ? "\nPKG will NOT be installed automatically." : "")
-    );
-'''
+old_notify = '    bt::ui::notify("Starting: " + meta.name);'
+new_notify = '    bt::ui::notify(pkg_payload ? "PKG payload found: " + meta.name : "Starting: " + meta.name);'
 if old_notify in main_src:
     main_src = main_src.replace(old_notify, new_notify, 1)
 elif new_notify not in main_src:
