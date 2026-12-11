@@ -82,8 +82,9 @@ assert "if(client==-VH_EINTR)continue;" in source
 # CRLF detection must use single-character C escapes, not multi-character constants.
 
 # The runtime writer replaces stale decimal lengths using the exact body bytes.
-assert "static i64 vh_write_response(" in source
-assert "const char *digits=length_field+16U;" in source
-assert "u64 body_length=total_length-(u64)(separator-response);" in source
-assert "vh_write_all(fd,separator,total_length-(u64)(separator-response))" in source
-assert "if(!separator&&response[i]==" in source and "separator=response+i+4U" in source
+
+# Response framing is shared with host tests and uses the actual body length.
+assert "vh_http_write_response" in http_header
+assert "Content-Length: " in http_header
+assert "vh_http_write_all" in http_header
+assert "vh_http_write_response(vh_socket_write" in source
