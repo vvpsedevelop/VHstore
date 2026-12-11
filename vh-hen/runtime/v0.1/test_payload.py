@@ -62,3 +62,6 @@ assert "vh_read_request_line" in source
 assert "while(used<capacity)" in source
 assert "buffer[i-1]" in source and "buffer[i]" in source
 assert "if(client==-VH_EINTR)continue;" in source
+
+# CRLF detection must use single-character C escapes, not multi-character constants.
+assert r"buffer[i-1]=='\r'&&buffer[i]=='\n'" in source
