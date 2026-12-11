@@ -10,7 +10,7 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 - Responds to `GET /status` with a JSON status document identifying the VH HEN runtime and its version.
 - Returns explicit `400`, `404`, and `405` responses for malformed requests, unknown paths, and unsupported methods.
 - Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only the exact `GET /status` route is exposed.
-- Accumulates a request line across fragmented TCP reads, stops at the first `CRLF`, and retries reads interrupted with `EINTR`.
+- Uses a shared, injectable bounded request-line reader that accumulates fragmented TCP reads, stops at the first `CRLF`, retries `EINTR`, and rejects exhausted buffers. Host tests exercise fragmented input, interruption, EOF, and capacity boundaries.
 - Completes partial response writes and retries writes interrupted with `EINTR`; other write failures stop the response.
 
 The status endpoint is deliberately the first service. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
@@ -23,7 +23,7 @@ Requires Clang, LLD, GNU binutils (readelf, objcopy) and Bash.
 ./build.sh ./out
 \`\`\`
 
-The output \`vh_payload.bin\` is a raw position-independent image with entry point at offset zero. The build fails if ELF relocations remain or the image size is outside the expected bounds.
+The output \`vh_payload.bin\` is a raw position-independent image with entry point at offset zero. The build first compiles and runs the host-side HTTP reader tests, then builds the payload. It fails if ELF relocations remain or the image size is outside the expected bounds.
 
 ## Runtime limits
 
