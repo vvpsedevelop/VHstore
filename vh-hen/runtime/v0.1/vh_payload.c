@@ -83,7 +83,7 @@ void *vh_payload_entry(void *unused){
  if(server<0){vh_notify("VH HEN: socket creation failed");return(void *)11;}
  struct vh_sockaddr_in address;u8 *address_bytes=(u8 *)&address;
  for(u32 i=0;i<(u32)sizeof(address);++i)address_bytes[i]=0;
- address.length=(u8)sizeof(address);address.family=2;address.port_be=0x3D23;
+ address.length=(u8)sizeof(address);address.family=2;address.port_be=0x3D23;address.address_be=0x0100007fU;
  if(vh_syscall3(SYS_bind,server,(i64)&address,(i64)sizeof(address))<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: port 9021 bind failed");return(void *)12;}
  if(vh_syscall3(SYS_listen,server,4,0)<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: listen failed");return(void *)13;}
  vh_notify("VH HEN 0.1.1: runtime online on port 9021");
