@@ -186,13 +186,13 @@ else:
 # treating a PKG as torrent metadata or installing it automatically.
 main_cpp = Path("src/main.cpp")
 main_src = main_cpp.read_text(encoding="utf-8")
-include_anchor = '#include <chrono>\\n'
+include_anchor = '#include <chrono>\n'
 if '#include <cctype>' not in main_src:
     if include_anchor not in main_src:
         raise SystemExit("patch failed: main.cpp include insertion point missing")
-    main_src = main_src.replace(include_anchor, include_anchor + '#include <cctype>\\n', 1)
+    main_src = main_src.replace(include_anchor, include_anchor + '#include <cctype>\n', 1)
 
-helper_anchor = '// =============================================================================\\n// wait_for_exit_button'
+helper_anchor = '// =============================================================================\n// wait_for_exit_button'
 helper = r'''static bool is_pkg_payload(const bt::Metainfo& meta) {
     auto has_pkg_suffix = [](const std::string& value) {
         static constexpr char suffix[] = ".pkg";
@@ -219,11 +219,11 @@ if "static bool is_pkg_payload" not in main_src:
     main_src = main_src.replace(helper_anchor, helper + helper_anchor, 1)
 
 old_meta = '''    const bt::Metainfo& meta = session->metainfo();
-    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\\n",
+    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\n",
 '''
 new_meta = '''    const bt::Metainfo& meta = session->metainfo();
     const bool pkg_payload = is_pkg_payload(meta);
-    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\\n",
+    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\n",
 '''
 if old_meta in main_src:
     main_src = main_src.replace(old_meta, new_meta, 1)
@@ -233,15 +233,15 @@ elif new_meta not in main_src:
 old_notify = '''    bt::ui::notify("Starting: " + meta.name);
     bt::ui::render_status(
         "Connecting to tracker...",
-        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\\n"
+        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\n"
         "Saving to: " + download_dir
     );
 '''
 new_notify = '''    bt::ui::notify(pkg_payload ? "PKG payload found: " + meta.name : "Starting: " + meta.name);
     bt::ui::render_status(
         pkg_payload ? "PKG package detected — downloading data only..." : "Connecting to tracker...",
-        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\\n"
-        "Saving to: " + download_dir + (pkg_payload ? "\\nPKG will NOT be installed automatically." : "")
+        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\n"
+        "Saving to: " + download_dir + (pkg_payload ? "\nPKG will NOT be installed automatically." : "")
     );
 '''
 if old_notify in main_src:
