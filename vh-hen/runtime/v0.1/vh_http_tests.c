@@ -32,8 +32,8 @@ static void test_request_reader(void) {
     const read_step fragmented[] = {
         {NULL, 0U, -4},
         {"GET /sta", 8U, 0},
-        {"tus HTTP/1.1\\r", 13U, 0},
-        {"\\nignored", 8U, 0}
+        {"tus HTTP/1.1\r", 13U, 0},
+        {"\nignored", 8U, 0}
     };
     fake_reader reader = {fragmented, sizeof(fragmented) / sizeof(fragmented[0]), 0U};
     char buffer[64];
