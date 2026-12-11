@@ -56,3 +56,22 @@ No client can exceed available seed bandwidth, tracker/peer availability, networ
 - No writes outside the download root when tested with malicious metainfo paths.
 
 A successful desktop build is not proof of PS4 compatibility. No PKG is to be advertised as working until physical-console validation is recorded.
+
+## VHstore build pipeline (work in progress)
+
+VHstore builds the upstream PS4 Torrent implementation from the pinned source revision
+`d43393ac009724f90e7d8786dc293c10fd0c8dae`, applies a local path-component validation
+patch, runs the upstream host integration tests, and then attempts an OpenOrbis FPKG build.
+The workflow artifact is not considered a release until the workflow succeeds and the
+resulting package is inspected and tested on a physical PS4 14.02 + GoldHEN.
+
+The current upstream application is intentionally limited:
+- It scans for the first `.torrent` file in its supported folders.
+- It does not currently implement magnet links, DHT, PEX, UDP/HTTPS trackers, or seeding.
+- The application does not run its own FTP daemon. Use GoldHEN's existing FTP service
+  (typically port 2121) to copy a legal `.torrent` file to `/data/pkg/torrents/`,
+  then launch the application. The directory is created by the app if writable.
+- Downloads are data files only. They are not auto-installed.
+
+The CI build is a reproducible build attempt, not a claim of tested firmware compatibility.
+A successful PKG build still requires on-console validation before it is called working.
