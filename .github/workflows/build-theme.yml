@@ -1,9 +1,7 @@
-name: Build VH MODS DARK PS4 Theme
+name: VH MODS theme (paused)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
