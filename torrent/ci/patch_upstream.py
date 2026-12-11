@@ -180,4 +180,92 @@ elif old_block not in ts:
 else:
     raise SystemExit("patch failed: unexpected tracker patch state")
 
+
+# Explicitly recognize .pkg payloads inside torrents. BitTorrent transfers
+# arbitrary payload files already; this adds clear PS4 UI feedback without
+# treating a PKG as torrent metadata or installing it automatically.
+main_cpp = Path("src/main.cpp")
+main_src = main_cpp.read_text(encoding="utf-8")
+include_anchor = '#include <chrono>\\n'
+if '#include <cctype>' not in main_src:
+    if include_anchor not in main_src:
+        raise SystemExit("patch failed: main.cpp include insertion point missing")
+    main_src = main_src.replace(include_anchor, include_anchor + '#include <cctype>\\n', 1)
+
+helper_anchor = '// =============================================================================\\n// wait_for_exit_button'
+helper = r'''static bool is_pkg_payload(const bt::Metainfo& meta) {
+    auto has_pkg_suffix = [](const std::string& value) {
+        static constexpr char suffix[] = ".pkg";
+        if (value.size() < sizeof(suffix) - 1) return false;
+        const size_t offset = value.size() - (sizeof(suffix) - 1);
+        for (size_t i = 0; i < sizeof(suffix) - 1; ++i) {
+            if (std::tolower(static_cast<unsigned char>(value[offset + i])) != suffix[i])
+                return false;
+        }
+        return true;
+    };
+
+    if (meta.is_single_file()) return has_pkg_suffix(meta.name);
+    for (const auto& file : meta.files) {
+        if (!file.path.empty() && has_pkg_suffix(file.path.back())) return true;
+    }
+    return false;
+}
+
+'''
+if "static bool is_pkg_payload" not in main_src:
+    if helper_anchor not in main_src:
+        raise SystemExit("patch failed: main.cpp helper insertion point missing")
+    main_src = main_src.replace(helper_anchor, helper + helper_anchor, 1)
+
+old_meta = '''    const bt::Metainfo& meta = session->metainfo();
+    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\\n",
+'''
+new_meta = '''    const bt::Metainfo& meta = session->metainfo();
+    const bool pkg_payload = is_pkg_payload(meta);
+    printf("[main] Torrent: %s  (%lld bytes, %zu pieces)\\n",
+'''
+if old_meta in main_src:
+    main_src = main_src.replace(old_meta, new_meta, 1)
+elif new_meta not in main_src:
+    raise SystemExit("patch failed: main.cpp metainfo insertion point missing")
+
+old_notify = '''    bt::ui::notify("Starting: " + meta.name);
+    bt::ui::render_status(
+        "Connecting to tracker...",
+        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\\n"
+        "Saving to: " + download_dir
+    );
+'''
+new_notify = '''    bt::ui::notify(pkg_payload ? "PKG payload found: " + meta.name : "Starting: " + meta.name);
+    bt::ui::render_status(
+        pkg_payload ? "PKG package detected — downloading data only..." : "Connecting to tracker...",
+        "Torrent: " + meta.name + " (" + bt::ui::format_bytes(meta.total_length) + ")\\n"
+        "Saving to: " + download_dir + (pkg_payload ? "\\nPKG will NOT be installed automatically." : "")
+    );
+'''
+if old_notify in main_src:
+    main_src = main_src.replace(old_notify, new_notify, 1)
+elif new_notify not in main_src:
+    raise SystemExit("patch failed: main.cpp start notification pattern missing")
+
+old_complete = '''    if (session->is_complete()) {
+        bt::ui::render_complete(meta.name, meta.total_length, elapsed_s, download_dir);
+    } else {
+'''
+new_complete = '''    if (session->is_complete()) {
+        bt::ui::render_complete(meta.name, meta.total_length, elapsed_s, download_dir);
+        if (pkg_payload) {
+            bt::ui::notify("PKG download complete. Review and install manually.");
+        }
+    } else {
+'''
+if old_complete in main_src:
+    main_src = main_src.replace(old_complete, new_complete, 1)
+elif new_complete not in main_src:
+    raise SystemExit("patch failed: main.cpp completion pattern missing")
+
+main_cpp.write_text(main_src, encoding="utf-8")
+print("Added explicit .pkg payload detection and safe completion notification.")
+
 print("Bundled required OpenOrbis runtime PRXs and updated GP4 package layout.")
