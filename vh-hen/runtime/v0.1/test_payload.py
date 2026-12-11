@@ -86,4 +86,4 @@ assert "static i64 vh_write_response(" in source
 assert "const char *digits=length_field+16U;" in source
 assert "u64 body_length=total_length-(u64)(separator-response);" in source
 assert "vh_write_all(fd,separator,total_length-(u64)(separator-response))" in source
-assert "response[i]=='\\\\r'" in source and "response[i+1U]=='\\\\n'" in source
+assert "if(!separator&&response[i]==" in source and "separator=response+i+4U" in source
