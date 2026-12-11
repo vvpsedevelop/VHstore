@@ -31,7 +31,7 @@ assert "VH_HTTP_HOME" in source
 assert "vh_not_found_response" in source
 assert "vh_method_response" in source
 assert "vh_bad_request_response" in source
-body = b'{"name":"VH HEN","version":"0.1.1-alpha","state":"active","uid":0,"services":["status","notify"]}\n'
+body = b'{"name":"VH HEN","version":"0.1.2-alpha","state":"active","uid":0,"services":["status","notify"]}\n'
 assert len(body) == 98, f"HTTP body length mismatch: {len(body)}"
 assert "SYS_getuid 24" in source
 assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 106" in source
