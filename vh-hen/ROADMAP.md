@@ -33,7 +33,7 @@ Statuses are deliberately conservative. "Planned" does not mean implemented.
 | Core | 14.02 userland/kernel chain integration | Not integrated; review and independent validation required |
 | Core | VH-authored userland bootstrap and status service | v0.1.2-alpha source/build; hardware validation pending |
 | Runtime | Loopback PS4 notification command | Implemented in source; host parser tests and hardware validation pending |
-| UI | Runtime-served VH HEN local manager | Implemented in 0.1.2-alpha; shared host-tested HTTP response framing (dynamic lengths, empty bodies, partial writes, EINTR and failure cases; ASan/UBSan CI pass); physical browser validation pending |
+| UI | Runtime-served VH HEN local manager | Implemented in 0.1.2-alpha; shared host-tested HTTP response framing (dynamic lengths, empty bodies, partial writes, EINTR and failure cases; ASan/UBSan CI pass); physical browser validation blocked by unverified PS4 ABI and missing integrated chain |
 | Core | Complete Homebrew Enabler runtime | Not implemented |
 | System | Debug Settings | Not implemented |
 | Storage | External HDD support | Not implemented |
