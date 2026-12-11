@@ -31,22 +31,40 @@ static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
     if (write_fn == NULL || response == NULL) return -1L;
     size_t separator = length;
     size_t length_field = length;
+    size_t content_length_count = 0U;
     int has_separator = 0;
+    static const char key[] = "Content-Length: ";
     for (size_t i = 0U; i < length; ++i) {
         if (separator == length && length - i >= 4U &&
             response[i] == '\r' && response[i + 1U] == '\n' &&
             response[i + 2U] == '\r' && response[i + 3U] == '\n') {
             separator = i + 4U;
             has_separator = 1;
-        }
-        static const char key[] = "Content-Length: ";
-        if (length_field == length && length - i >= sizeof(key) - 1U) {
-            size_t j = 0U;
-            while (j < sizeof(key) - 1U && response[i + j] == key[j]) ++j;
-            if (j == sizeof(key) - 1U) length_field = i;
+            break;
         }
     }
-    if (!has_separator || length_field == length || length_field >= separator)
+    if (!has_separator) return -1L;
+
+    /* A length field must be a complete header line, never a substring. */
+    size_t line_start = 0U;
+    while (line_start < separator - 2U) {
+        size_t line_end = line_start;
+        while (line_end + 1U < separator &&
+               !(response[line_end] == '\r' && response[line_end + 1U] == '\n'))
+            ++line_end;
+        if (line_end + 1U >= separator) return -1L;
+        if (line_end - line_start >= sizeof(key) - 1U) {
+            size_t j = 0U;
+            while (j < sizeof(key) - 1U &&
+                   response[line_start + j] == key[j]) ++j;
+            if (j == sizeof(key) - 1U) {
+                ++content_length_count;
+                length_field = line_start;
+            }
+        }
+        line_start = line_end + 2U;
+    }
+    if (content_length_count != 1U || length_field >= separator)
         return -1L;
 
     size_t digits = length_field + sizeof("Content-Length: ") - 1U;
