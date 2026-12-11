@@ -1,0 +1,100 @@
+name: Build PS4 Torrent PKG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "torrent/**"
+      - ".github/workflows/build-torrent.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout VHstore
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 make python3 imagemagick curl git build-essential
+
+      - name: Install .NET runtime
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+
+      - name: Install OpenSSL 1.1 for PkgTool
+        run: |
+          curl -fsSLO https://www.openssl.org/source/openssl-1.1.1w.tar.gz
+          tar -xzf openssl-1.1.1w.tar.gz
+          cd openssl-1.1.1w
+          ./config --prefix="$HOME/openssl1.1" --openssldir="$HOME/openssl1.1/ssl" shared no-tests
+          make -j2
+          make install_sw
+          echo "$HOME/openssl1.1/lib" >> "$GITHUB_PATH"
+
+      - name: Install pinned OpenOrbis toolchain
+        run: |
+          mkdir -p "$HOME/openorbis"
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o "$RUNNER_TEMP/openorbis.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$HOME/openorbis"
+          SDK="$HOME/openorbis/OpenOrbis/PS4Toolchain"
+          test -x "$SDK/bin/linux/create-fself"
+          test -f "$SDK/bin/linux/PkgTool.Core"
+          echo "OO_PS4_TOOLCHAIN=$SDK" >> "$GITHUB_ENV"
+          echo "PATH=$HOME/bin:$PATH" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/bin"
+          ln -sf /usr/bin/clang-18 "$HOME/bin/clang"
+          ln -sf /usr/bin/clang++-18 "$HOME/bin/clang++"
+          ln -sf /usr/bin/ld.lld-18 "$HOME/bin/ld.lld"
+
+      - name: Fetch pinned upstream BitTorrent implementation
+        run: |
+          git clone https://github.com/angeloINTJ/ps4-torrent.git "$RUNNER_TEMP/ps4-torrent"
+          cd "$RUNNER_TEMP/ps4-torrent"
+          git checkout d43393ac009724f90e7d8786dc293c10fd0c8dae
+
+      - name: Apply VHstore path-safety patch
+        run: |
+          cp torrent/ci/patch_upstream.py "$RUNNER_TEMP/ps4-torrent/patch_upstream.py"
+          cd "$RUNNER_TEMP/ps4-torrent"
+          python3 patch_upstream.py
+          grep -q "require_safe_path_component(m.name)" src/metainfo.cpp
+
+      - name: Run upstream host integration tests
+        run: |
+          cd "$RUNNER_TEMP/ps4-torrent"
+          make test
+
+      - name: Build FPKG and ELF
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+          DOTNET_BUNDLE_EXTRACT_BASE_DIR: ${{ runner.temp }}/dotnet-bundle
+        run: |
+          cd "$RUNNER_TEMP/ps4-torrent"
+          export OO_PS4_TOOLCHAIN="$HOME/openorbis/OpenOrbis/PS4Toolchain"
+          export PATH="$HOME/bin:$PATH"
+          export LD_LIBRARY_PATH="$HOME/openssl1.1/lib:${LD_LIBRARY_PATH:-}"
+          ./scripts/setup_assets.sh
+          make -j2
+          PKG="output/UP0000-BTRC00001_00-0000000000000000.pkg"
+          test -s "$PKG"
+          sha256sum "$PKG" | tee output/SHA256SUMS.txt
+          cp "$PKG" "$GITHUB_WORKSPACE/PS4-Torrent-VHstore-14.02.pkg"
+          cp output/SHA256SUMS.txt "$GITHUB_WORKSPACE/PS4-Torrent-SHA256SUMS.txt"
+
+      - name: Upload installable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS4-Torrent-VHstore-FPKG
+          path: |
+            PS4-Torrent-VHstore-14.02.pkg
+            PS4-Torrent-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
