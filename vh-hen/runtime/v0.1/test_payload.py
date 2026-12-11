@@ -65,9 +65,10 @@ for response_name in (
         f"{response_name}: Content-Length {declared_length} != body bytes {actual_length}"
     )
 # TCP may split a request line across reads; the payload must accumulate it.
-assert "vh_read_request_line" in source
-assert "while(used<capacity)" in source
-assert "buffer[i-1]" in source and "buffer[i]" in source
+assert "vh_http_read_request_line" in source
+assert "vh_socket_read" in source
+assert "while (used < capacity)" in source
+assert "count == -interrupted_error" in source
 assert "if(client==-VH_EINTR)continue;" in source
 
 # CRLF detection must use single-character C escapes, not multi-character constants.
