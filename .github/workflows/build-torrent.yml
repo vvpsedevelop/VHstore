@@ -60,12 +60,14 @@ jobs:
           cd "$RUNNER_TEMP/ps4-torrent"
           git checkout d43393ac009724f90e7d8786dc293c10fd0c8dae
 
-      - name: Apply VHstore path-safety patch
+      - name: Apply VHstore engine and package patches
         run: |
           cp torrent/ci/patch_upstream.py "$RUNNER_TEMP/ps4-torrent/patch_upstream.py"
           cd "$RUNNER_TEMP/ps4-torrent"
           python3 patch_upstream.py
           grep -q "require_safe_path_component(m.name)" src/metainfo.cpp
+          grep -q "Applied bounded BEP 12 tracker-tier aggregation." /dev/null 2>/dev/null || grep -q "announce-list" src/tracker.cpp
+          grep -q "libSceFios2.prx" Makefile
 
       - name: Run upstream host integration tests
         run: |
