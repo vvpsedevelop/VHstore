@@ -86,16 +86,16 @@ static long fake_write(void *context, const char *buffer, size_t length) {
 
 static void test_response_writer(void) {
     const char response[] =
-        "HTTP/1.1 200 OK\\r\\n"
-        "Content-Type: text/plain\\r\\n"
-        "Content-Length: 999\\r\\n"
-        "Connection: close\\r\\n\\r\\n"
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/plain\r\n"
+        "Content-Length: 999\r\n"
+        "Connection: close\r\n\r\n"
         "payload";
     const char expected[] =
-        "HTTP/1.1 200 OK\\r\\n"
-        "Content-Type: text/plain\\r\\n"
-        "Content-Length: 7\\r\\n"
-        "Connection: close\\r\\n\\r\\n"
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/plain\r\n"
+        "Content-Length: 7\r\n"
+        "Connection: close\r\n\r\n"
         "payload";
     fake_writer writer = {{0}, 0U, 3U, 1, 0};
     assert(vh_http_write_response(fake_write, &writer, response,
@@ -104,7 +104,7 @@ static void test_response_writer(void) {
     assert(writer.used == sizeof(expected) - 1U);
     assert(memcmp(writer.buffer, expected, sizeof(expected) - 1U) == 0);
 
-    const char no_length[] = "HTTP/1.1 200 OK\\r\\n\\r\\nbody";
+    const char no_length[] = "HTTP/1.1 200 OK\r\n\r\nbody";
     writer.used = 0U;
     assert(vh_http_write_response(fake_write, &writer, no_length,
                                   sizeof(no_length) - 1U, 4L) == -1L);
