@@ -13,7 +13,7 @@ static void require_safe_path_component(const std::string& value) {
         throw std::runtime_error("metainfo: unsafe path component");
     }
     for (unsigned char c : value) {
-        if (c < 0x20 || c == 0x7f || c == '/' || c == '\\\\' || c == ':') {
+        if (c < 0x20 || c == 0x7f || c == '/' || c == '\\' || c == ':') {
             throw std::runtime_error("metainfo: unsafe path component");
         }
     }
