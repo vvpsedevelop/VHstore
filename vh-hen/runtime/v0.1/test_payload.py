@@ -24,13 +24,15 @@ listen_at=source.index("SYS_listen,server")
 assert bind_at < listen_at, "listener must bind before listen"
 assert b"HTTP/1.1 200 OK" in binary
 assert b"VH HEN" in binary
-assert "Content-Length: 89" in source
+assert "Content-Length: 98" in source
 assert "vh_http_route_request" in source
+assert "vh_http_decode_notification" in source
+assert "VH_HTTP_HOME" in source
 assert "vh_not_found_response" in source
 assert "vh_method_response" in source
 assert "vh_bad_request_response" in source
-body = b'{"name":"VH HEN","version":"0.1.1-alpha","state":"active","uid":0,"services":["status"]}\n'
-assert len(body) == 89, f"HTTP body length mismatch: {len(body)}"
+body = b'{"name":"VH HEN","version":"0.1.1-alpha","state":"active","uid":0,"services":["status","notify"]}\n'
+assert len(body) == 98, f"HTTP body length mismatch: {len(body)}"
 assert "SYS_getuid 24" in source
 assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 106" in source
 print(f"VH HEN payload checks passed ({len(binary)} bytes)")
@@ -42,7 +44,10 @@ assert "if(n<=0||(u64)n>length-offset)return n;" in source
 
 # Keep every hard-coded HTTP Content-Length synchronized with its actual body.
 for response_name in (
+    "vh_home_response",
     "vh_status_response",
+    "vh_notify_response",
+    "vh_notify_failed_response",
     "vh_not_found_response",
     "vh_method_response",
     "vh_bad_request_response",
