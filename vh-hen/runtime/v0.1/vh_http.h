@@ -51,7 +51,7 @@ static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
     size_t line_end = digits;
     while (line_end < separator && response[line_end] >= '0' &&
            response[line_end] <= '9') ++line_end;
-    if (line_end == digits || line_end + 1U >= separator ||
+    if (line_end == digits || separator - line_end < 2U ||
         response[line_end] != '\r' || response[line_end + 1U] != '\n')
         return -1L;
 
