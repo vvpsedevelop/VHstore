@@ -31,7 +31,8 @@ typedef enum vh_http_route {
     VH_HTTP_STATUS = 1,
     VH_HTTP_NOT_FOUND = 2,
     VH_HTTP_METHOD_NOT_ALLOWED = 3,
-    VH_HTTP_NOTIFY = 4
+    VH_HTTP_NOTIFY = 4,
+    VH_HTTP_HOME = 5
 } vh_http_route;
 
 static int vh_http_equal(const char *left, size_t left_length,
@@ -93,6 +94,7 @@ static vh_http_route vh_http_route_request(const char *request, size_t length) {
 
     if (!is_get) return VH_HTTP_METHOD_NOT_ALLOWED;
     if (is_status_path) return VH_HTTP_STATUS;
+    if (vh_http_equal(request + first_space + 1U, second_space - first_space - 1U, "/", 1U)) return VH_HTTP_HOME;
     static const char prefix[] = "/notify?message=";
     const char *path = request + first_space + 1U;
     const size_t path_length = second_space - first_space - 1U;
