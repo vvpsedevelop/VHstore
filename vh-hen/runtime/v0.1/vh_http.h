@@ -5,6 +5,27 @@
 
 #define VH_HTTP_MAX_REQUEST_LINE 256U
 
+typedef long (*vh_http_read_fn)(void *context, char *buffer, size_t capacity);
+
+/* Bounded, injectable request-line reader. Retries EINTR and stops at CRLF. */
+static long vh_http_read_request_line(vh_http_read_fn read_fn, void *context,
+                                      char *buffer, size_t capacity,
+                                      long interrupted_error) {
+    if (read_fn == NULL || buffer == NULL || capacity == 0U) return -1;
+    size_t used = 0U;
+    while (used < capacity) {
+        long count = read_fn(context, buffer + used, capacity - used);
+        if (count == -interrupted_error) continue;
+        if (count <= 0) return count < 0 ? count : (long)used;
+        if ((size_t)count > capacity - used) return -1;
+        used += (size_t)count;
+        for (size_t i = 1U; i < used; ++i) {
+            if (buffer[i - 1U] == '\r' && buffer[i] == '\n') return (long)used;
+        }
+    }
+    return -1;
+}
+
 typedef enum vh_http_route {
     VH_HTTP_BAD_REQUEST = 0,
     VH_HTTP_STATUS = 1,
