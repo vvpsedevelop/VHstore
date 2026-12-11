@@ -67,6 +67,7 @@ int main(void) {
     expect_route("GET /status HTTP/1.0\r\n\r\n", VH_HTTP_STATUS);
     expect_route("GET / HTTP/1.1\r\n\r\n", VH_HTTP_NOT_FOUND);
     expect_route("GET /status?x=1 HTTP/1.1\r\n\r\n", VH_HTTP_NOT_FOUND);
+    expect_route("GET /notify?message=hello HTTP/1.1\r\n", VH_HTTP_NOTIFY);
     expect_route("POST /status HTTP/1.1\r\n\r\n", VH_HTTP_METHOD_NOT_ALLOWED);
     expect_route("GET /status HTTP/2.0\r\n", VH_HTTP_BAD_REQUEST);
     expect_route("GET /status HTTP/1.1", VH_HTTP_BAD_REQUEST);
@@ -87,6 +88,13 @@ int main(void) {
     assert(vh_http_route_request(NULL, 32U) == VH_HTTP_BAD_REQUEST);
 
     /* Every incomplete prefix before CRLF must fail closed. */
+    char message[32];
+    const char *notify = "GET /notify?message=VH+HEN%21 HTTP/1.1\r\n";
+    assert(vh_http_decode_notification(notify, strlen(notify), message, sizeof(message)) == 1);
+    assert(strcmp(message, "VH HEN!") == 0);
+    const char *bad_notify = "GET /notify?message=%Q0 HTTP/1.1\r\n";
+    assert(vh_http_decode_notification(bad_notify, strlen(bad_notify), message, sizeof(message)) == 0);
+    assert(vh_http_decode_notification(notify, strlen(notify), message, 4U) == 0);
     const char *complete = "GET /status HTTP/1.1\r\n";
     for (size_t i = 0U; i < strlen(complete) - 2U; ++i) {
         assert(vh_http_route_request(complete, i) == VH_HTTP_BAD_REQUEST);
