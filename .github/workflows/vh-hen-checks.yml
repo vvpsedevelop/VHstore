@@ -33,10 +33,13 @@ jobs:
         run: cmake --build build/vh-hen --parallel 2
       - name: Run native safety-core tests
         run: ctest --test-dir build/vh-hen --output-on-failure
-      - name: Build VH HEN 0.1 runtime payload
+      - name: Build VH HEN 0.1 runtime payload reproducibly
         run: |
-          bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload"
-          python3 vh-hen/runtime/v0.1/test_payload.py "$RUNNER_TEMP/vh-hen-payload/vh_payload.bin"
+          bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload-a"
+          bash vh-hen/runtime/v0.1/build.sh "$RUNNER_TEMP/vh-hen-payload-b"
+          cmp "$RUNNER_TEMP/vh-hen-payload-a/vh_payload.bin" "$RUNNER_TEMP/vh-hen-payload-b/vh_payload.bin"
+          sha256sum "$RUNNER_TEMP/vh-hen-payload-a/vh_payload.bin"
+          python3 vh-hen/runtime/v0.1/test_payload.py "$RUNNER_TEMP/vh-hen-payload-a/vh_payload.bin"
       - name: Test runtime HTTP request routing
         run: |
           cc -std=c11 -Wall -Wextra -Werror -I vh-hen/runtime/v0.1 vh-hen/runtime/v0.1/vh_http_tests.c -o "$RUNNER_TEMP/vh-http-tests"
