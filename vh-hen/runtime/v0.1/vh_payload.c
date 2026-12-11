@@ -49,7 +49,7 @@ static i64 vh_read_request_line(i64 client,char *buffer,u64 capacity){
   if(n<=0)return n<0?n:(i64)used;
   used+=(u64)n;
   for(u64 i=1;i<used;++i){
-   if(buffer[i-1]=='\\r'&&buffer[i]=='\\n')return(i64)used;
+   if(buffer[i-1]=='\r'&&buffer[i]=='\n')return(i64)used;
   }
  }
  return -1;
