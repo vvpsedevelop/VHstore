@@ -31,6 +31,8 @@ Requires Clang, LLD, GNU binutils (readelf, objcopy) and Bash.
 
 The output \`vh_payload.bin\` is a raw position-independent image with entry point at offset zero. The build first compiles and runs the host-side HTTP reader tests, then builds the payload. It fails if ELF relocations remain or the image size is outside the expected bounds.
 
+See [HARDWARE-VALIDATION.md](HARDWARE-VALIDATION.md) for the explicit prerequisites that must be met before any physical-console test. The current state is blocked; do not launch this payload on a PS4.
+
 ## Runtime limits
 
 - This payload is not a complete HEN and does not provide FTP, package installation, Debug Settings, plugin loading, or other HEN services.
