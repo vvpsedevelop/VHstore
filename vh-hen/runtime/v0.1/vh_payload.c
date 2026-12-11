@@ -24,13 +24,14 @@ static inline i64 vh_syscall3(i64 n,i64 a1,i64 a2,i64 a3){return vh_syscall6(n,a
 struct vh_sockaddr_in {u8 length;u8 family;unsigned short port_be;u32 address_be;u8 zero[8];} __attribute__((packed));
 struct vh_notification {u32 type,request_id,priority,message_id,target_id,user_id,unknown1,unknown2,app_id,error_number,unknown3;u8 use_icon;u8 message[1024];u8 icon_uri[1024];u8 unknown[1024];} __attribute__((packed));
 static void vh_copy(u8 *dst,const char *src,u32 limit){u32 i=0;while(i<limit&&src[i]){dst[i]=(u8)src[i];++i;}}
+static i64 vh_write_all(i64 fd,const char *data,u64 length);
 static int vh_notify(const char *message){
  struct vh_notification request;u8 *bytes=(u8 *)&request;
  for(u32 i=0;i<(u32)sizeof(request);++i)bytes[i]=0;
  vh_copy(request.message,message,sizeof(request.message)-1);
  i64 fd=vh_syscall3(SYS_open,(i64)"/dev/notification0",1,0);
  if(fd<0)return 0;
- i64 written=vh_syscall3(SYS_write,fd,(i64)&request,(i64)sizeof(request));
+ i64 written=vh_write_all(fd,(const char *)&request,(u64)sizeof(request));
  vh_syscall3(SYS_close,fd,0,0);
  return written==(i64)sizeof(request);
 }
