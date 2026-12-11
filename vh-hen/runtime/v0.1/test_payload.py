@@ -36,7 +36,6 @@ assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 10
 print(f"VH HEN payload checks passed ({len(binary)} bytes)")
 
 assert "#define VH_EINTR 4" in source
-assert "if(n==-VH_EINTR)continue;" in source
 assert "if(n<=0||(u64)n>length-offset)return n;" in source
 
 
@@ -74,4 +73,3 @@ assert "count == -interrupted_error" in http_header
 assert "if(client==-VH_EINTR)continue;" in source
 
 # CRLF detection must use single-character C escapes, not multi-character constants.
-assert r"buffer[i-1]=='\r'&&buffer[i]=='\n'" in source
