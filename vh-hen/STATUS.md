@@ -23,7 +23,7 @@ These components are desktop-side policy and verification code. They do not comm
 
 ## Not implemented
 
-- First VH-authored userland payload v0.1.1-alpha exists: UID gate, PS4 notification, and HTTP status endpoint on TCP 9021. The endpoint serves a self-contained loopback manager page at `/`, runtime status at `/status`, and a bounded `/notify?message=...` notification command. It returns explicit 400/404/405 responses plus 202/503 for notification attempts, and has host tests for request parsing and safe query decoding. The local page and notification ABI still require physical-console validation. The notification device ABI still requires physical-console validation. Response writes handle partial progress and retry `EINTR`. The payload remains host-built only and has not been run on a console.
+- First VH-authored userland payload v0.1.2-alpha exists: UID gate, PS4 notification, and HTTP status endpoint on TCP 9021. The endpoint serves a self-contained loopback manager page at `/`, runtime status at `/status`, and a bounded `/notify?message=...` notification command. It returns explicit 400/404/405 responses plus 202/503 for notification attempts, and has host tests for request parsing and safe query decoding. The local page and notification ABI still require physical-console validation. The notification device ABI still requires physical-console validation. Response writes handle partial progress and retry `EINTR`. The payload remains host-built only and has not been run on a console.
 - No integrated browser-to-kernel exploit chain or complete VH HEN runtime.
 - No VH-authored kernel exploit or kernel patch set.
 - No PS4-compatible Ed25519 backend or verified PS4 ABI.
