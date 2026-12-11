@@ -2,11 +2,67 @@
 #include <string.h>
 #include "vh_http.h"
 
+typedef struct read_step {
+    const char *data;
+    size_t length;
+    long result;
+} read_step;
+
+typedef struct fake_reader {
+    const read_step *steps;
+    size_t count;
+    size_t index;
+} fake_reader;
+
+static long fake_read(void *context, char *buffer, size_t capacity) {
+    fake_reader *reader = (fake_reader *)context;
+    if (reader->index >= reader->count) return 0;
+    const read_step *step = &reader->steps[reader->index++];
+    if (step->result != 0) return step->result;
+    size_t amount = step->length < capacity ? step->length : capacity;
+    memcpy(buffer, step->data, amount);
+    return (long)amount;
+}
+
 static void expect_route(const char *request, vh_http_route expected) {
     assert(vh_http_route_request(request, strlen(request)) == expected);
 }
 
+static void test_request_reader(void) {
+    const read_step fragmented[] = {
+        {NULL, 0U, -4},
+        {"GET /sta", 8U, 0},
+        {"tus HTTP/1.1\\r", 14U, 0},
+        {"\\nignored", 8U, 0}
+    };
+    fake_reader reader = {fragmented, sizeof(fragmented) / sizeof(fragmented[0]), 0U};
+    char buffer[64];
+    long received = vh_http_read_request_line(fake_read, &reader, buffer,
+                                               sizeof(buffer), 4L);
+    assert(received == 30L);
+    assert(vh_http_route_request(buffer, (size_t)received) == VH_HTTP_STATUS);
+
+    const read_step eof_steps[] = {{"GET /status", 11U, 0}};
+    fake_reader eof_reader = {eof_steps, 1U, 0U};
+    assert(vh_http_read_request_line(fake_read, &eof_reader, buffer,
+                                     sizeof(buffer), 4L) == 11L);
+    assert(vh_http_route_request(buffer, 11U) == VH_HTTP_BAD_REQUEST);
+
+    const read_step full_steps[] = {{"12345678", 8U, 0}};
+    fake_reader full_reader = {full_steps, 1U, 0U};
+    char tiny[8];
+    assert(vh_http_read_request_line(fake_read, &full_reader, tiny,
+                                     sizeof(tiny), 4L) == -1L);
+    assert(vh_http_read_request_line(NULL, &full_reader, tiny,
+                                     sizeof(tiny), 4L) == -1L);
+    assert(vh_http_read_request_line(fake_read, &full_reader, NULL,
+                                     sizeof(tiny), 4L) == -1L);
+    assert(vh_http_read_request_line(fake_read, &full_reader, tiny,
+                                     0U, 4L) == -1L);
+}
+
 int main(void) {
+    test_request_reader();
     expect_route("GET /status HTTP/1.1\r\nHost: localhost\r\n\r\n", VH_HTTP_STATUS);
     expect_route("GET /status HTTP/1.0\r\n\r\n", VH_HTTP_STATUS);
     expect_route("GET / HTTP/1.1\r\n\r\n", VH_HTTP_NOT_FOUND);
