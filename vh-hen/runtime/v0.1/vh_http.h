@@ -33,8 +33,8 @@ static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
     size_t length_field = length;
     for (size_t i = 0U; i < length; ++i) {
         if (separator == length && length - i >= 4U &&
-            response[i] == '\\r' && response[i + 1U] == '\\n' &&
-            response[i + 2U] == '\\r' && response[i + 3U] == '\\n') {
+            response[i] == '\r' && response[i + 1U] == '\n' &&
+            response[i + 2U] == '\r' && response[i + 3U] == '\n') {
             separator = i + 4U;
         }
         static const char key[] = "Content-Length: ";
@@ -52,7 +52,7 @@ static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
     while (line_end < separator && response[line_end] >= '0' &&
            response[line_end] <= '9') ++line_end;
     if (line_end == digits || line_end + 1U >= separator ||
-        response[line_end] != '\\r' || response[line_end + 1U] != '\\n')
+        response[line_end] != '\r' || response[line_end + 1U] != '\n')
         return -1L;
 
     size_t body_length = length - separator;
