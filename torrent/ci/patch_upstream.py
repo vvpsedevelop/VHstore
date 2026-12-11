@@ -93,4 +93,91 @@ if root_entry not in mk:
     mk = mk.replace(root_marker, root_entry, 1)
 
 makefile.write_text(mk, encoding="utf-8")
+
+# Query one healthy HTTP tracker per BEP 12 tier and merge peer lists.
+# A bounded tier count prevents hostile metainfo from creating unbounded work.
+tracker = Path("src/tracker.cpp")
+ts = tracker.read_text(encoding="utf-8")
+old_block = """    std::string last_error;
+    for (const std::string& url : urls) {
+        try {
+            TrackerResponse tr = announce_single_url(url, qs);
+            if (tr.ok()) {
+                return tr;
+            }
+            last_error = tr.failure;
+        } catch (const std::exception& e) {
+            last_error = e.what();
+        }
+    }
+
+    throw std::runtime_error("tracker: all HTTP trackers failed (last error: " + last_error + ")");
+"""
+new_block = """    std::string last_error;
+    TrackerResponse combined{};
+    bool any_success = false;
+    std::set<std::pair<uint32_t, uint16_t>> seen_peers;
+    size_t queried = 0;
+
+    // The primary announce URL is queried first. For announce-list, try
+    // alternatives in tier order and retain the first healthy tracker per tier.
+    std::vector<std::vector<std::string>> tiers;
+    if (!metainfo.announce.empty()) tiers.push_back({metainfo.announce});
+    for (const auto& tier : metainfo.announce_list) {
+        std::vector<std::string> http_tier;
+        for (const auto& url : tier) {
+            if (url.rfind("http://", 0) == 0 &&
+                std::find(http_tier.begin(), http_tier.end(), url) == http_tier.end()) {
+                http_tier.push_back(url);
+            }
+        }
+        if (!http_tier.empty()) tiers.push_back(std::move(http_tier));
+    }
+
+    for (const auto& tier : tiers) {
+        if (queried >= 8) break;
+        bool tier_succeeded = false;
+        for (const auto& url : tier) {
+            if (queried >= 8) break;
+            if (url.rfind("http://", 0) != 0) continue;
+            ++queried;
+            try {
+                TrackerResponse tr = announce_single_url(url, qs);
+                if (!tr.ok()) {
+                    last_error = tr.failure;
+                    continue;
+                }
+                tier_succeeded = true;
+                any_success = true;
+                if (combined.interval <= 0 || tr.interval < combined.interval)
+                    combined.interval = tr.interval;
+                combined.complete = std::max(combined.complete, tr.complete);
+                combined.incomplete = std::max(combined.incomplete, tr.incomplete);
+                for (const auto& peer : tr.peers) {
+                    if (seen_peers.emplace(peer.ip, peer.port).second)
+                        combined.peers.push_back(peer);
+                }
+                break; // BEP 12: one successful tracker per tier is sufficient.
+            } catch (const std::exception& e) {
+                last_error = e.what();
+            }
+        }
+        (void)tier_succeeded;
+    }
+
+    if (any_success) return combined;
+    throw std::runtime_error("tracker: all HTTP trackers failed (last error: " + last_error + ")");
+"""
+if new_block not in ts:
+    if old_block not in ts:
+        raise SystemExit("patch failed: tracker announce fallback block not found")
+    ts = ts.replace(old_block, new_block, 1)
+    ts = ts.replace("#include <cstring>", "#include <cstring>\\n#include <algorithm>\\n#include <set>", 1)
+    tracker.write_text(ts, encoding="utf-8")
+    print("Applied bounded BEP 12 tracker-tier aggregation.")
+elif old_block not in ts:
+    print("BEP 12 tracker-tier aggregation already applied.")
+else:
+    raise SystemExit("patch failed: unexpected tracker patch state")
+
 print("Bundled required OpenOrbis runtime PRXs and updated GP4 package layout.")
