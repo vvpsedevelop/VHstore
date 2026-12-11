@@ -75,3 +75,8 @@ The current upstream application is intentionally limited:
 
 The CI build is a reproducible build attempt, not a claim of tested firmware compatibility.
 A successful PKG build still requires on-console validation before it is called working.
+
+
+## Planned engine upgrade
+
+The direct-transfer engine upgrade contract is tracked in [ENGINE_UPGRADE.md](ENGINE_UPGRADE.md). It covers tracker tiers, UDP trackers (BEP 15), DHT (BEP 5), PEX (BEP 11), adaptive peer scheduling, verified resume, and a real local malware scanner with per-download isolation. These are requirements, not claims that the current upstream client already supports them. Each feature must pass host tests and PS4 14.02 hardware validation before release.
