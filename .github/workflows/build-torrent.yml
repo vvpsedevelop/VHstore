@@ -66,7 +66,7 @@ jobs:
           cd "$RUNNER_TEMP/ps4-torrent"
           python3 patch_upstream.py
           grep -q "require_safe_path_component(m.name)" src/metainfo.cpp
-          grep -q "Applied bounded BEP 12 tracker-tier aggregation." /dev/null 2>/dev/null || grep -q "announce-list" src/tracker.cpp
+          grep -q "BEP 12: one successful tracker per tier" src/tracker.cpp
           grep -q "libSceFios2.prx" Makefile
 
       - name: Run upstream host integration tests
