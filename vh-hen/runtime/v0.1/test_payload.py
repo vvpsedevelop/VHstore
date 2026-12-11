@@ -16,6 +16,11 @@ assert b"HTTP/1.1 200 OK" in binary
 assert "port 9021" in source
 # IPv4 loopback only: the status listener must not be reachable from the LAN.
 assert "address.address_be=0x0100007fU" in source
+assert "address.port_be=0x3D23" in source  # network byte order for TCP 9021 on x86-64
+assert "address.family=2" in source  # AF_INET
+bind_at=source.index("SYS_bind,server")
+listen_at=source.index("SYS_listen,server")
+assert bind_at < listen_at, "listener must bind before listen"
 assert b"HTTP/1.1 200 OK" in binary
 assert b"VH HEN" in binary
 assert "Content-Length: 89" in source
