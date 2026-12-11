@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the VHstore security patch to the pinned upstream PS4 Torrent source."""
+"""Apply the VHstore security and packaging patch to the pinned upstream source."""
 from pathlib import Path
 
 p = Path("src/metainfo.cpp")
@@ -47,11 +47,8 @@ elif new not in s:
     raise SystemExit("patch failed: torrent name pattern not found")
 
 p.write_text(s, encoding="utf-8")
-print("Applied path-component validation to torrent name and every multi-file path.")
+print("Applied path-component validation.")
 
-
-# Bundle the mandatory OpenOrbis runtime PRXs. Without these, the PKG may install
-# but PS4 reports "The data is corrupted" when the app is launched.
 makefile = Path("Makefile")
 mk = makefile.read_text(encoding="utf-8")
 old_assets = """$(PKG_ROOT)/sce_sys/param.sfo: assets/param.sfo
@@ -84,20 +81,16 @@ if entries not in mk:
         raise SystemExit("patch failed: GP4 file list insertion point not found")
     mk = mk.replace(line, entries, 1)
 
-old_conditional = """\t@if [ -f "$(PKG_ROOT)/sce_sys/about/right.sprx" ]; then \\
-\t\techo '\t\t<file targ_path="sce_sys/about/right.sprx" orig_path="pkg_root/sce_sys/about/right.sprx" />' >> $@; \\
-\tfi
-"""
+old_conditional = """\t@if [ -f "$(PKG_ROOT)/sce_sys/about/right.sprx" ]; then \\\n\t\techo '\t\t<file targ_path="sce_sys/about/right.sprx" orig_path="pkg_root/sce_sys/about/right.sprx" />' >> $@; \\\n\tfi\n"""
 mk = mk.replace(old_conditional, "")
 
-# Insert sce_module into GP4 rootdir using the stable closing marker.
-root_marker = "@echo '\\t</rootdir>' >> $@"
-root_entry = "@echo '\\t<dir targ_name=\"sce_module\" />' >> $@\\n\\t" + root_marker
+# The upstream Makefile contains literal tab characters inside these echo strings.
+root_marker = "@echo '\t</rootdir>' >> $@"
+root_entry = "@echo '\t<dir targ_name=\"sce_module\" />' >> $@\n\t" + root_marker
 if root_entry not in mk:
     if root_marker not in mk:
         raise SystemExit("patch failed: GP4 rootdir closing marker not found")
     mk = mk.replace(root_marker, root_entry, 1)
-
 
 makefile.write_text(mk, encoding="utf-8")
 print("Bundled required OpenOrbis runtime PRXs and updated GP4 package layout.")
