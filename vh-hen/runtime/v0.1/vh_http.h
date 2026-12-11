@@ -30,7 +30,8 @@ typedef enum vh_http_route {
     VH_HTTP_BAD_REQUEST = 0,
     VH_HTTP_STATUS = 1,
     VH_HTTP_NOT_FOUND = 2,
-    VH_HTTP_METHOD_NOT_ALLOWED = 3
+    VH_HTTP_METHOD_NOT_ALLOWED = 3,
+    VH_HTTP_NOTIFY = 4
 } vh_http_route;
 
 static int vh_http_equal(const char *left, size_t left_length,
@@ -91,7 +92,44 @@ static vh_http_route vh_http_route_request(const char *request, size_t length) {
                       second_space - first_space - 1U, "/status", 7U);
 
     if (!is_get) return VH_HTTP_METHOD_NOT_ALLOWED;
-    return is_status_path ? VH_HTTP_STATUS : VH_HTTP_NOT_FOUND;
+    if (is_status_path) return VH_HTTP_STATUS;
+    static const char prefix[] = "/notify?message=";
+    const char *path = request + first_space + 1U;
+    const size_t path_length = second_space - first_space - 1U;
+    if (path_length > sizeof(prefix) - 1U &&
+        vh_http_equal(path, sizeof(prefix) - 1U, prefix, sizeof(prefix) - 1U))
+        return VH_HTTP_NOTIFY;
+    return VH_HTTP_NOT_FOUND;
+}
+
+static int vh_http_decode_notification(const char *request, size_t length,
+                                       char *output, size_t capacity) {
+    if (output == NULL || capacity < 2U ||
+        vh_http_route_request(request, length) != VH_HTTP_NOTIFY) return 0;
+    size_t first = 0U;
+    while (first < length && request[first] != ' ') ++first;
+    size_t second = first + 1U;
+    while (second < length && request[second] != ' ') ++second;
+    size_t cursor = first + 1U + sizeof("/notify?message=") - 1U;
+    size_t used = 0U;
+    while (cursor < second) {
+        unsigned char ch = (unsigned char)request[cursor++];
+        if (ch == '%') {
+            if (cursor + 1U >= second) return 0;
+            unsigned char a = (unsigned char)request[cursor++];
+            unsigned char b = (unsigned char)request[cursor++];
+            int hi = a >= '0' && a <= '9' ? a-'0' : a >= 'A' && a <= 'F' ? a-'A'+10 : a >= 'a' && a <= 'f' ? a-'a'+10 : -1;
+            int lo = b >= '0' && b <= '9' ? b-'0' : b >= 'A' && b <= 'F' ? b-'A'+10 : b >= 'a' && b <= 'f' ? b-'a'+10 : -1;
+            if (hi < 0 || lo < 0) return 0;
+            ch = (unsigned char)((hi << 4) | lo);
+        } else if (ch == '+') ch = ' ';
+        if (ch < 0x20U || ch > 0x7eU || ch == '&' || ch == '#') return 0;
+        if (used + 1U >= capacity) return 0;
+        output[used++] = (char)ch;
+    }
+    if (used == 0U) return 0;
+    output[used] = '\0';
+    return 1;
 }
 
 #endif
