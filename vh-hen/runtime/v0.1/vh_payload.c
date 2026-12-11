@@ -55,7 +55,7 @@ static const char vh_status_response[]=
  "Cache-Control: no-store\r\n"
  "Connection: close\r\n"
  "Content-Length: 98\r\n\r\n"
- "{\"name\":\"VH HEN\",\"version\":\"0.1.1-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\",\"notify\"]}\n";
+ "{\"name\":\"VH HEN\",\"version\":\"0.1.2-alpha\",\"state\":\"active\",\"uid\":0,\"services\":[\"status\",\"notify\"]}\n";
 static const char vh_not_found_response[]=
  "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 22\r\n\r\n{\"error\":\"not_found\"}\n";
 static const char vh_method_response[]=
@@ -85,7 +85,7 @@ void *vh_payload_entry(void *unused){
  address.length=(u8)sizeof(address);address.family=2;address.port_be=0x3D23;address.address_be=0x0100007fU;
  if(vh_syscall3(SYS_bind,server,(i64)&address,(i64)sizeof(address))<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: port 9021 bind failed");return(void *)12;}
  if(vh_syscall3(SYS_listen,server,4,0)<0){vh_syscall3(SYS_close,server,0,0);vh_notify("VH HEN: listen failed");return(void *)13;}
- vh_notify("VH HEN 0.1.1: runtime online on port 9021");
+ vh_notify("VH HEN 0.1.2: runtime online on port 9021");
  for(;;){i64 client=vh_syscall3(SYS_accept,server,0,0);if(client<0){if(client==-VH_EINTR)continue;vh_notify("VH HEN: status listener stopped");break;}char request[512];i64 received=(i64)vh_http_read_request_line(vh_socket_read,(void *)client,request,sizeof(request),VH_EINTR);vh_http_route route=received>0?vh_http_route_request(request,(size_t)received):VH_HTTP_BAD_REQUEST;vh_send_route(client,route,request,(size_t)(received>0?received:0));vh_syscall3(SYS_close,client,0,0);}
  vh_syscall3(SYS_close,server,0,0);return(void *)14;
 }
