@@ -104,6 +104,32 @@ static void test_response_writer(void) {
     assert(writer.used == sizeof(expected) - 1U);
     assert(memcmp(writer.buffer, expected, sizeof(expected) - 1U) == 0);
 
+
+    const char multi_digit[] =
+        "HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n1234567890";
+    const char multi_digit_expected[] =
+        "HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n1234567890";
+    writer.used = 0U;
+    writer.interrupt_once = 0;
+    assert(vh_http_write_response(fake_write, &writer, multi_digit,
+                                  sizeof(multi_digit) - 1U, 4L) ==
+           (long)(sizeof(multi_digit) - 1U));
+    assert(writer.used == sizeof(multi_digit_expected) - 1U);
+    assert(memcmp(writer.buffer, multi_digit_expected,
+                  sizeof(multi_digit_expected) - 1U) == 0);
+
+    const char empty_body[] =
+        "HTTP/1.1 204 No Content\r\nContent-Length: 99\r\n\r\n";
+    const char empty_body_expected[] =
+        "HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n";
+    writer.used = 0U;
+    assert(vh_http_write_response(fake_write, &writer, empty_body,
+                                  sizeof(empty_body) - 1U, 4L) ==
+           (long)(sizeof(empty_body) - 1U));
+    assert(writer.used == sizeof(empty_body_expected) - 1U);
+    assert(memcmp(writer.buffer, empty_body_expected,
+                  sizeof(empty_body_expected) - 1U) == 0);
+
     const char no_length[] = "HTTP/1.1 200 OK\r\n\r\nbody";
     writer.used = 0U;
     assert(vh_http_write_response(fake_write, &writer, no_length,
