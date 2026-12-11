@@ -6,6 +6,7 @@ import sys
 
 source_path = pathlib.Path(__file__).with_name("vh_payload.c")
 source = source_path.read_text(encoding="utf-8")
+http_header = source_path.with_name("vh_http.h").read_text(encoding="utf-8")
 binary_path = pathlib.Path(sys.argv[1])
 binary = binary_path.read_bytes()
 
@@ -67,8 +68,9 @@ for response_name in (
 # TCP may split a request line across reads; the payload must accumulate it.
 assert "vh_http_read_request_line" in source
 assert "vh_socket_read" in source
-assert "while (used < capacity)" in source
-assert "count == -interrupted_error" in source
+assert "vh_http_read_request_line" in http_header
+assert "while (used < capacity)" in http_header
+assert "count == -interrupted_error" in http_header
 assert "if(client==-VH_EINTR)continue;" in source
 
 # CRLF detection must use single-character C escapes, not multi-character constants.
