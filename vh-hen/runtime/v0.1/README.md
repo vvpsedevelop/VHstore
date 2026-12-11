@@ -15,9 +15,9 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 - Responds to `GET /status` with a JSON status document identifying the VH HEN runtime and its version.
 - Returns explicit `400`, `404`, and `405` responses for malformed requests, unknown paths, and unsupported methods.
 - Exposes an opt-in loopback-only `GET /notify?message=...` route that sends a bounded ASCII message through the PS4 notification device and reports whether the device write succeeded. Percent escapes are validated; control bytes, extra query parameters, empty messages, and oversized messages are rejected.
-- Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only the documented `GET /status` and `GET /notify?message=...` routes are exposed.
+- Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only `GET /`, `GET /status`, and `GET /notify?message=...` are exposed.
 - Uses a shared, injectable bounded request-line reader that accumulates fragmented TCP reads, stops at the first `CRLF`, retries `EINTR`, and rejects exhausted buffers. Host tests exercise fragmented input, interruption, EOF, and capacity boundaries.
-- Completes partial response writes and retries writes interrupted with `EINTR`; other write failures stop the response.
+- Completes partial response writes and retries writes interrupted with `EINTR`; other write failures stop the response. The x86-64 syscall wrapper models the result register and condition-code output explicitly.
 
 The local manager and notification endpoint are deliberately limited first services. The page is served by the runtime itself and is available only through the loopback listener. The notification device structure and syscall ABI still require physical-console validation. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
 
