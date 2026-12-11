@@ -6,7 +6,7 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 
 - Verifies that the current process reports UID 0 before starting.
 - Sends a PS4 system notification for startup and failure states.
-- Starts a small HTTP status endpoint on TCP port **9021**.
+- Starts a small HTTP status endpoint on TCP port **9021**, bound only to IPv4 loopback (`127.0.0.1`) so it is not exposed to the local network.
 - Responds to `GET /status` with a JSON status document identifying the VH HEN runtime and its version.
 - Returns explicit `400`, `404`, and `405` responses for malformed requests, unknown paths, and unsupported methods.
 - Uses a bounded, allocation-free request-line parser; request lines over 256 bytes, control characters, tabs, repeated separators, and unsupported HTTP versions are rejected. Only the exact `GET /status` route is exposed.
@@ -29,5 +29,5 @@ The output \`vh_payload.bin\` is a raw position-independent image with entry poi
 
 - This payload is not a complete HEN and does not provide FTP, package installation, Debug Settings, plugin loading, or other HEN services.
 - The listener runs in the PS4 browser process. Keep the browser open while testing; closing it ends this first-session runtime.
-- The payload has not yet been validated on physical PS4 hardware. Host compilation and parser tests do not prove syscall or ABI compatibility. The listener uses a bounded 512-byte request buffer and handles fragmented request lines. It is still sequential and has no per-client read timeout, so a slow client can occupy the listener; do not expose the endpoint to untrusted networks.
+- The payload has not yet been validated on physical PS4 hardware. Host compilation and parser tests do not prove syscall or ABI compatibility. The listener uses a bounded 512-byte request buffer and handles fragmented request lines. It binds to `127.0.0.1` only; the status endpoint is not intended to be reachable from other devices. It is still sequential and has no per-client read timeout, so a slow client can occupy the listener; do not expose the endpoint to untrusted networks.
 - The exploit host is a separately attributed upstream component. VH-authored runtime code remains in this directory.
