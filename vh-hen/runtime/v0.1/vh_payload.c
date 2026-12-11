@@ -64,6 +64,34 @@ static const char vh_notify_response[]="HTTP/1.1 202 Accepted\r\nContent-Type: a
 static const char vh_notify_failed_response[]="HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 13\r\n\r\n{\"ok\":false}\n";
 static const char vh_bad_request_response[]=
  "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 24\r\n\r\n{\"error\":\"bad_request\"}\n";
+/* Rebuild Content-Length from the actual compiled response body. This avoids
+ * stale hand-counted lengths truncating the local manager or JSON responses. */
+static i64 vh_write_response(i64 fd, const char *response, u64 total_length) {
+ const char *separator=0;
+ const char *length_field=0;
+ for(u64 i=0;i+3U<total_length;++i){
+  if(!separator&&response[i]=='\\r'&&response[i+1U]=='\\n'&&response[i+2U]=='\\r'&&response[i+3U]=='\\n')separator=response+i+4U;
+  if(!length_field&&i+15U<total_length){
+   static const char key[]="Content-Length: ";
+   u32 j=0;while(j<sizeof(key)-1U&&response[i+j]==key[j])++j;
+   if(j==sizeof(key)-1U)length_field=response+i;
+  }
+ }
+ if(!separator||!length_field||length_field>=separator)return -1;
+ const char *digits=length_field+15U;
+ const char *line_end=digits;
+ while(line_end<separator&&*line_end>='0'&&*line_end<='9')++line_end;
+ if(line_end==digits||line_end>=separator||line_end[0]!='\\r'||line_end[1]!='\\n')return -1;
+ u64 body_length=total_length-(u64)(separator-response);
+ i64 written=vh_write_all(fd,response,(u64)(digits-response));
+ if(written!=(i64)(digits-response))return -1;
+ char number[21];u32 used=0;
+ do{number[used++]=(char)('0'+(body_length%10U));body_length/=10U;}while(body_length&&used<sizeof(number));
+ while(used){char c=number[--used];if(vh_write_all(fd,&c,1U)!=1)return -1;}
+ written=vh_write_all(fd,line_end,(u64)(separator-line_end));
+ if(written!=(i64)(separator-line_end))return -1;
+ return vh_write_all(fd,separator,total_length-(u64)(separator-response));
+}
 static void vh_send_route(i64 client, vh_http_route route, const char *request, size_t request_length) {
  const char *response=vh_bad_request_response;
  u64 length=sizeof(vh_bad_request_response)-1U;
@@ -72,7 +100,7 @@ static void vh_send_route(i64 client, vh_http_route route, const char *request, 
  else if(route==VH_HTTP_NOT_FOUND){response=vh_not_found_response;length=sizeof(vh_not_found_response)-1U;}
  else if(route==VH_HTTP_METHOD_NOT_ALLOWED){response=vh_method_response;length=sizeof(vh_method_response)-1U;}
  else if(route==VH_HTTP_NOTIFY){char message[160];if(vh_http_decode_notification(request,request_length,message,sizeof(message))&&vh_notify(message)){response=vh_notify_response;length=sizeof(vh_notify_response)-1U;}else{response=vh_notify_failed_response;length=sizeof(vh_notify_failed_response)-1U;}}
- vh_write_all(client,response,length);
+ vh_write_response(client,response,length);
 }
 __attribute__((used,noinline,section(".text.vh_payload_entry")))
 void *vh_payload_entry(void *unused){
