@@ -59,6 +59,10 @@ static void test_request_reader(void) {
                                      sizeof(tiny), 4L) == -1L);
     assert(vh_http_read_request_line(fake_read, &full_reader, tiny,
                                      0U, 4L) == -1L);
+    assert(vh_http_read_request_line(fake_read, &full_reader, tiny,
+                                     sizeof(tiny), 0L) == -1L);
+    assert(vh_http_read_request_line(fake_read, &full_reader, tiny,
+                                     sizeof(tiny), -4L) == -1L);
 }
 
 
@@ -162,6 +166,8 @@ static void test_response_writer(void) {
     assert(vh_http_write_response(fake_write, &writer, response,
                                   sizeof(response) - 1U, 4L) == -1L);
     assert(vh_http_write_all(NULL, &writer, "x", 1U, 4L) == -1L);
+    assert(vh_http_write_all(fake_write, &writer, "x", 1U, 0L) == -1L);
+    assert(vh_http_write_all(fake_write, &writer, "x", 1U, -4L) == -1L);
 }
 int main(void) {
     test_request_reader();
