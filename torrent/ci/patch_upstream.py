@@ -192,7 +192,7 @@ if '#include <cctype>' not in main_src:
         raise SystemExit("patch failed: main.cpp include insertion point missing")
     main_src = main_src.replace(include_anchor, include_anchor + '#include <cctype>\n', 1)
 
-helper_anchor = '// =============================================================================\n// wait_for_exit_button'
+helper_anchor = 'static void wait_for_exit_button() {'
 helper = r'''static bool is_pkg_payload(const bt::Metainfo& meta) {
     auto has_pkg_suffix = [](const std::string& value) {
         static constexpr char suffix[] = ".pkg";
