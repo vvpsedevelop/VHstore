@@ -2,6 +2,11 @@
 
 This is the first VH-authored PS4 userland payload component. It is a flat x86-64 FreeBSD-targeted image intended for the PS4 browser exploit host to map and start as a thread after the exploit has completed its privilege transition.
 
+## Included services
+
+- Serves a self-contained dark local manager page at `http://127.0.0.1:9021/`. The page reads runtime status and sends user-entered notifications through the same-origin notification route; it uses no external assets or network services.
+- The `/status` JSON response reports both `status` and `notify` services.
+
 ## Included service
 
 - Verifies that the current process reports UID 0 before starting.
@@ -14,7 +19,7 @@ This is the first VH-authored PS4 userland payload component. It is a flat x86-6
 - Uses a shared, injectable bounded request-line reader that accumulates fragmented TCP reads, stops at the first `CRLF`, retries `EINTR`, and rejects exhausted buffers. Host tests exercise fragmented input, interruption, EOF, and capacity boundaries.
 - Completes partial response writes and retries writes interrupted with `EINTR`; other write failures stop the response.
 
-The status and notification endpoints are deliberately limited first services. The notification device structure and syscall ABI still require physical-console validation. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
+The local manager and notification endpoint are deliberately limited first services. The page is served by the runtime itself and is available only through the loopback listener. The notification device structure and syscall ABI still require physical-console validation. It does not install packages, modify firmware, patch persistent storage, or load third-party modules.
 
 ## Build
 
