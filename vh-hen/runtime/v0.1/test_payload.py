@@ -36,7 +36,7 @@ assert len(body) == 98, f"HTTP body length mismatch: {len(body)}"
 assert "SYS_getuid 24" in source
 assert "SYS_socket 97" in source and "SYS_bind 104" in source and "SYS_listen 106" in source
 assert "i64 result=n; unsigned char error;" in source
-assert ':"+"a"(result)' in source and '"cc"' in source, "syscall wrapper must model RAX and condition-code clobbers"
+assert ':"+a"(result)' in source and '"cc"' in source, "syscall wrapper must model RAX and condition-code clobbers"
 print(f"VH HEN payload checks passed ({len(binary)} bytes)")
 
 assert "#define VH_EINTR 4" in source
