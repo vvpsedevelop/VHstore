@@ -172,7 +172,7 @@ if new_block not in ts:
     if old_block not in ts:
         raise SystemExit("patch failed: tracker announce fallback block not found")
     ts = ts.replace(old_block, new_block, 1)
-    ts = ts.replace("#include <cstring>", "#include <cstring>\\n#include <algorithm>\\n#include <set>", 1)
+    ts = ts.replace("#include <cstring>", "#include <cstring>\n#include <algorithm>\n#include <set>", 1)
     tracker.write_text(ts, encoding="utf-8")
     print("Applied bounded BEP 12 tracker-tier aggregation.")
 elif old_block not in ts:
