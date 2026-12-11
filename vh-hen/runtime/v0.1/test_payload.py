@@ -14,6 +14,8 @@ assert not binary.startswith(b"\x7fELF"), "payload must be a flat image, not an 
 assert b"VH HEN" in binary
 assert b"HTTP/1.1 200 OK" in binary
 assert "port 9021" in source
+# IPv4 loopback only: the status listener must not be reachable from the LAN.
+assert "address.address_be=0x0100007fU" in source
 assert b"HTTP/1.1 200 OK" in binary
 assert b"VH HEN" in binary
 assert "Content-Length: 89" in source
