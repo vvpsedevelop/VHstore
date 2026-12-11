@@ -13,7 +13,8 @@ typedef long (*vh_http_write_fn)(void *context, const char *buffer, size_t lengt
 static long vh_http_write_all(vh_http_write_fn write_fn, void *context,
                               const char *buffer, size_t length,
                               long interrupted_error) {
-    if (write_fn == NULL || (buffer == NULL && length != 0U)) return -1L;
+    if (write_fn == NULL || interrupted_error <= 0L ||
+        (buffer == NULL && length != 0U)) return -1L;
     size_t used = 0U;
     while (used < length) {
         long count = write_fn(context, buffer + used, length - used);
@@ -105,7 +106,8 @@ static long vh_http_write_response(vh_http_write_fn write_fn, void *context,
 static long vh_http_read_request_line(vh_http_read_fn read_fn, void *context,
                                       char *buffer, size_t capacity,
                                       long interrupted_error) {
-    if (read_fn == NULL || buffer == NULL || capacity == 0U) return -1;
+    if (read_fn == NULL || buffer == NULL || capacity == 0U ||
+        interrupted_error <= 0L) return -1;
     size_t used = 0U;
     while (used < capacity) {
         long count = read_fn(context, buffer + used, capacity - used);
