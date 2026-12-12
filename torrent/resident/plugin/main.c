@@ -6,6 +6,14 @@
  * Keep this limitation explicit until the engine is ported and validated.
  */
 #include <Common.h>
+#include <stdint.h>
+
+#define attr_public __attribute__((visibility("default")))
+#define attr_module_hidden __attribute__((weak)) __attribute__((visibility("hidden")))
+typedef int32_t s32;
+typedef int64_t s64;
+typedef uint32_t u32;
+#define final_printf(...) klog(__VA_ARGS__)
 #include <pthread.h>
 #include <sys/types.h>
 #include <sys/socket.h>
