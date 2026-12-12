@@ -34,6 +34,7 @@ const char *kStateDir = "/data/pkg/vhstore";
 const char *kQueueFile = "/data/pkg/vhstore/queue.txt";
 const char *kCompletedFile = "/data/pkg/vhstore/completed.txt";
 const char *kStatusFile = "/data/pkg/vhstore/status.json";
+const size_t kMaxQueueItems = 128;
 
 std::atomic<bool> g_stop{false};
 std::thread g_worker;
@@ -93,14 +94,15 @@ std::vector<std::string> scan_queue() {
     {
         std::ifstream saved(kQueueFile);
         std::string line;
-        while (std::getline(saved, line))
+        while (files.size() < kMaxQueueItems && std::getline(saved, line))
             if (!line.empty()) files.push_back(line);
     }
     for (const char *base : kTorrentDirs) {
+        if (files.size() >= kMaxQueueItems) break;
         DIR *dir = ::opendir(base);
         if (!dir) continue;
         struct dirent *entry;
-        while ((entry = ::readdir(dir)) != nullptr) {
+        while (files.size() < kMaxQueueItems && (entry = ::readdir(dir)) != nullptr) {
             std::string name(entry->d_name);
             if (name == "." || name == ".." || !has_suffix(name, ".torrent")) continue;
             std::string path = std::string(base) + "/" + name;
