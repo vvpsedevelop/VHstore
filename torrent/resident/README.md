@@ -1,38 +1,44 @@
 # VH Torrent Resident Service
 
-Status: implementation scaffold only. This is not a downloadable service and must not be installed on a console.
-
-## Goal
-
-Move the BitTorrent worker out of the foreground VHstore app into an explicitly loaded GoldHEN PRX. VHstore remains the UI/controller. The PRX owns the queue, peer sockets, piece verification, resume state, and progress notifications.
+Current status: resident BitTorrent worker is linked into the GoldHEN PRX and builds in CI. Host integration and restart-resume tests pass. Physical PS4 14.02 runtime and Rest Mode are not certified.
 
 ## Process model
 
-- GoldHEN loads `vh_torrent_service.prx` only after the user explicitly enables it.
-- The PRX starts one bounded worker and exposes a loopback-only control endpoint.
-- VHstore submits a validated .torrent path and receives a job ID.
-- The service persists only its own queue/state under its dedicated data directory.
-- On app exit, the PRX continues only while GoldHEN keeps the plugin loaded.
-- On unload or shutdown, the worker stops accepting jobs, flushes verified resume state, closes sockets, and exits.
-- Native notifications report state; they do not perform work.
+- GoldHEN loads the resident PRX independently of the VHstore foreground screen.
+- The PRX owns the torrent session, peer sockets, queue scan, status endpoint, and native toast notifications.
+- VHstore uploads a .torrent file to the loopback-only service at 127.0.0.1:18442.
+- Closing the VHstore screen should not stop the worker while GoldHEN keeps the plugin loaded.
+- Unloading the plugin stops the worker; normal Rest Mode may suspend it.
 
-## Required implementation gates
+## Implemented
 
-1. Build the PRX against a pinned GoldHEN Plugin SDK commit.
-2. Implement and host-test the IPC protocol, bounded request parser, queue state machine, and resume manifest.
-3. Port the existing torrent engine into the PRX worker without duplicating UI code.
-4. Verify that the plugin remains loaded after VHstore closes on the exact GoldHEN build and PS4 firmware.
-5. Test queue recovery, unload, app relaunch, network loss, storage-full, and malformed requests on hardware.
-6. Test Rest Mode separately. Do not advertise Rest Mode downloads unless repeated hardware tests prove that the plugin remains scheduled and networking/storage remain available.
+- BitTorrent session engine compiled into the PRX.
+- Persistent queue paths and completed-job ledger under /data/pkg/vhstore/.
+- SHA-1 revalidation of existing pieces at startup to resume only verified data.
+- Atomic .torrent upload endpoint, maximum 2 MiB, loopback only.
+- Live status endpoint and web UI polling.
+- Native toast notifications at start, 25%, 50%, 75%, completion, and error.
+- Host integration and resume tests are part of CI.
+
+See IMPLEMENTATION-STATUS.md for the exact API and limitations.
+
+## Required console validation
+
+1. Load the plugin through the user's existing GoldHEN plugin management flow.
+2. Verify GET /v1/health and GET /v1/status from the PS4.
+3. Add a legal test torrent, start downloading, close VHstore, and confirm that progress continues.
+4. Reopen VHstore and confirm that queue/progress is restored.
+5. Repeat with network loss and reconnect, then a controlled plugin unload/reload.
+6. Test Rest Mode separately for at least 10 suspend/resume cycles. Do not advertise Rest Mode downloads unless every cycle passes without data loss, freeze, or system error.
 
 ## Safety constraints
 
 - No kernel patches, firmware writes, boot persistence, or automatic plugin loading.
-- Loopback control only; no LAN-facing control socket.
-- Bounded queue and request sizes; validate all paths against the service-owned directory.
-- Never auto-install downloaded PKG files.
-- No claim of background operation or Rest Mode support until hardware validation passes.
+- The control socket binds only to 127.0.0.1; it is not exposed to the LAN.
+- No automatic PKG installation.
+- Never install an untested PRX on a console that is already showing stability errors.
+- A successful CI build does not prove runtime compatibility or Rest Mode operation.
 
-## Upstream basis
+## Engine limitations
 
-The PRX entry-point and build layout are based on the GoldHEN Plugins Repository template. SDK and toolchain versions must be pinned in CI before producing a test artifact.
+Current engine support is HTTP trackers and compact peer lists. Magnet links, UDP trackers, DHT, PEX, and uTP are not implemented. Native toast messages are not a persistent item in the PS4 notification center.
