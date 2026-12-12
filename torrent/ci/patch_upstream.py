@@ -248,6 +248,48 @@ if old_complete in main_src:
 elif new_complete not in main_src:
     raise SystemExit("patch failed: main.cpp completion pattern missing")
 
+old_empty = '''    if (torrent_path.empty()) {
+        bt::ui::render_error(
+            "No .torrent file found!\\n\\n"
+            "Place a .torrent file in one of these paths:\\n"
+            "  - /data/pkg/torrents/   (via FTP)\\n"
+            "  - /mnt/usb0/            (USB drive root)\\n"
+            "  - /mnt/usb0/torrents/   (USB drive folder)\\n\\n"
+            "Note: /data/pkg/torrents has been created automatically."
+        );
+        wait_for_exit_button();
+        bt::ui::shutdown_system_services();
+        return 1;
+    }
+'''
+new_empty = '''    // Persistent library screen: empty library is not a fatal error.
+    // Transfer a .torrent through GoldHEN FTP or USB, then press X to rescan.
+    while (torrent_path.empty()) {
+        bt::ui::render_status(
+            "VHstore - Torrent Library",
+            "Library is empty.\\n\\n"
+            "Add a .torrent file using GoldHEN FTP or USB.\\n"
+            "FTP folder: /data/pkg/torrents/\\n"
+            "USB: /mnt/usb0/ or /mnt/usb0/torrents/\\n\\n"
+            "Press [X] to start downloading.\\n"
+            "Press [O] to refresh the library."
+        );
+        sceKernelUsleep(150'000);
+        if (bt::ui::check_confirm_button() || bt::ui::check_cancel_button()) {
+            sceKernelUsleep(250'000);
+            torrent_path = find_first_torrent();
+        }
+    }
+'''
+if old_empty not in main_src:
+    if 'Persistent library screen: empty library is not a fatal error.' not in main_src:
+        raise SystemExit("patch failed: empty-library startup block not found")
+else:
+    main_src = main_src.replace(old_empty, new_empty, 1)
+
+if 'Press [X] to start downloading.' not in main_src:
+    raise SystemExit("patch failed: persistent library screen insertion failed")
+
 main_cpp.write_text(main_src, encoding="utf-8")
 print("Added explicit .pkg payload detection and safe completion notification.")
 
