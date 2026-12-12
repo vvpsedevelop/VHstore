@@ -1,4 +1,4 @@
-name: Build PS4 Torrent PKG
+name: Build PS4 Torrent PKG # Rebuild after persistent-library patch
 
 on:
   workflow_dispatch:
