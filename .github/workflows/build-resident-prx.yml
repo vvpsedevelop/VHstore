@@ -40,6 +40,7 @@ jobs:
           echo "GOLDHEN_SDK=$GITHUB_WORKSPACE/GoldHEN_SDK" >> "$GITHUB_ENV"
           mkdir -p "$HOME/bin"
           ln -sf /usr/bin/clang-18 "$HOME/bin/clang"
+          ln -sf /usr/bin/clang++-18 "$HOME/bin/clang++"
           ln -sf /usr/bin/ld.lld-18 "$HOME/bin/ld.lld"
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
