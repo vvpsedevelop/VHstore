@@ -27,7 +27,7 @@ jobs:
           path: GoldHEN_SDK
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 make curl
+        run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 make curl
 
       - name: Install pinned OpenOrbis toolchain
         run: |
@@ -44,7 +44,7 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
       - name: Build GoldHEN SDK static hook library and CRT
-        run: make -C GoldHEN_SDK PRINTF=1 DEBUGFLAGS=1
+        run: make -C GoldHEN_SDK PRINTF=1 DEBUGFLAGS=1 AR=llvm-ar-18
 
       - name: Build resident PRX
         run: |
