@@ -36,7 +36,7 @@ const API='http://127.0.0.1:18442/v1';
 let busy=false,lastStatus=null;
 function say(m){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2300)}
 function bytes(n){if(!Number.isFinite(n))return '—';if(n<1024)return Math.round(n)+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
-function stateText(s){return ({idle:'Ожидает торрент',loading:'Читает торрент',downloading:'Загружает',complete:'Завершено',paused:'Приостановлено',error:'Ошибка',stopped:'Служба остановлена'})[s]||s||'—'}
+function stateText(s){return ({idle:'Ожидает торрент','waiting-storage':'Ожидает накопитель',loading:'Читает торрент',downloading:'Загружает',complete:'Завершено',paused:'Приостановлено',error:'Ошибка',stopped:'Служба остановлена'})[s]||s||'—'}
 function renderStatus(s){
  lastStatus=s;
  serviceLabel.textContent='Служба подключена';
