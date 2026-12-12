@@ -255,16 +255,13 @@ void PieceManager::allocate_files() {
         mkdir_p(save_dir_);
 
         std::string path = save_dir_ + '/' + meta_.name;
-        // Create the file and set its size via lseek + 1-byte write
+        // Ensure the expected length without overwriting already downloaded bytes.
         int fd = ::open(path.c_str(), O_CREAT | O_WRONLY, 0644);
         if (fd < 0)
             throw std::runtime_error("piece_manager: could not create: " + path);
-
-        // Truncate: seek to the last byte and write zero
-        if (meta_.total_length > 0) {
-            ::lseek(fd, static_cast<off_t>(meta_.total_length - 1), SEEK_SET);
-            uint8_t zero = 0;
-            [[maybe_unused]] ssize_t ignored = ::write(fd, &zero, 1);
+        if (::ftruncate(fd, static_cast<off_t>(meta_.total_length)) < 0) {
+            ::close(fd);
+            throw std::runtime_error("piece_manager: ftruncate() failed on: " + path);
         }
         ::close(fd);
 
@@ -288,10 +285,9 @@ void PieceManager::allocate_files() {
                 throw std::runtime_error(
                     "piece_manager: could not create: " + file_path);
 
-            if (file.length > 0) {
-                ::lseek(fd, static_cast<off_t>(file.length - 1), SEEK_SET);
-                uint8_t zero = 0;
-                [[maybe_unused]] ssize_t ignored2 = ::write(fd, &zero, 1);
+            if (::ftruncate(fd, static_cast<off_t>(file.length)) < 0) {
+                ::close(fd);
+                throw std::runtime_error("piece_manager: ftruncate() failed on: " + file_path);
             }
             ::close(fd);
         }
