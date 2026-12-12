@@ -43,6 +43,9 @@ jobs:
           ln -sf /usr/bin/ld.lld-18 "$HOME/bin/ld.lld"
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
+      - name: Build GoldHEN SDK static hook library and CRT
+        run: make -C GoldHEN_SDK PRINTF=1 DEBUGFLAGS=1
+
       - name: Build resident PRX
         run: |
           make -C torrent/resident/plugin clean
