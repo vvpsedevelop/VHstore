@@ -83,7 +83,7 @@ async function upload(f){
  finally{busy=false;drop.querySelector('strong').textContent='Выбрать .torrent файл'}
 }
 file.addEventListener('change',()=>{if(file.files[0])upload(file.files[0]);file.value=''});
-drop.addEventListener('click',()=>file.click());
+
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)upload(f)});
