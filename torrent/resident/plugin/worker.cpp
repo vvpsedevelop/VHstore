@@ -238,7 +238,7 @@ extern "C" void vh_engine_stop(void) {
 }
 
 extern "C" const char *vh_engine_status_json(void) {
-    static thread_local std::string snapshot;
+    static std::string snapshot;
     std::lock_guard<std::mutex> lock(g_state_mutex);
     snapshot = g_status;
     return snapshot.c_str();
