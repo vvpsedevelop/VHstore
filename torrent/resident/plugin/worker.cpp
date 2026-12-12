@@ -209,7 +209,7 @@ void worker_main() {
             }
             if (g_stop.load()) break;
         }
-        if (!processed) publish_status("idle", "", 0, 0, 0, 0, 0, 0);
+        if (!processed) publish_status(remaining ? "waiting-storage" : "idle", "", 0, 0, 0, 0, 0, remaining);
         for (int i = 0; i < 20 && !g_stop.load(); ++i)
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
