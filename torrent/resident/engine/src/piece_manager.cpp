@@ -38,8 +38,53 @@ PieceManager::PieceManager(const Metainfo& meta, const std::string& save_dir)
         pieces_.emplace_back(static_cast<uint32_t>(i), ps, num_blocks);
     }
 
-    // Create directories and pre-allocate files on the filesystem
+    // Create directories and pre-allocate files on the filesystem.
     allocate_files();
+
+    // Resume safely after process/console restart: trust no sidecar bitmap.
+    // Re-read each existing piece from disk and accept it only after SHA-1.
+    for (size_t i = 0; i < pieces_.size(); ++i) {
+        const int64_t piece_begin = static_cast<int64_t>(i) * meta_.piece_length;
+        const int64_t piece_end = piece_begin + pieces_[i].piece_len;
+        std::vector<uint8_t> bytes(static_cast<size_t>(pieces_[i].piece_len), 0);
+        bool readable = true;
+
+        for (const FileEntry& file : meta_.files) {
+            const int64_t file_begin = file.offset;
+            const int64_t file_end = file.offset + file.length;
+            if (file_end <= piece_begin || file_begin >= piece_end) continue;
+
+            const int64_t overlap_begin = std::max(piece_begin, file_begin);
+            const int64_t overlap_end = std::min(piece_end, file_end);
+            const int64_t piece_offset = overlap_begin - piece_begin;
+            const int64_t file_offset = overlap_begin - file_begin;
+            const size_t amount = static_cast<size_t>(overlap_end - overlap_begin);
+            const std::string path = meta_.is_single_file()
+                ? save_dir_ + '/' + meta_.name
+                : save_dir_ + '/' + meta_.name + '/' + file.path_str();
+
+            int fd = ::open(path.c_str(), O_RDONLY);
+            if (fd < 0 || ::lseek(fd, static_cast<off_t>(file_offset), SEEK_SET) < 0) {
+                if (fd >= 0) ::close(fd);
+                readable = false;
+                break;
+            }
+            size_t done = 0;
+            while (done < amount) {
+                ssize_t n = ::read(fd, bytes.data() + piece_offset + done, amount - done);
+                if (n <= 0) { readable = false; break; }
+                done += static_cast<size_t>(n);
+            }
+            ::close(fd);
+            if (!readable) break;
+        }
+
+        if (readable && SHA1::equal(SHA1::hash(bytes.data(), bytes.size()), meta_.piece_hashes[i])) {
+            pieces_[i].status = PieceStatus::Complete;
+            done_count_.fetch_add(1, std::memory_order_relaxed);
+            bytes_done_.fetch_add(pieces_[i].piece_len, std::memory_order_relaxed);
+        }
+    }
 }
 
 // =============================================================================
