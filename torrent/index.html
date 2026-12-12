@@ -14,27 +14,79 @@ body{min-height:100vh;padding:28px clamp(18px,4vw,64px);background:radial-gradie
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;background:#e7e9e9;color:#101213;padding:10px 15px;border-radius:8px;font-size:12px;transition:.18s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:950px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .panel:last-child{grid-column:1/-1}}@media(max-width:600px){body{padding:16px}.stats{gap:7px}.stat{padding:13px 11px}.stat strong{font-size:17px}.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.heading h1{font-size:24px}.magnet{flex-direction:column}}
 </style></head><body><div class="shell">
-<header class="top"><div class="wordmark">TORRENT</div><div class="connection"><i class="dot"></i><span>Служба не подключена</span></div></header>
+<header class="top"><div class="wordmark">TORRENT</div><div class="connection"><i class="dot"></i><span id="serviceLabel">Проверка службы…</span></div></header>
 <div class="layout"><main>
 <div class="heading"><div><div class="eyebrow">PS4 · DOWNLOAD MANAGER</div><h1>Загрузки</h1><div class="sub">Управление торрентами на консоли</div></div><div class="eyebrow">14.02 · GOLDHEN TARGET</div></div>
-<section class="stats"><div class="panel stat"><span>Скорость загрузки</span><strong>— <small>МБ/с</small></strong></div><div class="panel stat"><span>Активные задачи</span><strong>0</strong></div><div class="panel stat"><span>Получено</span><strong>0 <small>ГБ</small></strong></div></section>
-<section class="panel add"><div class="section-head"><h2>Добавить торрент</h2><span class="hint">.torrent · magnet</span></div>
+<section class="stats"><div class="panel stat"><span>Скорость загрузки</span><strong id="speedValue">— <small>МБ/с</small></strong></div><div class="panel stat"><span>Активные задачи</span><strong id="activeValue">0</strong></div><div class="panel stat"><span>Получено</span><strong id="receivedValue">0 <small>ГБ</small></strong></div></section>
+<section class="panel add"><div class="section-head"><h2>Добавить торрент</h2><span class="hint">.torrent</span></div>
 <label class="drop" id="drop"><input id="torrentFile" type="file" accept=".torrent,application/x-bittorrent"><div><strong>Выбрать .torrent файл</strong><span>Или перетащить файл сюда</span></div></label>
-<div class="magnet"><input class="field" id="magnet" type="text" placeholder="Вставить magnet-ссылку"><button class="btn" id="addMagnet" type="button">Добавить</button></div></section>
+<p class="note">Magnet-ссылки пока не поддерживаются. Добавляйте файл .torrent — он будет передан службе на PS4.</p></section>
 <section class="panel queue"><div class="queue-head"><h2>Очередь</h2><span class="count" id="queueCount">0 задач</span></div><div id="tasks"><div class="empty">Очередь пока пуста</div></div></section>
-<div class="notice">Предпросмотр интерфейса. Нативный BitTorrent-движок, FTP-приёмник и управление загрузками ещё не подключены. Файлы не отправляются и не загружаются.</div>
+<div class="notice">Служба GoldHEN работает отдельно от интерфейса. После добавления .torrent загрузка выполняется в фоновом процессе; состояние обновляется автоматически. Rest Mode требует отдельной проверки на консоли.</div>
 </main><aside class="side">
 <section class="panel"><h2>Профиль скорости</h2><div class="mode"><b>Максимальная производительность</b><span>Автонастройка под сеть, память и накопитель PS4</span></div><div class="setting"><span>Лимит загрузки</span><b>Без ограничений</b></div><div class="setting"><span>Лимит отдачи</span><b>Умеренный</b></div><div class="setting"><span>Соединения</span><b>Адаптивно</b></div><div class="setting"><span>Запись на диск</span><b>Буферизованная</b></div></section>
-<section class="panel"><h2>Приём через FTP</h2><div class="setting"><span>Папка торрентов</span><b>Ожидает службу</b></div><div class="ftp-path">/data/torrents/</div><p class="note">После запуска нативной службы сюда можно будет передавать .torrent по FTP. Приёмник проверит имя и структуру файла до добавления в очередь.</p></section>
-<section class="panel"><h2>Состояние</h2><div class="setting"><span>BitTorrent</span><b>Не подключён</b></div><div class="setting"><span>FTP</span><b>Не подключён</b></div><div class="setting"><span>Хранилище</span><b>Не проверено</b></div><p class="note">Скорость зависит от сидов, трекеров, Wi‑Fi/Ethernet, диска и доступной памяти. Приложение не может гарантировать скорость выше возможностей источников и сети.</p></section>
+<section class="panel"><h2>Приём через FTP</h2><div class="setting"><span>Папка торрентов</span><b>/data/pkg/torrents/</b></div><div class="ftp-path">/data/pkg/torrents/</div><p class="note">Можно добавить .torrent прямо здесь или передать его в эту папку по FTP. Служба подхватит файл автоматически.</p></section>
+<section class="panel"><h2>Состояние</h2><div class="setting"><span>BitTorrent</span><b id="engineState">Проверка…</b></div><div class="setting"><span>Очередь</span><b id="queueState">—</b></div><div class="setting"><span>Хранилище</span><b id="storageState">/data/pkg/downloads</b></div><p class="note">Скорость зависит от сидов, трекеров, Wi‑Fi/Ethernet, диска и доступной памяти. Приложение не может гарантировать скорость выше возможностей источников и сети.</p></section>
 </aside></div></div><div class="toast" id="toast" role="status"></div>
 <script>
-(()=>{const file=document.getElementById('torrentFile'),drop=document.getElementById('drop'),tasks=document.getElementById('tasks'),count=document.getElementById('queueCount'),toast=document.getElementById('toast');let items=[];
+(()=>{
+const file=document.getElementById('torrentFile'),drop=document.getElementById('drop'),tasks=document.getElementById('tasks'),count=document.getElementById('queueCount'),toast=document.getElementById('toast');
+const serviceLabel=document.getElementById('serviceLabel'),speedValue=document.getElementById('speedValue'),activeValue=document.getElementById('activeValue'),receivedValue=document.getElementById('receivedValue'),engineState=document.getElementById('engineState'),queueState=document.getElementById('queueState');
+const API='http://127.0.0.1:18442/v1';
+let busy=false,lastStatus=null;
 function say(m){toast.textContent=m;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2300)}
-function add(name){if(items.includes(name)){say('Этот файл уже добавлен');return}items.push(name);tasks.innerHTML='';items.forEach(item=>{const row=document.createElement('div');row.className='task';const top=document.createElement('div');top.className='task-top';const title=document.createElement('div');title.className='task-name';title.textContent=item;const state=document.createElement('div');state.className='task-state';state.textContent='Ожидает движок';top.append(title,state);const meta=document.createElement('div');meta.className='task-meta';meta.textContent='Файл выбран · загрузка не запущена';row.append(top,meta);tasks.append(row)});count.textContent=items.length+' задач';say('Файл добавлен в макет очереди')}
-file.addEventListener('change',()=>{if(file.files[0])add(file.files[0].name);file.value=''});drop.addEventListener('click',()=>file.click());
-['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));
-drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;if(!f.name.toLowerCase().endsWith('.torrent')){say('Нужен файл .torrent');return}add(f.name)});
-document.getElementById('addMagnet').addEventListener('click',()=>{const v=document.getElementById('magnet').value.trim();if(!v.startsWith('magnet:?')){say('Проверьте magnet-ссылку');return}add('Magnet: '+v.slice(0,72)+(v.length>72?'…':''));document.getElementById('magnet').value=''});
+function bytes(n){if(!Number.isFinite(n))return '—';if(n<1024)return Math.round(n)+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
+function stateText(s){return ({idle:'Ожидает торрент',loading:'Читает торрент',downloading:'Загружает',complete:'Завершено',paused:'Приостановлено',error:'Ошибка',stopped:'Служба остановлена'})[s]||s||'—'}
+function renderStatus(s){
+ lastStatus=s;
+ serviceLabel.textContent='Служба подключена';
+ engineState.textContent=stateText(s.state);
+ queueState.textContent=(s.queue_count||0)+' в очереди';
+ count.textContent=(s.queue_count||0)+' задач';
+ speedValue.innerHTML=(Math.max(0,(s.speed_bps||0)/1048576)).toFixed(2)+' <small>МБ/с</small>';
+ activeValue.textContent=s.state==='downloading'||s.state==='loading'?'1':'0';
+ receivedValue.innerHTML=bytes(s.bytes_done||0)+' <small>из '+bytes(s.bytes_total||0)+'</small>';
+ tasks.replaceChildren();
+ if(s.name){
+  const row=document.createElement('div');row.className='task';
+  const top=document.createElement('div');top.className='task-top';
+  const title=document.createElement('div');title.className='task-name';title.textContent=s.name;
+  const state=document.createElement('div');state.className='task-state';state.textContent=stateText(s.state);
+  top.append(title,state);
+  const meta=document.createElement('div');meta.className='task-meta';
+  meta.textContent=(Number(s.progress||0).toFixed(1))+'% · '+bytes(s.bytes_done||0)+' / '+bytes(s.bytes_total||0)+' · '+bytes(s.speed_bps||0)+'/s · '+(s.peers||0)+' пиров';
+  const bar=document.createElement('div');bar.style.cssText='height:5px;background:#252a2e;border-radius:8px;margin-top:12px;overflow:hidden';
+  const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+Math.max(0,Math.min(100,Number(s.progress||0)))+'%;background:#d7ddd9;border-radius:8px';bar.append(fill);
+  row.append(top,meta,bar);
+  if(s.error){const err=document.createElement('div');err.className='task-meta';err.textContent=s.error;row.append(err)}
+  tasks.append(row);
+ }else{
+  const empty=document.createElement('div');empty.className='empty';empty.textContent=s.queue_count?'В очереди есть файлы. Ожидание доступного накопителя…':'Очередь пока пуста';tasks.append(empty);
+ }
+}
+async function poll(){
+ try{const r=await fetch(API+'/status',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const s=await r.json();renderStatus(s)}
+ catch(e){serviceLabel.textContent='Служба не подключена';engineState.textContent='Нет связи';speedValue.innerHTML='— <small>МБ/с</small>';if(!lastStatus){tasks.innerHTML='<div class="empty">Запустите resident-службу GoldHEN, чтобы увидеть очередь и прогресс.</div>'}}
+}
+async function upload(f){
+ if(!f.name.toLowerCase().endsWith('.torrent')){say('Нужен файл .torrent');return}
+ if(f.size>2*1024*1024){say('Файл .torrent больше 2 МБ');return}
+ if(busy)return;busy=true;drop.querySelector('strong').textContent='Передача файла…';
+ try{
+  let name=f.name.replace(/[^a-zA-Z0-9._-]/g,'_').replace(/^\.+/,'_');
+  if(!name.toLowerCase().endsWith('.torrent'))name+='.torrent';
+  const r=await fetch(API+'/torrent?name='+encodeURIComponent(name),{method:'POST',headers:{'Content-Type':'text/plain'},body:f});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+  say('Торрент передан в очередь');await poll();
+ }catch(e){say('Не удалось передать файл: '+e.message)}
+ finally{busy=false;drop.querySelector('strong').textContent='Выбрать .torrent файл'}
+}
+file.addEventListener('change',()=>{if(file.files[0])upload(file.files[0]);file.value=''});
+drop.addEventListener('click',()=>file.click());
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)upload(f)});
+setInterval(poll,2000);poll();
 })();
 </script></body></html>
