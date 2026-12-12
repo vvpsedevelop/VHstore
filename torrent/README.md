@@ -65,6 +65,8 @@ patch, runs the upstream host integration tests, and then attempts an OpenOrbis 
 The workflow artifact is not considered a release until the workflow succeeds and the
 resulting package is inspected and tested on a physical PS4 14.02 + GoldHEN.
 
+The native startup screen now remains open when no torrent is present. Once a `.torrent` is placed in the library folders, the first discovered item is shown; Cross (X) starts it and Circle refreshes the scan. This is an initial single-item selection flow, not yet a full multi-file browser or in-app file transfer.
+
 The current upstream application is intentionally limited:
 - It scans for the first `.torrent` file in its supported folders.
 - It does not currently implement magnet links, DHT, PEX, UDP/HTTPS trackers, or seeding.
