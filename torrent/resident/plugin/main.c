@@ -153,6 +153,8 @@ attr_public s32 plugin_load(s32 argc, const char *argv[])
         return -1;
     }
     g_thread_started = 1;
+    if (vh_engine_start() != 0)
+        final_printf("[VHstore] resident worker start failed\n");
     final_printf("[VHstore] loopback control plane listening on 127.0.0.1:%d\n", VH_SERVICE_PORT);
     return 0;
 }
