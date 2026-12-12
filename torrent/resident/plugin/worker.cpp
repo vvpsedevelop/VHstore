@@ -6,6 +6,7 @@
 #include "session.hpp"
 
 #include <dirent.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <atomic>
@@ -88,6 +89,13 @@ bool has_suffix(const std::string& s, const char *suffix) {
 
 std::vector<std::string> scan_queue() {
     std::vector<std::string> files;
+    // Restore previously queued paths first; disconnected USB jobs remain queued.
+    {
+        std::ifstream saved(kQueueFile);
+        std::string line;
+        while (std::getline(saved, line))
+            if (!line.empty()) files.push_back(line);
+    }
     for (const char *base : kTorrentDirs) {
         DIR *dir = ::opendir(base);
         if (!dir) continue;
@@ -149,6 +157,8 @@ void worker_main() {
         for (const auto& torrent : queue) {
             if (g_stop.load()) break;
             if (std::find(completed.begin(), completed.end(), torrent) != completed.end()) continue;
+            struct stat torrent_stat{};
+            if (::stat(torrent.c_str(), &torrent_stat) != 0 || !S_ISREG(torrent_stat.st_mode)) continue;
             processed = true;
             g_last_milestone = 0;
             publish_status("loading", torrent, 0, 0, 0, 0, 0, remaining);
