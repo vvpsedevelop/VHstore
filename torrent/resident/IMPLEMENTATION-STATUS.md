@@ -5,7 +5,7 @@
 - GoldHEN PRX links the BitTorrent session engine and starts a resident worker when the plugin loads.
 - The worker is independent of the VHstore screen process. Closing the UI does not itself stop the worker; unloading the GoldHEN plugin does.
 - The worker scans .torrent files in /data/pkg/torrents, /data/torrents, /mnt/usb0, /mnt/usb0/torrents, /mnt/usb1, and /mnt/usb1/torrents.
-- Queue paths are persisted in /data/pkg/vhstore/queue.txt. Completed paths are recorded in /data/pkg/vhstore/completed.txt; live state is written to /data/pkg/vhstore/status.json.
+- Queue paths are persisted in /data/pkg/vhstore/queue.txt (maximum 128 jobs). Completed paths are recorded in /data/pkg/vhstore/completed.txt; live state is written to /data/pkg/vhstore/status.json.
 - On restart, PieceManager re-reads existing data pieces and accepts them only when their SHA-1 matches the torrent metadata. File sizing uses ftruncate so reopening a download does not overwrite the last byte of an existing file.
 - The local API listens only on 127.0.0.1:18442. GET /v1/health and GET /v1/status expose service state. POST /v1/torrent?name=<safe-name>.torrent accepts a raw .torrent file body (maximum 2 MiB) and saves it atomically under /data/pkg/torrents/.
 - The web UI uploads .torrent files to the local service and polls live progress.
