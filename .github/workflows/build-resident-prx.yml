@@ -29,6 +29,21 @@ jobs:
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 make curl
 
+      - name: Run resident engine integration and resume tests on host
+        run: |
+          mkdir -p build/host
+          g++ -std=c++17 -O2 -Wall -Wextra -pthread \
+            -Itorrent/resident/engine/include \
+            torrent/resident/engine/tests/e2e_test.cpp \
+            torrent/resident/engine/src/bencode.cpp \
+            torrent/resident/engine/src/metainfo.cpp \
+            torrent/resident/engine/src/peer_wire.cpp \
+            torrent/resident/engine/src/piece_manager.cpp \
+            torrent/resident/engine/src/session.cpp \
+            torrent/resident/engine/src/tracker.cpp \
+            -o build/host/resident-engine-tests
+          ./build/host/resident-engine-tests
+
       - name: Install pinned OpenOrbis toolchain
         run: |
           mkdir -p "$HOME/openorbis"
