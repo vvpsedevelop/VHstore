@@ -99,7 +99,7 @@ attr_public s32 plugin_load(s32 argc, const char *argv[])
 
     g_listen_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (g_listen_fd < 0) {
-        final_printf("[VHstore] socket failed: %d\n", errno);
+        final_printf("[VHstore] socket failed\n");
         return -1;
     }
 
@@ -115,7 +115,7 @@ attr_public s32 plugin_load(s32 argc, const char *argv[])
 
     if (bind(g_listen_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0 ||
         listen(g_listen_fd, 4) < 0) {
-        final_printf("[VHstore] bind/listen failed: %d\n", errno);
+        final_printf("[VHstore] bind/listen failed\n");
         close(g_listen_fd);
         g_listen_fd = -1;
         return -1;
