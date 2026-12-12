@@ -4,7 +4,13 @@ Target: PS4 firmware 14.02 with GoldHEN, non-persistent userland application.
 
 ## Release boundary
 
-This directory currently contains a UI prototype only. It does not contain a BitTorrent engine, FTP daemon, PS4 executable, or installable PKG. The preview reports the engine as disconnected and does not pretend selected files are downloading.
+This project has two separate PS4 components with different roles:
+
+- **Native VHstore Torrent PKG:** a foreground PS4 homebrew application built from the pinned upstream PS4 torrent client plus VHstore patches. It can download while the app is running. Closing the app stops its foreground process; this package alone does not provide background downloading.
+- **Resident GoldHEN PRX:** an experimental optional service intended to keep the torrent worker alive after the UI closes. It is not part of the native PKG yet, is not certified on PS4 14.02, and must not be installed until loader ABI and hardware tests pass.
+
+The native PKG is the primary installable application. It is built through the OpenOrbis pipeline and uploaded as a GitHub Actions artifact. A successful CI build does not certify runtime compatibility; the package must still be tested on a physical PS4 14.02 + GoldHEN.
+
 
 ## Product behavior
 
