@@ -20,7 +20,6 @@ typedef uint32_t u32;
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
-#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -61,7 +60,6 @@ static void *server_main(void *unused)
         int client = accept(g_listen_fd, (struct sockaddr *)&peer, &peer_len);
         if (client < 0) {
             if (!g_running) break;
-            if (errno == EINTR) continue;
             usleep(50000);
             continue;
         }
