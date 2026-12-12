@@ -6,6 +6,7 @@
  * Keep this limitation explicit until the engine is ported and validated.
  */
 #include <Common.h>
+#include <orbis/libkernel.h>
 #include <stdint.h>
 
 #define attr_public __attribute__((visibility("default")))
@@ -26,6 +27,10 @@ typedef uint32_t u32;
 #define VH_SERVICE_PORT 18442
 #define VH_REQUEST_MAX 1024
 
+extern int vh_engine_start(void);
+extern void vh_engine_stop(void);
+extern const char *vh_engine_status_json(void);
+
 attr_public const char *g_pluginName = "vh_torrent_service";
 attr_public const char *g_pluginDesc = "VHstore resident torrent control plane";
 attr_public const char *g_pluginAuth = "vvpsedevelop";
@@ -38,7 +43,7 @@ static int g_thread_started = 0;
 
 static void send_http(int fd, int status, const char *reason, const char *body)
 {
-    char response[768];
+    char response[4096];
     int body_len = (int)strlen(body);
     int n = snprintf(response, sizeof(response),
         "HTTP/1.1 %d %s\r\n"
@@ -75,8 +80,9 @@ static void *server_main(void *unused)
         if (got > 0) {
             request[got] = '\0';
             if (strncmp(request, "GET /v1/status ", sizeof("GET /v1/status ") - 1) == 0) {
-                send_http(client, 200, "OK",
-                    "{\"service\":\"vh-torrent-resident\",\"state\":\"control-plane-only\",\"engine\":\"not-linked\",\"downloads_supported\":false}");
+                const char *status = vh_engine_status_json();
+                send_http(client, 200, "OK", status ? status :
+                    "{\"service\":\"vh-torrent-resident\",\"state\":\"starting\",\"downloads_supported\":true}");
             } else if (strncmp(request, "GET /v1/health ", sizeof("GET /v1/health ") - 1) == 0) {
                 send_http(client, 200, "OK", "{\"ok\":true}");
             } else {
@@ -86,6 +92,22 @@ static void *server_main(void *unused)
         close(client);
     }
     return NULL;
+}
+
+void vh_notify(const char *message)
+{
+    OrbisNotificationRequest req;
+    memset(&req, 0, sizeof(req));
+    req.type = NotificationRequest;
+    req.reqId = 0;
+    req.priority = 0;
+    req.msgId = 0;
+    req.targetId = -1;
+    req.userId = -1;
+    req.useIconImageUri = 1;
+    snprintf(req.iconUri, sizeof(req.iconUri), "cxml://psnotification/tex_icon_system");
+    snprintf(req.message, sizeof(req.message), "VHstore: %s", message ? message : "Torrent event");
+    (void)sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
 }
 
 attr_public s32 plugin_load(s32 argc, const char *argv[])
@@ -141,6 +163,7 @@ attr_public s32 plugin_unload(s32 argc, const char *argv[])
     (void)argv;
     final_printf("[VHstore] %s unload\n", g_pluginName);
 
+    vh_engine_stop();
     g_running = 0;
     if (g_listen_fd >= 0) {
         shutdown(g_listen_fd, SHUT_RDWR);
