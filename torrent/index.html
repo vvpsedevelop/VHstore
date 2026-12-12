@@ -46,7 +46,7 @@ function renderStatus(s){
  speedValue.innerHTML=(Math.max(0,(s.speed_bps||0)/1048576)).toFixed(2)+' <small>МБ/с</small>';
  activeValue.textContent=s.state==='downloading'||s.state==='loading'?'1':'0';
  receivedValue.innerHTML=bytes(s.bytes_done||0)+' <small>из '+bytes(s.bytes_total||0)+'</small>';
- tasks.replaceChildren();
+ tasks.innerHTML='';
  if(s.name){
   const row=document.createElement('div');row.className='task';
   const top=document.createElement('div');top.className='task-top';
