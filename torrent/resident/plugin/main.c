@@ -68,10 +68,10 @@ static void *server_main(void *unused)
         ssize_t got = recv(client, request, sizeof(request) - 1, 0);
         if (got > 0) {
             request[got] = '\0';
-            if (strncmp(request, "GET /v1/status ", 16) == 0) {
+            if (strncmp(request, "GET /v1/status ", sizeof("GET /v1/status ") - 1) == 0) {
                 send_http(client, 200, "OK",
                     "{\"service\":\"vh-torrent-resident\",\"state\":\"control-plane-only\",\"engine\":\"not-linked\",\"downloads_supported\":false}");
-            } else if (strncmp(request, "GET /v1/health ", 16) == 0) {
+            } else if (strncmp(request, "GET /v1/health ", sizeof("GET /v1/health ") - 1) == 0) {
                 send_http(client, 200, "OK", "{\"ok\":true}");
             } else {
                 send_http(client, 404, "Not Found", "{\"error\":\"unknown_endpoint\"}");
