@@ -21,8 +21,9 @@ CXXFLAGS := $(COMMON) -std=c++17 -pthread -c
 LIBS := -lSceLibcInternal -lGoldHEN_Hook -lkernel -lSceSysmodule -lc++ -lc++abi -lm -lc
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS)
 
-CPP_SOURCES := $(ENGINE)/src/bencode.cpp $(ENGINE)/src/metainfo.cpp $(ENGINE)/src/peer_wire.cpp $(ENGINE)/src/piece_manager.cpp $(ENGINE)/src/session.cpp $(ENGINE)/src/tracker.cpp $(ENGINE)/src/shim.cpp worker.cpp
-CPP_OBJECTS := $(patsubst $(CURDIR)/%.cpp,$(BUILD_DIR)/%.o,$(CPP_SOURCES))
+ENGINE_NAMES := bencode metainfo peer_wire piece_manager session tracker shim
+ENGINE_OBJECTS := $(addprefix $(BUILD_DIR)/engine/,$(addsuffix .o,$(ENGINE_NAMES)))
+CPP_OBJECTS := $(ENGINE_OBJECTS) $(BUILD_DIR)/worker.o
 C_OBJECT := $(BUILD_DIR)/main.o
 
 .PHONY: all clean
@@ -32,11 +33,11 @@ $(BUILD_DIR)/main.o: main.c
 	mkdir -p $(BUILD_DIR) $(OUTPUT_DIR)
 	clang $(CFLAGS) -o $@ $<
 
-$(BUILD_DIR)/%.o: $(CURDIR)/%.cpp
-	mkdir -p $(dir $@)
+$(BUILD_DIR)/worker.o: worker.cpp
+	mkdir -p $(BUILD_DIR)
 	clang++ $(CXXFLAGS) -o $@ $<
 
-$(BUILD_DIR)/../engine/src/%.o: $(ENGINE)/src/%.cpp
+$(BUILD_DIR)/engine/%.o: $(ENGINE)/src/%.cpp
 	mkdir -p $(dir $@)
 	clang++ $(CXXFLAGS) -o $@ $<
 
