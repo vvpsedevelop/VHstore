@@ -1,0 +1,60 @@
+name: Build VHstore resident GoldHEN PRX
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/vh-torrent-resident-service]
+    paths:
+      - "torrent/resident/**"
+      - ".github/workflows/build-resident-prx.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout VHstore
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned GoldHEN plugin SDK
+        uses: actions/checkout@v4
+        with:
+          repository: GoldHEN/GoldHEN_Plugins_SDK
+          ref: bcea3c7ef01dac6d7f9f49ebf9e90fe66d86f5f7
+          path: GoldHEN_SDK
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 make curl
+
+      - name: Install pinned OpenOrbis toolchain
+        run: |
+          mkdir -p "$HOME/openorbis"
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz -o "$RUNNER_TEMP/openorbis.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$HOME/openorbis"
+          SDK="$HOME/openorbis/OpenOrbis/PS4Toolchain"
+          test -x "$SDK/bin/linux/create-fself"
+          echo "OO_PS4_TOOLCHAIN=$SDK" >> "$GITHUB_ENV"
+          echo "GOLDHEN_SDK=$GITHUB_WORKSPACE/GoldHEN_SDK" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/bin"
+          ln -sf /usr/bin/clang-18 "$HOME/bin/clang"
+          ln -sf /usr/bin/ld.lld-18 "$HOME/bin/ld.lld"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Build resident PRX
+        run: |
+          make -C torrent/resident/plugin clean
+          make -C torrent/resident/plugin
+          test -s output/resident/vh_torrent_service_final.prx
+
+      - name: Upload PRX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VHstore-Resident-Service-PRX-DEV
+          path: |
+            output/resident/vh_torrent_service_final.prx
+            output/resident/vh_torrent_service_final.elf
+          if-no-files-found: error
+          retention-days: 14
