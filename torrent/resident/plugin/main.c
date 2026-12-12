@@ -23,9 +23,11 @@ typedef uint32_t u32;
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define VH_SERVICE_PORT 18442
-#define VH_REQUEST_MAX 1024
+#define VH_HEADER_MAX 4096
+#define VH_BODY_MAX (2 * 1024 * 1024)
 
 extern int vh_engine_start(void);
 extern void vh_engine_stop(void);
@@ -48,6 +50,9 @@ static void send_http(int fd, int status, const char *reason, const char *body)
     int n = snprintf(response, sizeof(response),
         "HTTP/1.1 %d %s\r\n"
         "Content-Type: application/json\r\n"
+        "Access-Control-Allow-Origin: *\r\n"
+        "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+        "Access-Control-Allow-Headers: Content-Type\r\n"
         "Cache-Control: no-store\r\n"
         "Connection: close\r\n"
         "Content-Length: %d\r\n\r\n%s",
@@ -75,20 +80,86 @@ static void *server_main(void *unused)
             continue;
         }
 
-        char request[VH_REQUEST_MAX];
-        ssize_t got = recv(client, request, sizeof(request) - 1, 0);
-        if (got > 0) {
-            request[got] = '\0';
-            if (strncmp(request, "GET /v1/status ", sizeof("GET /v1/status ") - 1) == 0) {
+        char *request = (char *)malloc(VH_HEADER_MAX + VH_BODY_MAX + 1);
+        if (!request) { close(client); continue; }
+        size_t used = 0;
+        char *header_end = NULL;
+        while (used < VH_HEADER_MAX) {
+            ssize_t n = recv(client, request + used, VH_HEADER_MAX - used, 0);
+            if (n <= 0) break;
+            used += (size_t)n;
+            request[used] = '\0';
+            header_end = strstr(request, "\r\n\r\n");
+            if (header_end) break;
+        }
+        if (header_end) {
+            size_t header_len = (size_t)(header_end - request) + 4;
+            size_t body_have = used > header_len ? used - header_len : 0;
+            size_t body_need = 0;
+            char *cl = strcasestr(request, "Content-Length:");
+            if (cl) body_need = (size_t)strtoul(cl + 15, NULL, 10);
+
+            if (strncmp(request, "OPTIONS ", 8) == 0) {
+                send_http(client, 204, "No Content", "");
+            } else if (strncmp(request, "GET /v1/status ", 15) == 0) {
                 const char *status = vh_engine_status_json();
                 send_http(client, 200, "OK", status ? status :
                     "{\"service\":\"vh-torrent-resident\",\"state\":\"starting\",\"downloads_supported\":true}");
-            } else if (strncmp(request, "GET /v1/health ", sizeof("GET /v1/health ") - 1) == 0) {
+            } else if (strncmp(request, "GET /v1/health ", 15) == 0) {
                 send_http(client, 200, "OK", "{\"ok\":true}");
+            } else if (strncmp(request, "POST /v1/torrent?name=", 22) == 0) {
+                char filename[160];
+                size_t i = 0;
+                const char *name = request + 22;
+                while (name[i] && name[i] != ' ' && name[i] != '&' && i < sizeof(filename) - 1) {
+                    char ch = name[i];
+                    if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                          (ch >= '0' && ch <= '9') || ch == '.' || ch == '_' || ch == '-')) break;
+                    filename[i] = ch;
+                    ++i;
+                }
+                filename[i] = '\0';
+                if (i == 0 || strstr(filename, "..") || !strstr(filename, ".torrent") ||
+                    body_need == 0 || body_need > VH_BODY_MAX || body_have > body_need) {
+                    send_http(client, 400, "Bad Request", "{\"error\":\"invalid_upload\"}");
+                } else {
+                    while (body_have < body_need) {
+                        ssize_t n = recv(client, request + header_len + body_have,
+                                         body_need - body_have, 0);
+                        if (n <= 0) break;
+                        body_have += (size_t)n;
+                    }
+                    if (body_have != body_need) {
+                        send_http(client, 400, "Bad Request", "{\"error\":\"incomplete_upload\"}");
+                    } else {
+                        (void)mkdir("/data/pkg", 0755);
+                        (void)mkdir("/data/pkg/torrents", 0755);
+                        char final_path[256], temp_path[272];
+                        snprintf(final_path, sizeof(final_path), "/data/pkg/torrents/%s", filename);
+                        snprintf(temp_path, sizeof(temp_path), "%s.part", final_path);
+                        int out = open(temp_path, O_CREAT | O_WRONLY | O_TRUNC, 0600);
+                        size_t written = 0;
+                        while (out >= 0 && written < body_need) {
+                            ssize_t n = write(out, request + header_len + written, body_need - written);
+                            if (n <= 0) break;
+                            written += (size_t)n;
+                        }
+                        if (out >= 0) { (void)fsync(out); close(out); }
+                        if (written == body_need && rename(temp_path, final_path) == 0)
+                            send_http(client, 201, "Created", "{\"ok\":true,\"queued\":true}");
+                        else {
+                            unlink(temp_path);
+                            send_http(client, 500, "Write Error", "{\"error\":\"save_failed\"}");
+                        }
+                    }
+                }
             } else {
                 send_http(client, 404, "Not Found", "{\"error\":\"unknown_endpoint\"}");
             }
+        } else {
+            send_http(client, 400, "Bad Request", "{\"error\":\"bad_headers\"}");
         }
+        free(request);
         close(client);
     }
     return NULL;
