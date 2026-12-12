@@ -10,7 +10,7 @@ endif
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 GH_SDK := $(GOLDHEN_SDK)
 BUILD_DIR := $(CURDIR)/build
-OUTPUT_DIR := $(CURDIR)/../../../../output/resident
+OUTPUT_DIR := $(CURDIR)/../../../output/resident
 TARGET := $(OUTPUT_DIR)/vh_torrent_service$(BUILD_TYPE).prx
 TARGET_ELF := $(OUTPUT_DIR)/vh_torrent_service$(BUILD_TYPE).elf
 SOURCE := main.c
