@@ -18,7 +18,7 @@ ENGINE := $(CURDIR)/../engine
 COMMON := $(DEBUG_FLAGS) $(LOG_TYPE) --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -O2 -Wall -Wextra -D_GNU_SOURCE -D_BSD_SOURCE -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(TOOLCHAIN)/include/c++/v1 -I$(GH_SDK)/include -I$(ENGINE)/include
 CFLAGS := $(COMMON) -c
 CXXFLAGS := $(COMMON) -std=c++17 -pthread -c
-LIBS := -lSceLibcInternal -lGoldHEN_Hook -lkernel -lSceSysmodule -lc++ -lc++abi -lm -lc
+LIBS := -lSceLibcInternal -lGoldHEN_Hook -lSceNet -lSceNetCtl -lScePosix -lkernel -lkernel_sys -lSceSysmodule -lc++ -lc++abi -lm -lc
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS)
 
 ENGINE_NAMES := bencode metainfo peer_wire piece_manager session tracker shim
