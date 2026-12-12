@@ -1,0 +1,163 @@
+/*
+ * VH Torrent Resident Service — control-plane bootstrap.
+ *
+ * This PRX currently provides only a loopback health/status endpoint.
+ * It does NOT download torrents yet. The BitTorrent worker is not linked.
+ * Keep this limitation explicit until the engine is ported and validated.
+ */
+#include <Common.h>
+#include <pthread.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+#define VH_SERVICE_PORT 18442
+#define VH_REQUEST_MAX 1024
+
+attr_public const char *g_pluginName = "vh_torrent_service";
+attr_public const char *g_pluginDesc = "VHstore resident torrent control plane";
+attr_public const char *g_pluginAuth = "vvpsedevelop";
+attr_public u32 g_pluginVersion = 0x00000100;
+
+static pthread_t g_server_thread;
+static volatile int g_running = 0;
+static int g_listen_fd = -1;
+static int g_thread_started = 0;
+
+static void send_http(int fd, int status, const char *reason, const char *body)
+{
+    char response[768];
+    int body_len = (int)strlen(body);
+    int n = snprintf(response, sizeof(response),
+        "HTTP/1.1 %d %s\r\n"
+        "Content-Type: application/json\r\n"
+        "Cache-Control: no-store\r\n"
+        "Connection: close\r\n"
+        "Content-Length: %d\r\n\r\n%s",
+        status, reason, body_len, body);
+    if (n > 0 && n < (int)sizeof(response))
+        (void)send(fd, response, (size_t)n, 0);
+}
+
+static void *server_main(void *unused)
+{
+    (void)unused;
+    while (g_running) {
+        struct sockaddr_in peer;
+        socklen_t peer_len = sizeof(peer);
+        int client = accept(g_listen_fd, (struct sockaddr *)&peer, &peer_len);
+        if (client < 0) {
+            if (!g_running) break;
+            if (errno == EINTR) continue;
+            usleep(50000);
+            continue;
+        }
+
+        /* Bind is loopback-only; still reject any non-loopback peer. */
+        if (ntohl(peer.sin_addr.s_addr) != INADDR_LOOPBACK) {
+            close(client);
+            continue;
+        }
+
+        char request[VH_REQUEST_MAX];
+        ssize_t got = recv(client, request, sizeof(request) - 1, 0);
+        if (got > 0) {
+            request[got] = '\0';
+            if (strncmp(request, "GET /v1/status ", 16) == 0) {
+                send_http(client, 200, "OK",
+                    "{\"service\":\"vh-torrent-resident\",\"state\":\"control-plane-only\",\"engine\":\"not-linked\",\"downloads_supported\":false}");
+            } else if (strncmp(request, "GET /v1/health ", 16) == 0) {
+                send_http(client, 200, "OK", "{\"ok\":true}");
+            } else {
+                send_http(client, 404, "Not Found", "{\"error\":\"unknown_endpoint\"}");
+            }
+        }
+        close(client);
+    }
+    return NULL;
+}
+
+attr_public s32 plugin_load(s32 argc, const char *argv[])
+{
+    (void)argc;
+    (void)argv;
+    final_printf("[VHstore] %s load\n", g_pluginName);
+
+    if (g_running)
+        return 0;
+
+    g_listen_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (g_listen_fd < 0) {
+        final_printf("[VHstore] socket failed: %d\n", errno);
+        return -1;
+    }
+
+    int reuse = 1;
+    (void)setsockopt(g_listen_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_len = sizeof(addr);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(VH_SERVICE_PORT);
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+    if (bind(g_listen_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0 ||
+        listen(g_listen_fd, 4) < 0) {
+        final_printf("[VHstore] bind/listen failed: %d\n", errno);
+        close(g_listen_fd);
+        g_listen_fd = -1;
+        return -1;
+    }
+
+    g_running = 1;
+    int rc = pthread_create(&g_server_thread, NULL, server_main, NULL);
+    if (rc != 0) {
+        g_running = 0;
+        close(g_listen_fd);
+        g_listen_fd = -1;
+        final_printf("[VHstore] pthread_create failed: %d\n", rc);
+        return -1;
+    }
+    g_thread_started = 1;
+    final_printf("[VHstore] loopback control plane listening on 127.0.0.1:%d\n", VH_SERVICE_PORT);
+    return 0;
+}
+
+attr_public s32 plugin_unload(s32 argc, const char *argv[])
+{
+    (void)argc;
+    (void)argv;
+    final_printf("[VHstore] %s unload\n", g_pluginName);
+
+    g_running = 0;
+    if (g_listen_fd >= 0) {
+        shutdown(g_listen_fd, SHUT_RDWR);
+        close(g_listen_fd);
+        g_listen_fd = -1;
+    }
+    if (g_thread_started) {
+        (void)pthread_join(g_server_thread, NULL);
+        g_thread_started = 0;
+    }
+    return 0;
+}
+
+s32 attr_module_hidden module_start(s64 argc, const void *args)
+{
+    (void)argc;
+    (void)args;
+    return 0;
+}
+
+s32 attr_module_hidden module_stop(s64 argc, const void *args)
+{
+    (void)argc;
+    (void)args;
+    return 0;
+}
