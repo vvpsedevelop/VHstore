@@ -55,6 +55,7 @@ static void send_http(int fd, int status, const char *reason, const char *body)
         "Access-Control-Allow-Origin: *\r\n"
         "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
         "Access-Control-Allow-Headers: Content-Type\r\n"
+        "Access-Control-Allow-Private-Network: true\r\n"
         "Cache-Control: no-store\r\n"
         "Connection: close\r\n"
         "Content-Length: %d\r\n\r\n%s",
