@@ -3,7 +3,7 @@ name: Build PS4 Torrent PKG # Rebuild after persistent-library patch
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/vh-torrent-resident-service]
     paths:
       - "torrent/**"
       - ".github/workflows/build-torrent.yml"
