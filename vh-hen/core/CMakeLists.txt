@@ -74,7 +74,7 @@ endif()
 
 add_executable(vh_abi_header_smoke tests/abi_header_smoke.c)
 add_executable(vh_provider_tests tests/provider_tests.c src/provider_stub.c)
-add_executable(vh_service_manager_tests tests/service_manager_tests.cpp src/service_manager.cpp)
+add_executable(vh_service_manager_tests tests/service_manager_tests.cpp src/service_manager.cpp src/event_log.cpp)
 add_executable(vh_event_log_tests tests/event_log_tests.cpp src/event_log.cpp)
 target_include_directories(vh_service_manager_tests PRIVATE include)
 target_include_directories(vh_event_log_tests PRIVATE include)
