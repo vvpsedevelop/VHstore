@@ -17,6 +17,7 @@ add_library(vh_safety_core
     src/service_manager.cpp
     src/event_log.cpp
     src/runtime_status.cpp
+    src/runtime_diagnostics.cpp
     src/feature_gate.cpp
     src/runtime.cpp
     src/module_manifest.cpp
@@ -78,11 +79,14 @@ add_executable(vh_provider_tests tests/provider_tests.c src/provider_stub.c)
 add_executable(vh_service_manager_tests tests/service_manager_tests.cpp src/service_manager.cpp src/event_log.cpp)
 add_executable(vh_event_log_tests tests/event_log_tests.cpp src/event_log.cpp)
 add_executable(vh_runtime_status_tests tests/runtime_status_tests.cpp src/runtime_status.cpp src/service_manager.cpp src/event_log.cpp)
+add_executable(vh_runtime_diagnostics_tests tests/runtime_diagnostics_tests.cpp src/runtime_diagnostics.cpp)
 target_include_directories(vh_service_manager_tests PRIVATE include)
 target_include_directories(vh_event_log_tests PRIVATE include)
 target_include_directories(vh_runtime_status_tests PRIVATE include)
+target_include_directories(vh_runtime_diagnostics_tests PRIVATE include)
 target_compile_options(vh_event_log_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_compile_options(vh_runtime_status_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_compile_options(vh_runtime_diagnostics_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_compile_options(vh_service_manager_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_include_directories(vh_provider_tests PRIVATE include)
 target_compile_options(vh_provider_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -104,3 +108,4 @@ add_test(NAME vh_provider_tests COMMAND vh_provider_tests)
 add_test(NAME vh_service_manager_tests COMMAND vh_service_manager_tests)
 add_test(NAME vh_event_log_tests COMMAND vh_event_log_tests)
 add_test(NAME vh_runtime_status_tests COMMAND vh_runtime_status_tests)
+add_test(NAME vh_runtime_diagnostics_tests COMMAND vh_runtime_diagnostics_tests)
