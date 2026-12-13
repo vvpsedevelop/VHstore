@@ -14,6 +14,7 @@ option(VH_ENABLE_OPENSSL_ED25519 "Enable the audited OpenSSL Ed25519 verifier wh
 add_library(vh_safety_core
     src/firmware.cpp
     src/provider_stub.c
+    src/service_manager.cpp
     src/feature_gate.cpp
     src/runtime.cpp
     src/module_manifest.cpp
@@ -72,6 +73,9 @@ endif()
 
 add_executable(vh_abi_header_smoke tests/abi_header_smoke.c)
 add_executable(vh_provider_tests tests/provider_tests.c src/provider_stub.c)
+add_executable(vh_service_manager_tests tests/service_manager_tests.cpp src/service_manager.cpp)
+target_include_directories(vh_service_manager_tests PRIVATE include)
+target_compile_options(vh_service_manager_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_include_directories(vh_provider_tests PRIVATE include)
 target_compile_options(vh_provider_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_include_directories(vh_abi_header_smoke PRIVATE include)
@@ -89,3 +93,4 @@ if(OpenSSL_FOUND AND VH_ENABLE_OPENSSL_ED25519)
 endif()
 add_test(NAME vh_abi_header_smoke COMMAND vh_abi_header_smoke)
 add_test(NAME vh_provider_tests COMMAND vh_provider_tests)
+add_test(NAME vh_service_manager_tests COMMAND vh_service_manager_tests)
