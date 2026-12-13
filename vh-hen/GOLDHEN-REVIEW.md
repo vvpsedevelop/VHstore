@@ -60,3 +60,12 @@ The VH repository has its own fail-closed feature policy, C-compatible ABI draft
 ## Current release decision
 
 **VH HEN is not a launchable HEN or jailbreak.** This review does not change the existing hardware-validation block. Host-side code and documentation may continue to improve, but a successful desktop build is not console validation.
+
+
+## Later community claims for firmware 14.02
+
+A separate, non-official repository named patnawa/GoldhenPS4 publishes a GoldHEN local-host bundle and claims to route firmware 14.02 through a newer loader. Its own release notes explicitly state that the 14.00/14.02 kernel stage has not been proven on real hardware; its diagnostics also describe a 14.02 run that stops at the WebKit primitive. This is not an official GoldHEN release and is not evidence of a fully working 14.02 HEN.
+
+VH therefore links only to the official GoldHEN release archive history in its temporary-provider panel. It does not bundle or execute the community loader, and it does not label FW 14.02 as supported. A 14.02 path may be reconsidered only after independent source review, firmware-specific validation, and repeatable physical-console tests.
+
+Reference for the community project's own caveats: https://github.com/patnawa/GoldhenPS4/releases and https://github.com/patnawa/GoldhenPS4/blob/main/STABILITY.md.
