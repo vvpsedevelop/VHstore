@@ -78,11 +78,11 @@ ServiceResult ServiceManager::poll_health() noexcept {
         if (!entry.callbacks.healthy(entry.callbacks.context)) {
             entry.callbacks.stop(entry.callbacks.context);
             entry.state = ServiceState::Failed;
-            for (std::size_t rollback = count_; rollback > i + 1; --rollback) {
-                Entry& later = entries_[rollback - 1];
-                if (later.state == ServiceState::Running) {
-                    later.callbacks.stop(later.callbacks.context);
-                    later.state = ServiceState::Stopped;
+            for (std::size_t rollback = count_; rollback > 0; --rollback) {
+                Entry& other = entries_[rollback - 1];
+                if (other.state == ServiceState::Running) {
+                    other.callbacks.stop(other.callbacks.context);
+                    other.state = ServiceState::Stopped;
                 }
             }
             return ServiceResult::StartFailed;
