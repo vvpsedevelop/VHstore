@@ -39,5 +39,10 @@ int main() {
     written = 42;
     assert(!vh::format_system_diagnostics(snapshot, tiny, sizeof(tiny), written));
     assert(written == 0 && tiny[0] == '\0');
+    snapshot.network.state = vh::NetworkLinkState::Connected;
+    std::memset(snapshot.network.ipv4, '9', sizeof(snapshot.network.ipv4));
+    written = 7;
+    assert(!vh::format_system_diagnostics(snapshot, output, sizeof(output), written));
+    assert(written == 0 && output[0] == '\0');
     return 0;
 }
