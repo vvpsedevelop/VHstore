@@ -2,7 +2,7 @@ name: VH HEN safety checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/vh-torrent-resident-service]
     paths:
       - "vh-hen/**"
       - ".github/workflows/vh-hen-checks.yml"
