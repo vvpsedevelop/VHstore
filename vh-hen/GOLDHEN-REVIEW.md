@@ -6,7 +6,7 @@
 
 ## Source availability and limits
 
-The official `GoldHEN/GoldHEN` repository README states that GoldHEN's main source code is private. The public repository contains documentation and release binaries, not the HEN implementation source. A binary is not a substitute for source review and must not be relabeled or repackaged as VH.
+The official `GoldHEN/GoldHEN` repository README states that GoldHEN's main source code is private. The public repository contains documentation and release binaries, not the HEN implementation source. A binary is not a substitute for source review and must not be relabeled or repackaged as VH. The published v2.4b18 release notes list support through firmware 11.00; they do not list 14.02. Therefore GoldHEN v2.4b18 is not evidence of a working 14.02 solution.
 
 Public references reviewed:
 
