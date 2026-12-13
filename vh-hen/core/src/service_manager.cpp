@@ -38,7 +38,45 @@ ServiceResult ServiceManager::register_service(
     return ServiceResult::Ok;
 }
 
+ServiceResult ServiceManager::start_one(std::string_view name) noexcept {
+    for (std::size_t i = 0; i < count_; ++i) {
+        Entry& entry = entries_[i];
+        if (name != entry.name.data()) continue;
+        if (entry.state == ServiceState::Running) return ServiceResult::Ok;
+        if (entry.state == ServiceState::Failed) return ServiceResult::StartFailed;
+        if (!entry.callbacks.start(entry.callbacks.context)) {
+            entry.callbacks.stop(entry.callbacks.context);
+            entry.state = ServiceState::Failed;
+            return ServiceResult::StartFailed;
+        }
+        entry.state = ServiceState::Running;
+        return ServiceResult::Ok;
+    }
+    return ServiceResult::NotFound;
+}
+
+ServiceResult ServiceManager::stop_one(std::string_view name) noexcept {
+    for (std::size_t i = 0; i < count_; ++i) {
+        Entry& entry = entries_[i];
+        if (name != entry.name.data()) continue;
+        if (entry.state == ServiceState::Running) {
+            entry.callbacks.stop(entry.callbacks.context);
+            entry.state = ServiceState::Stopped;
+        }
+        return ServiceResult::Ok;
+    }
+    return ServiceResult::NotFound;
+}
+
 ServiceResult ServiceManager::start_all() noexcept {
+    // A previously failed service blocks group startup. Stop any individually
+    // started services first so the manager never leaves a partial stack alive.
+    for (std::size_t i = 0; i < count_; ++i) {
+        if (entries_[i].state == ServiceState::Failed) {
+            stop_all();
+            return ServiceResult::StartFailed;
+        }
+    }
     for (std::size_t i = 0; i < count_; ++i) {
         Entry& entry = entries_[i];
         if (entry.state == ServiceState::Running) continue;
