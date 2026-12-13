@@ -3,6 +3,7 @@
 #undef NDEBUG
 #endif
 #include <cassert>
+#include <cstring>
 namespace {
 struct Service { bool ok{true}; bool running{false}; };
 bool start(void* p) noexcept { auto& s=*static_cast<Service*>(p); s.running=s.ok; return s.ok; }
@@ -23,6 +24,10 @@ int main() {
     assert(capture_runtime_status(RuntimeState::Failed,manager,log,snapshot));
     assert(snapshot.runtime_state==RuntimeState::Failed);
     assert(snapshot.service_count==2);
+    assert(snapshot.services[0].state==ServiceState::Stopped);
+    assert(std::strcmp(snapshot.services[0].name,"network")==0);
+    assert(snapshot.services[1].state==ServiceState::Failed);
+    assert(std::strcmp(snapshot.services[1].name,"storage")==0);
     assert(snapshot.running_services==0);
     assert(snapshot.failed_services==1);
     assert(snapshot.inactive_services==1);
@@ -30,7 +35,6 @@ int main() {
     assert(snapshot.has_latest_event);
     assert(snapshot.latest_event_sequence==3);
     assert(snapshot.latest_event_code==EventCode::ServiceStopped);
-
     EventLog empty;
     RuntimeStatusSnapshot empty_snapshot{};
     assert(capture_runtime_status(RuntimeState::Dormant,manager,empty,empty_snapshot));
