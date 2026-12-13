@@ -12,6 +12,25 @@ const char* network_state_name(NetworkLinkState state) noexcept {
     }
     return "unknown";
 }
+bool valid_optional_address(const char* address) noexcept {
+    return address[0] == '\0' || is_valid_ipv4_text(address, kIpv4TextCapacity);
+}
+bool valid_network_snapshot(const NetworkStatus& network) noexcept {
+    switch (network.state) {
+    case NetworkLinkState::Unavailable:
+    case NetworkLinkState::Disconnected:
+    case NetworkLinkState::Connecting:
+    case NetworkLinkState::Error:
+        return network.ipv4[0] == '\0' && network.gateway[0] == '\0' &&
+               network.dns_primary[0] == '\0' && network.dns_secondary[0] == '\0';
+    case NetworkLinkState::Connected:
+        return is_valid_ipv4_text(network.ipv4, sizeof(network.ipv4)) &&
+               valid_optional_address(network.gateway) &&
+               valid_optional_address(network.dns_primary) &&
+               valid_optional_address(network.dns_secondary);
+    }
+    return false;
+}
 bool append_text(char* out, std::size_t cap, std::size_t& used, const char* text) noexcept {
     while (*text != '\0') {
         if (used + 1 >= cap) return false;
@@ -44,6 +63,7 @@ bool format_system_diagnostics(const SystemDiagnosticsSnapshot& snapshot,
     written = 0;
     if (destination == nullptr || capacity == 0) return false;
     destination[0] = '\0';
+    if (!valid_network_snapshot(snapshot.network)) return false;
     char runtime[512]{};
     std::size_t runtime_size = 0;
     if (!format_runtime_diagnostics(snapshot.runtime, runtime, sizeof(runtime), runtime_size)) return false;
