@@ -2,12 +2,14 @@
 #include "vh/event_log.hpp"
 #include "vh/runtime.hpp"
 #include "vh/service_manager.hpp"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 namespace vh {
 struct RuntimeStatusSnapshot {
     RuntimeState runtime_state{RuntimeState::Dormant};
     std::size_t service_count{0};
+    std::array<ServiceInfo, kMaxServices> services{};
     std::size_t running_services{0};
     std::size_t failed_services{0};
     std::size_t inactive_services{0};
