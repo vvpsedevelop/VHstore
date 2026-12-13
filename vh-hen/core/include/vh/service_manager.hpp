@@ -48,6 +48,8 @@ class ServiceManager final {
 public:
     ServiceResult register_service(std::string_view name,
                                    const ServiceCallbacks& callbacks) noexcept;
+    ServiceResult start_one(std::string_view name) noexcept;
+    ServiceResult stop_one(std::string_view name) noexcept;
     ServiceResult start_all() noexcept;
     void stop_all() noexcept;
     ServiceResult poll_health() noexcept;
