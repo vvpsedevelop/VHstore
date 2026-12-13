@@ -7,15 +7,18 @@ bool capture_runtime_status(RuntimeState runtime_state,
     RuntimeStatusSnapshot snapshot{};
     snapshot.runtime_state = runtime_state;
     snapshot.service_count = manager.count();
+    if (snapshot.service_count > kMaxServices) return false;
     for (std::size_t i = 0; i < snapshot.service_count; ++i) {
         ServiceInfo info{};
         if (!manager.get_info(i, info)) return false;
+        snapshot.services[i] = info;
         switch (info.state) {
         case ServiceState::Running: ++snapshot.running_services; break;
         case ServiceState::Failed: ++snapshot.failed_services; break;
         case ServiceState::Empty:
         case ServiceState::Registered:
         case ServiceState::Stopped: ++snapshot.inactive_services; break;
+        default: return false;
         }
     }
     snapshot.event_count = event_log.size();
