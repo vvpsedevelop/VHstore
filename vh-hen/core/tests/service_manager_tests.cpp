@@ -88,5 +88,32 @@ int main() {
         assert(full.register_service(names[i], callbacks(slots[i])) == ServiceResult::Ok);
     }
     assert(full.register_service("overflow", callbacks(slots[kMaxServices])) == ServiceResult::CapacityExceeded);
+
+    ServiceManager individual;
+    FakeService on_demand;
+    FakeService later;
+    assert(individual.register_service("on_demand", callbacks(on_demand)) == ServiceResult::Ok);
+    assert(individual.register_service("later", callbacks(later)) == ServiceResult::Ok);
+    assert(individual.start_one("missing") == ServiceResult::NotFound);
+    assert(individual.start_one("on_demand") == ServiceResult::Ok);
+    assert(individual.start_one("on_demand") == ServiceResult::Ok);
+    assert(on_demand.starts == 1);
+    assert(individual.stop_one("on_demand") == ServiceResult::Ok);
+    assert(individual.stop_one("on_demand") == ServiceResult::Ok);
+    assert(on_demand.stops == 1);
+    assert(individual.stop_one("missing") == ServiceResult::NotFound);
+    assert(individual.start_all() == ServiceResult::Ok);
+    assert(on_demand.starts == 2 && later.starts == 1);
+
+    ServiceManager partial;
+    FakeService failed_first;
+    FakeService still_running;
+    failed_first.start_ok = false;
+    assert(partial.register_service("failed_first", callbacks(failed_first)) == ServiceResult::Ok);
+    assert(partial.register_service("still_running", callbacks(still_running)) == ServiceResult::Ok);
+    assert(partial.start_one("failed_first") == ServiceResult::StartFailed);
+    assert(partial.start_one("still_running") == ServiceResult::Ok);
+    assert(partial.start_all() == ServiceResult::StartFailed);
+    assert(still_running.stops == 1);
     return 0;
 }
