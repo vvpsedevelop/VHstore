@@ -1,20 +1,106 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090a"><title>VH HEN</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090a">
+<title>VH HEN</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08090a;color:#f4f4f5;font-family:Arial,Helvetica,sans-serif}body{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#202326 0,transparent 42%),#08090a}
-main{width:min(100%,390px);text-align:center}.logo{font-size:13px;letter-spacing:4px;font-weight:800;color:#aeb2b8;margin-bottom:54px}.logo b{color:#fff}.version-label{display:block;color:#858990;font-size:10px;letter-spacing:2px;font-weight:700;margin-bottom:12px}.version{width:100%;appearance:none;background:#111315;border:1px solid #2b2e32;color:#f4f4f5;border-radius:10px;padding:15px 14px;text-align:center;font-size:15px;font-weight:700;outline:none}.version:focus{border-color:#777d85}.action{margin:28px auto 0;width:100%;min-height:64px;border:1px solid #f4f4f5;border-radius:12px;background:#f4f4f5;color:#09090b;font-size:15px;font-weight:900;letter-spacing:3px;cursor:pointer}.action:active{transform:scale(.99)}.status{min-height:36px;margin:18px 0 0;color:#999da5;font-size:11px;line-height:1.6}.tools{display:block;margin:22px auto 0;padding:14px;border:1px solid #2b2e32;border-radius:10px;color:#d8dcdf;text-decoration:none;font-size:12px;letter-spacing:.04em}.tools:hover{border-color:#727980;background:#111315}.foot{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#555a61;font-size:9px;letter-spacing:2px}.dot{display:inline-block;width:6px;height:6px;background:#d9b66e;border-radius:50%;margin:0 7px 1px 0}@media(prefers-reduced-motion:no-preference){.action{transition:transform .12s ease}}
-</style></head><body><main>
-<div class="logo"><b>VH</b> HEN</div>
-<label class="version-label" for="firmware">FIRMWARE VERSION</label>
-<select class="version" id="firmware"><option value="14.02">14.02</option><option value="other">Другая версия</option></select>
-<button class="action" id="launch" type="button">VH HEN</button>
-<div class="status" id="status" role="status"><span class="dot"></span>Исследовательская сборка · активация ещё не реализована</div>
-<a class="tools" href="./torrent/">TORRENT CLIENT · ПРЕДПРОСМОТР ИНТЕРФЕЙСА</a>
-</main><div class="foot">INDEPENDENT PROJECT · PS4</div>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#08090a;color:#f4f4f5;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:34px 20px 64px;background:radial-gradient(ellipse at 50% 18%,#202326 0,transparent 42%),#08090a}
+main{width:min(100%,420px);text-align:center}
+.logo{font-size:13px;letter-spacing:4px;font-weight:800;color:#aeb2b8;margin:12px 0 38px}
+.logo b{color:#fff}
+.section{margin:0 0 26px;text-align:left}
+.section-label{display:block;color:#858990;font-size:10px;letter-spacing:2px;font-weight:700;margin:0 0 10px}
+select{width:100%;appearance:none;background:#111315;border:1px solid #2b2e32;color:#f4f4f5;border-radius:10px;padding:15px 14px;font-size:14px;font-weight:700;outline:none}
+select:focus{border-color:#777d85}
+.info{margin:10px 1px 0;color:#858990;font-size:11px;line-height:1.6}
+.info.warning{color:#d0ad72}
+.action{margin:18px auto 0;width:100%;min-height:54px;border:1px solid #f4f4f5;border-radius:11px;background:#f4f4f5;color:#09090b;font-size:13px;font-weight:900;letter-spacing:2px;cursor:pointer}
+.action.secondary{background:#111315;color:#f4f4f5;border-color:#34383d}
+.action:active{transform:scale(.99)}
+.status{min-height:34px;margin:12px 0 0;color:#999da5;font-size:11px;line-height:1.6}
+.panel{border:1px solid #262a2e;border-radius:14px;padding:17px;margin:0 0 20px;background:rgba(16,18,20,.84);text-align:left}
+.panel-title{font-size:12px;font-weight:800;letter-spacing:1.5px;margin-bottom:15px;color:#e7e8e9}
+.divider{height:1px;background:#262a2e;margin:18px 0}
+.tools{display:block;margin:18px auto 0;padding:14px;border:1px solid #2b2e32;border-radius:10px;color:#d8dcdf;text-decoration:none;font-size:11px;letter-spacing:.08em;text-align:center}
+.tools:hover{border-color:#727980;background:#111315}
+.foot{position:fixed;bottom:13px;left:0;right:0;text-align:center;color:#555a61;font-size:9px;letter-spacing:1px;padding:0 18px;line-height:1.7}
+.foot small{display:block;font-size:9px;letter-spacing:.02em;color:#696e75;text-transform:none}
+.dot{display:inline-block;width:6px;height:6px;background:#d9b66e;border-radius:50%;margin:0 7px 1px 0}
+@media(prefers-reduced-motion:no-preference){.action{transition:transform .12s ease}}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><b>VH</b> HEN</div>
+
+  <section class="panel" aria-labelledby="goldhen-title">
+    <div class="panel-title" id="goldhen-title">TEMPORARY PROVIDER · GOLDHEN</div>
+    <div class="section">
+      <label class="section-label" for="goldhen-version">OFFICIAL RELEASE</label>
+      <select id="goldhen-version">
+        <option value="2.4b18" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.4b18/GoldHEN_v2.4b18.7z">GoldHEN 2.4b18 · latest official</option>
+        <option value="2.4b17.3" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.4b17.3/GoldHEN_v2.4b17.3.7z">GoldHEN 2.4b17.3</option>
+        <option value="2.4b17" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.4b17/GoldHEN_v2.4b17.7z">GoldHEN 2.4b17</option>
+        <option value="2.4b17.2" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.4b17.2/GoldHEN_v2.4b17.2.7z">GoldHEN 2.4b17.2</option>
+        <option value="2.3" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.3/GoldHEN_v2.3.7z">GoldHEN 2.3</option>
+        <option value="2.2.4" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.2.4/GoldHEN_v2.2.4.7z">GoldHEN 2.2.4</option>
+        <option value="2.2.3" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.2.3/GoldHEN_v2.2.3.7z">GoldHEN 2.2.3</option>
+        <option value="2.2.2" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.2.2/GoldHEN_v2.2.2.7z">GoldHEN 2.2.2</option>
+        <option value="2.2.1" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.2.1/GoldHEN_v2.2.1.7z">GoldHEN 2.2.1</option>
+        <option value="2.2" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.2/GoldHEN_v2.2.7z">GoldHEN 2.2</option>
+        <option value="2.1.2" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.1.2/GoldHEN_v2.1.2.7z">GoldHEN 2.1.2</option>
+        <option value="2.1.1" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.1.1/GoldHEN_v2.1.1.7z">GoldHEN 2.1.1</option>
+        <option value="2.1" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.1/GoldHEN_v2.1.7z">GoldHEN 2.1</option>
+        <option value="2.0b2" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.0b2/GoldHEN_v2.0b2.7z">GoldHEN 2.0b2</option>
+        <option value="2.0b" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/2.0b/GoldHEN_v2.0b.7z">GoldHEN 2.0b</option>
+        <option value="1.1" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/1.1/GoldHEN_v1.1.zip">GoldHEN 1.1</option>
+        <option value="1.0" data-url="https://github.com/GoldHEN/GoldHEN/releases/download/1.0/GoldHEN_v1.0.zip">GoldHEN 1.0</option>
+      </select>
+      <p class="info" id="goldhen-detail">Официальный релиз. Архив и инструкции размещены авторами GoldHEN на GitHub.</p>
+      <p class="info warning">Официальный GoldHEN 2.4b18 заявляет поддержку максимум до FW 11.00. Для PS4 14.02 совместимость не подтверждена.</p>
+      <button class="action secondary" id="goldhen-download" type="button">OPEN OFFICIAL DOWNLOAD</button>
+    </div>
+    <p class="info">Выбор версии открывает оригинальный релиз GoldHEN. Сайт VH пока не загружает и не активирует сторонний HEN на консоли.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="vh-title">
+    <div class="panel-title" id="vh-title">NATIVE PROJECT · VH HEN</div>
+    <div class="section">
+      <label class="section-label" for="firmware">TARGET FIRMWARE</label>
+      <select id="firmware"><option value="14.02">14.02</option><option value="other">Другая версия</option></select>
+      <button class="action" id="launch" type="button">VH HEN STATUS</button>
+      <div class="status" id="status" role="status"><span class="dot"></span>Исследовательская сборка · активация не реализована</div>
+    </div>
+  </section>
+
+  <a class="tools" href="./torrent/">TORRENT CLIENT · PREVIEW</a>
+</main>
+<div class="foot">INDEPENDENT PROJECT · PS4
+  <small>GoldHEN используется временно. Собственный VH HEN находится в разработке.</small>
+</div>
 <script>
 (function(){
-const select=document.getElementById("firmware"),status=document.getElementById("status"),button=document.getElementById("launch");
-select.addEventListener("change",()=>{status.textContent=select.value==="14.02"?"Целевая версия исследования · совместимость не подтверждена":"Для этой версии поддержка не заявлена"});
-button.addEventListener("click",()=>{status.textContent=select.value==="14.02"?"VH HEN пока не готов к активации. Никаких изменений в системе не выполнено.":"Эта версия пока не поддерживается. Никаких изменений в системе не выполнено."});
+  const version=document.getElementById("goldhen-version");
+  const download=document.getElementById("goldhen-download");
+  download.addEventListener("click",function(){
+    const url=version.options[version.selectedIndex].dataset.url;
+    if(url) window.open(url,"_blank","noopener,noreferrer");
+  });
+  version.addEventListener("change",function(){
+    document.getElementById("goldhen-detail").textContent="Выбран официальный релиз GoldHEN "+version.value+". Совместимость зависит от прошивки; перед использованием проверь список поддерживаемых FW на странице релиза.";
+  });
+  const select=document.getElementById("firmware");
+  const status=document.getElementById("status");
+  document.getElementById("launch").addEventListener("click",function(){
+    status.textContent=select.value==="14.02"
+      ?"VH HEN для FW 14.02 ещё разрабатывается. Активация отключена; изменения в системе не выполняются."
+      :"Для этой версии поддержка VH HEN пока не заявлена. Изменения в системе не выполняются.";
+  });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
