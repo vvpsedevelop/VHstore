@@ -1,5 +1,8 @@
 #include "vh/service_manager.hpp"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cstring>
 
